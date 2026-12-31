@@ -32,7 +32,7 @@
 
 ---
 
-### Tarefa 1: API base
+### Task 1: API base
 
 **Files:**
 - Create: `backend/pyproject.toml`, `backend/app/__init__.py`, `backend/app/main.py`, `backend/app/core/config.py`, `backend/app/core/errors.py`, `.gitignore`, `backend/.env.example`
@@ -79,7 +79,7 @@ def test_docs_disabled_in_production():
 - [ ] **Passo 4:** `uv run pytest && uv run ruff check .` → PASS.
 - [ ] **Passo 5:** commit `feat(api): base com saúde e formato de erro`.
 
-### Tarefa 2: Proteção do proxy
+### Task 2: Proteção do proxy
 
 **Files:**
 - Create: `backend/app/core/proxy.py`; Modify: `backend/app/main.py`
@@ -95,7 +95,7 @@ def test_docs_disabled_in_production():
 - [ ] **Passo 4:** `uv run pytest` → PASS.
 - [ ] **Passo 5:** commit `feat(api): exigir segredo do proxy`.
 
-### Tarefa 3: Banco e migrações
+### Task 3: Banco e migrações
 
 **Files:**
 - Create: `backend/app/core/db.py`, `backend/alembic.ini`, `backend/migrations/env.py`, `backend/migrations/script.py.mako`, `backend/migrations/versions/0001_vector.py`
@@ -123,7 +123,7 @@ def test_migration_sql_creates_vector():
 - [ ] **Passo 4:** `uv run pytest` → PASS.
 - [ ] **Passo 5:** commit `feat(db): alembic e extensão vector`.
 
-### Tarefa 4: Frontend base
+### Task 4: Frontend base
 
 **Files:**
 - Create: `frontend/package.json`, `frontend/vite.config.ts`, `frontend/tsconfig.json`, `frontend/index.html`, `frontend/src/main.tsx`, `frontend/src/index.css`, `frontend/src/app/App.tsx`, `frontend/src/app/BackendGate.tsx`, `frontend/src/lib/api/health.ts`
@@ -138,7 +138,7 @@ def test_migration_sql_creates_vector():
 - [ ] **Passo 4:** `npm test && npm run typecheck && npm run build` → PASS, `dist/` criado.
 - [ ] **Passo 5:** commit `feat(web): base visual e espera do servidor`.
 
-### Tarefa 5: Worker com proxy
+### Task 5: Worker com proxy
 
 **Files:**
 - Create: `frontend/worker/index.ts`, `frontend/worker/index.test.ts`, `frontend/wrangler.jsonc`, `frontend/public/_headers`
@@ -155,7 +155,7 @@ def test_migration_sql_creates_vector():
 - [ ] **Passo 5:** verificação integrada local: `uvicorn` com `ENV=production` e um `PROXY_SECRET` de teste, `wrangler dev` apontando para ele. Esperado: `/api/v1/health` devolve JSON; `/api/v1/nada` devolve o erro JSON (não o `index.html`); `/qualquer` devolve o `index.html`; POST de 10 MB chega ao backend (404).
 - [ ] **Passo 6:** commit `feat(web): proxy /api no Worker`.
 
-### Tarefa 6: CI e publicação
+### Task 6: CI e publicação
 
 **Files:**
 - Create: `.github/workflows/ci.yml`, `render.yaml`
