@@ -51,6 +51,7 @@ describe("biblioteca", () => {
     library();
     await screen.findByText("Sua biblioteca está vazia");
     fireEvent.change(fileInput(), { target: { files: [pdfFile()] } });
+    fireEvent.click(await screen.findByRole("button", { name: "Permitir" }));
     expect((await screen.findByRole("alert")).textContent).toContain("já está");
     expect(sent.some((c) => c.key.startsWith("POST") && c.body instanceof FormData)).toBe(true);
   });
