@@ -1,0 +1,53 @@
+# Confere o site publicado. Quando falha, o GitHub avisa por e-mail quem cuida do repositório.
+name: Vigia do site
+
+on:
+  schedule:
+    - cron: "41 */3 * * *" # a cada 3 horas: o repositório privado tem minutos contados
+  workflow_dispatch:
+    inputs:
+      testar_aviso:
+        description: Falhar de propósito, para ver se o e-mail chega
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  vigia:
+    name: O site responde e continua fechado
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      SITE: https://nexus-ai.ry4nteixeira.workers.dev
+      BACKEND: https://nexus-ai-api-00ks.onrender.com
+      TEST_ALERT: ${{ inputs.testar_aviso }}
+    steps:
+      - name: Conferir
+        run: |
+          set -uo pipefail
+          failed=0
+          wrong() { echo "::error::$1"; failed=1; }
+          # o plano gratuito dorme: a primeira resposta pode levar um minuto
+          code=$(curl -s -o /tmp/health -w '%{http_code}' --max-time 90 --retry 4 --retry-delay 20 \
+            --retry-all-errors -D /tmp/headers "$SITE/api/v1/health")
+          [ "$code" = 200 ] && grep -q '"status":"ok"' /tmp/health || wrong "A API não respondeu ($code)"
+          curl -s -o /dev/null --max-time 60 -D /tmp/page "$SITE/"
+          head -1 /tmp/page | grep -q ' 200' || wrong "A página inicial não respondeu 200"
+          for header in content-security-policy strict-transport-security x-content-type-options; do
+            grep -qi "^$header:" /tmp/page || wrong "Falta o cabeçalho $header na página"
+          done
+          expect() {
+            got=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "${@:3}" "$1")
+            [ "$got" = "$2" ] || wrong "$1 respondeu $got, e não $2"
+          }
+          expect "$SITE/api/v1/documents" 401
+          expect "$SITE/api/v1/docs" 404
+          expect "$SITE/api/v1/openapi.json" 404
+          # o backend só atende quem passa pelo Worker
+          expect "$BACKEND/api/v1/documents" 403
+          # um login que não existe consulta o banco: falha se o banco estiver fora
+          expect "$SITE/api/v1/auth/login" 401 -H "Origin: $SITE" -H "Content-Type: application/json" \
+            --data '{"email":"vigia@example.com","password":"conta-que-nao-existe"}'
+          [ "$TEST_ALERT" = true ] && wrong "Falha de propósito: é só o teste do aviso"
+          exit $failed

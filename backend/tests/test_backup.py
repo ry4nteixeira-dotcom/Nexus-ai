@@ -1,0 +1,58 @@
+"""A cópia sai cifrada e volta inteira em um banco vazio."""
+
+import pytest
+from sqlalchemy import make_url, text
+
+from app import backup
+from app.core.db import make_engine, sqlalchemy_url
+from tests.conftest import upload
+
+PASSPHRASE = "senha-so-de-teste-" + "z" * 20
+
+
+@pytest.fixture
+def owner(owner_url):
+    return make_url(sqlalchemy_url(owner_url))
+
+
+@pytest.fixture
+def saved(owner, marina, tmp_path):
+    assert upload(marina).status_code == 202
+    target = tmp_path / "copia.dump.gpg"
+    backup.make(owner, target, PASSPHRASE)
+    return target
+
+
+def test_the_copy_is_encrypted(saved):
+    content = saved.read_bytes()
+    assert not content.startswith(b"PGDMP") and b"marina@example.com" not in content
+
+
+def test_the_copy_opens_with_the_data_and_the_policies(saved, owner):
+    with backup.scratch_database(owner) as target:
+        backup.restore(saved, target, PASSPHRASE)
+        engine = make_engine(target.render_as_string(hide_password=False))
+        with engine.connect() as conn:
+            assert conn.execute(text("select email from users")).scalar() == "marina@example.com"
+            assert conn.execute(text("select count(*) from documents")).scalar() == 1
+            assert conn.execute(text("select count(*) from pg_policy")).scalar() == 6
+        engine.dispose()
+
+
+def test_check_recovers_it_in_a_throwaway_database(saved, owner):
+    assert backup.check(saved, owner, PASSPHRASE) == 9
+
+
+def test_wrong_passphrase_does_not_open(saved, owner):
+    with pytest.raises(backup.BackupError):
+        backup.check(saved, owner, "outra-senha-" + "y" * 20)
+
+
+def test_short_passphrase_is_refused(owner, tmp_path):
+    with pytest.raises(backup.BackupError, match="24"):
+        backup.make(owner, tmp_path / "c.gpg", "curta")
+
+
+def test_restore_refuses_a_database_that_is_not_empty(saved, owner):
+    with pytest.raises(backup.BackupError, match="vazio"):
+        backup.restore(saved, owner, PASSPHRASE)
