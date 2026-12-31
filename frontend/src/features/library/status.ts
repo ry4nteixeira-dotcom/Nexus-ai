@@ -1,10 +1,10 @@
 import type { Document } from "../../lib/api/types";
 
 export const STATUS = {
-  queued: { label: "Na fila", tone: "text-muted" },
-  processing: { label: "Processando", tone: "text-info" },
-  ready: { label: "Pronto", tone: "text-ok" },
-  failed: { label: "Falhou", tone: "text-bad" },
+  queued: { label: "Na fila", tone: "bg-sunken text-muted" },
+  processing: { label: "Processando", tone: "bg-info-tint text-info" },
+  ready: { label: "Pronto", tone: "bg-ok-tint text-ok" },
+  failed: { label: "Falhou", tone: "bg-bad-tint text-bad" },
 } as const;
 
 const FAILURES: Record<string, string> = {

@@ -19,7 +19,7 @@ function ConversationList({ items, current }: { items: Conversation[]; current?:
             to={`/chat/${c.id}`}
             aria-current={c.id === current ? "page" : undefined}
             title={c.title}
-            className="flex min-h-11 items-center rounded-sm px-2 text-sm text-muted transition-colors hover:text-ink aria-[current=page]:bg-sunken aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+            className="flex min-h-11 items-center rounded-lg px-3 text-sm text-muted transition-colors hover:text-ink aria-[current=page]:bg-tint aria-[current=page]:font-semibold aria-[current=page]:text-ink"
           >
             <span className="truncate">{c.title}</span>
           </Link>
@@ -85,7 +85,7 @@ export function ChatPage({ user }: { user?: User }) {
   }, [several, pending, id, messages.length]);
 
   return (
-    <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
+    <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
       <aside aria-label="Conversas" className="hidden lg:block">
         <div className="sticky top-6">
           <Link to="/chat" className={`${buttonClass("quiet")} w-full`}>
@@ -103,9 +103,9 @@ export function ChatPage({ user }: { user?: User }) {
         </div>
       </aside>
 
-      <div className="flex min-h-[calc(100dvh-10.5rem)] min-w-0 flex-col md:min-h-[calc(100dvh-8.5rem)]">
+      <div className="flex min-h-[calc(100dvh-11.5rem)] min-w-0 flex-col lg:min-h-[calc(100dvh-4rem)]">
         {user?.is_demo && (
-          <p className="mb-4 rounded-sm bg-sunken px-4 py-3 text-sm">
+          <p className="mb-4 rounded-xl bg-tint px-4 py-3 text-sm">
             Conta compartilhada: outras pessoas veem as conversas feitas aqui.
           </p>
         )}
@@ -149,9 +149,9 @@ export function ChatPage({ user }: { user?: User }) {
               <div
                 key={m.id}
                 ref={index === lastQuestion && !pending ? latest : undefined}
-                className="mb-5 scroll-mt-6 not-first:mt-10 not-first:border-t not-first:border-line not-first:pt-8"
+                className="mb-5 scroll-mt-20 not-first:mt-10 lg:scroll-mt-6"
               >
-                <h2 className="max-w-[40ch] text-2xl font-semibold tracking-tight wrap-anywhere">
+                <h2 className="ml-auto w-fit max-w-[46ch] rounded-2xl rounded-br-sm bg-action px-5 py-3 text-lg leading-snug font-semibold text-action-ink wrap-anywhere">
                   {m.content}
                 </h2>
               </div>
@@ -165,7 +165,7 @@ export function ChatPage({ user }: { user?: User }) {
             ),
           )}
           {pending && (
-            <div ref={latest} className="min-h-40 scroll-mt-6 not-first:mt-10 not-first:border-t not-first:border-line not-first:pt-8">
+            <div ref={latest} className="min-h-40 scroll-mt-20 not-first:mt-10 lg:scroll-mt-6">
               <Waiting question={send.variables} />
             </div>
           )}
@@ -184,14 +184,14 @@ export function ChatPage({ user }: { user?: User }) {
             </Link>
           </div>
         ) : (
-          <div className={id ? "sticky bottom-0 z-10 -mx-4 mt-auto bg-canvas px-4 pt-4 pb-2 md:-mx-6 md:px-6" : ""}>
+          <div className={id ? "sticky bottom-16 z-10 -mx-4 mt-auto bg-canvas px-4 pt-4 pb-2 md:-mx-2 md:px-2 lg:bottom-0" : ""}>
             <QuestionBox ask={ask} suggest={!id} />
             <div className="mt-2 flex min-h-6 items-center justify-between gap-4 px-1 text-sm text-muted">
               <p>Confira sempre a página citada.</p>
               {id && !user?.is_demo && (
                 <Button
                   variant="danger"
-                  className="border-transparent px-2! text-muted! hover:text-bad!"
+                  className="border-transparent! bg-transparent! px-2! text-muted! hover:text-bad!"
                   aria-label="Excluir conversa"
                   disabled={remove.isPending}
                   onClick={() => confirm("Excluir esta conversa?") && remove.mutate(id)}

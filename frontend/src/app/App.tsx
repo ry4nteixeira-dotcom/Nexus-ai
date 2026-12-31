@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { Navigate, Route, Routes } from "react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Shell } from "../components/Shell";
 import { Alert, Button, Loading, Wordmark } from "../components/ui";
 import { AuthPage } from "../features/auth/AuthPage";
@@ -9,8 +10,13 @@ import { DocumentPage } from "../features/library/DocumentPage";
 import { LibraryPage } from "../features/library/LibraryPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import { api, ApiError, errorText } from "../lib/api/client";
+import { hasAccount, rememberAccount } from "../lib/known";
 import type { User } from "../lib/api/types";
 import { BackendGate } from "./BackendGate";
+
+const LandingPage = lazy(() =>
+  import("../features/landing/LandingPage").then((m) => ({ default: m.LandingPage })),
+);
 
 function Session() {
   const me = useQuery({
@@ -33,6 +39,7 @@ function Session() {
     );
   }
   const user = me.data;
+  if (user) rememberAccount();
   if (!user) {
     return (
       <Routes>
@@ -58,6 +65,16 @@ function Session() {
 }
 
 export function App() {
+  const { pathname } = useLocation();
+  const client = useQueryClient();
+  // quem nunca entrou vê a apresentação na hora, sem esperar o servidor acordar
+  if (pathname === "/" && !client.getQueryData(["me"]) && !hasAccount()) {
+    return (
+      <Suspense fallback={null}>
+        <LandingPage />
+      </Suspense>
+    );
+  }
   return (
     <BackendGate
       wrap={(status) => (

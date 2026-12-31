@@ -1,13 +1,13 @@
 import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 
 const styles = {
-  primary: "bg-action text-action-ink hover:bg-action-hover",
-  quiet: "border border-line hover:border-ink",
-  danger: "border border-line text-bad hover:border-bad",
+  primary: "bg-action text-action-ink shadow-[0_8px_20px_-10px_var(--action)] hover:bg-action-hover",
+  quiet: "border border-line bg-surface hover:border-accent",
+  danger: "border border-line bg-surface text-bad hover:border-bad",
 };
 
 export const buttonClass = (variant: keyof typeof styles = "primary") =>
-  `inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-45 disabled:active:scale-100 rounded-sm ${styles[variant]}`;
+  `inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-45 disabled:active:scale-100 rounded-lg ${styles[variant]}`;
 export function Button({
   variant = "primary",
   className = "",
@@ -30,7 +30,7 @@ export function Field({
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className={`mt-1.5 min-h-11 w-full border border-line bg-surface px-3 transition-[border-color] hover:border-muted read-only:bg-sunken read-only:text-muted rounded-sm`}
+        className={`mt-1.5 min-h-11 w-full border border-line bg-surface px-3 transition-[border-color] hover:border-muted read-only:bg-sunken read-only:text-muted rounded-lg`}
         {...props}
       />
       {hint && (
@@ -44,17 +44,17 @@ export function Field({
 
 export function Alert({ children }: { children: ReactNode }) {
   return children ? (
-    <p role="alert" className="border border-bad px-3 py-2 text-sm text-bad rounded-sm">
+    <p role="alert" className="rounded-lg bg-bad-tint px-4 py-3 text-sm font-medium text-bad">
       {children}
     </p>
   ) : null;
 }
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl">{children}</h1>;
+  return <h1 className="text-2xl leading-tight font-bold tracking-tight md:text-3xl">{children}</h1>;
 }
 
-/** Seção com título. Separada por um fio. */
+/** Cartão com título. */
 export function Panel({
   title,
   className = "",
@@ -68,10 +68,10 @@ export function Panel({
   return (
     <section
       aria-labelledby={title ? id : undefined}
-      className={`min-w-0 border-t border-ink pt-4 ${className}`}
+      className={`min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-lift md:p-6 ${className}`}
     >
       {title && (
-        <h2 id={id} className="mb-4 font-semibold">
+        <h2 id={id} className="mb-4 font-bold">
           {title}
         </h2>
       )}
@@ -86,11 +86,17 @@ export const Loading = () => (
   </p>
 );
 
-/** O nome com o trecho marcado: a marca é o próprio gesto de conferir a fonte. */
-export function Wordmark({ className = "text-xl" }: { className?: string }) {
+/** Uma folha com uma linha marcada: o produto em um desenho. */
+export function Wordmark({ className = "text-lg" }: { className?: string }) {
   return (
-    <p className={`font-semibold tracking-tight whitespace-nowrap ${className}`}>
-      Nexus <span className="bg-mark px-1 text-mark-ink">AI</span>
+    <p className={`flex items-center gap-2.5 font-bold tracking-tight whitespace-nowrap ${className}`}>
+      <svg viewBox="0 0 32 32" aria-hidden className="size-[1.7em] shrink-0">
+        <rect width="32" height="32" rx="9" fill="#5b45ec" />
+        <path d="M9 7h9l5 5v13H9z" fill="#fff" />
+        <path d="M12 14h6M12 21.5h8" stroke="#a9a1ee" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M11.5 17.8h9" stroke="#ffd92e" strokeWidth="3" />
+      </svg>
+      Nexus AI
     </p>
   );
 }

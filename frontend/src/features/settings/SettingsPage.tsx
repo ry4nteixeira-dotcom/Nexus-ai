@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Alert, Button, Field, PageTitle, Panel } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { User } from "../../lib/api/types";
+import { forgetAccount } from "../../lib/known";
 
 export function SettingsPage({ user }: { user: User }) {
   const client = useQueryClient();
@@ -29,7 +30,10 @@ export function SettingsPage({ user }: { user: User }) {
   const remove = useMutation({
     mutationFn: () => api("/account/delete", { method: "POST", json: { password: confirm } }),
     // recarrega do zero: nada da conta fica na memória da aba
-    onSuccess: () => window.location.assign("/entrar"),
+    onSuccess: () => {
+      forgetAccount();
+      window.location.assign("/entrar");
+    },
   });
   const onSubmit = (action: () => void) => (event: FormEvent) => {
     event.preventDefault();

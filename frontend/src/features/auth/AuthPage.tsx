@@ -37,27 +37,29 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col md:grid md:grid-cols-[1.2fr_1fr] md:pb-0">
-      <div className="contents md:flex md:flex-col md:gap-6 md:px-14 md:py-10">
-        <div className="order-1 px-5 pt-6 md:order-none md:p-0">
-          <Wordmark className="text-2xl" />
-          <Layer pointer={pointer} depth={-10}>
-            <p className="mt-6 max-w-xl text-3xl leading-tight font-semibold tracking-tight text-balance md:mt-10 md:text-5xl">
+    <div className="flex min-h-dvh flex-col md:grid md:grid-cols-[1.2fr_1fr]">
+      <div className="night flex flex-col bg-[radial-gradient(80%_60%_at_75%_60%,#3a2bb0_0%,var(--canvas)_75%)] px-5 py-6 md:gap-6 md:overflow-clip md:px-14 md:py-10">
+        <div>
+          <Link to="/" className="inline-block">
+            <Wordmark className="text-xl" />
+          </Link>
+          <Layer pointer={pointer} depth={-18}>
+            <p className="rise mt-6 max-w-xl text-3xl leading-tight font-extrabold tracking-[-0.03em] text-balance md:mt-10 md:text-5xl">
               Pergunte aos seus documentos e confira a página.
             </p>
           </Layer>
         </div>
         <SceneSlot />
-        <div className="order-3 px-5 pb-8 md:order-none md:p-0">
-          <Layer pointer={pointer} depth={14}>
+        <div className="hidden md:block">
+          <Layer pointer={pointer} depth={24}>
             <FlowDiagram />
           </Layer>
         </div>
       </div>
-      <main className="order-2 px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12 md:border-l md:border-line">
-        <div className="w-full max-w-sm">
+      <main className="flex-1 bg-surface px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12">
+        <div className="rise w-full max-w-sm">
         <form onSubmit={onSubmit} className="space-y-4">
-          <h1 className="text-2xl font-semibold tracking-tight">{register ? "Criar conta" : "Entrar"}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{register ? "Criar conta" : "Entrar"}</h1>
           {register && (
             <Field
               label="Nome"

@@ -234,9 +234,10 @@ describe("sair", () => {
     vi.spyOn(window, "location", "get").mockReturnValue({ assign } as unknown as Location);
     const sent = api({ "POST /api/v1/auth/logout": () => new Response(null, { status: 204 }) });
     renderAt("/", "/", <Shell user={user}>conteúdo</Shell>);
-    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+    // um no menu lateral, outro na barra do celular; o CSS mostra só um
+    fireEvent.click(screen.getAllByRole("button", { name: "Sair" })[0]);
     await waitFor(() => expect(assign).toHaveBeenCalledWith("/entrar"));
-    expect(sent[0].key).toBe("POST /api/v1/auth/logout");
+    expect(sent.map((s) => s.key)).toContain("POST /api/v1/auth/logout");
     vi.restoreAllMocks();
   });
 });

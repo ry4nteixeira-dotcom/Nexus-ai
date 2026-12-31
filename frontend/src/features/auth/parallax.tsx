@@ -5,8 +5,8 @@ type Pointer = { x: MotionValue<number>; y: MotionValue<number> };
 
 /** Posição do mouse na janela, de -1 a 1, suavizada. Parada no toque e com movimento reduzido. */
 export function usePointer(): Pointer {
-  const x = useSpring(0, { stiffness: 90, damping: 20 });
-  const y = useSpring(0, { stiffness: 90, damping: 20 });
+  const x = useSpring(0, { stiffness: 40, damping: 14 });
+  const y = useSpring(0, { stiffness: 40, damping: 14 });
   useEffect(() => {
     if (!window.matchMedia?.("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
     const move = (e: PointerEvent) => {

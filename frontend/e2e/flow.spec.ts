@@ -30,7 +30,9 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
   };
 
   await page.goto("/");
-  await page.getByRole("link", { name: "Criar conta" }).click();
+  await expect(page.getByRole("heading", { name: /Pergunte aos seus PDFs/ })).toBeVisible();
+  await noSidewaysScroll(page);
+  await page.getByRole("link", { name: "Criar conta grátis" }).first().click();
   await noSidewaysScroll(page);
   await shot("cadastro");
   await page.getByLabel("Nome").fill("Marina");

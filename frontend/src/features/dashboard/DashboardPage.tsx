@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { FileUp } from "lucide-react";
+import { CircleAlert, CircleCheck, FileUp, MessageSquare } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useId, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -19,8 +19,8 @@ function Stat({ title, value, hint }: StatProps) {
   const id = useId();
   return (
     <div role="group" aria-labelledby={id} className="min-w-0">
-      <p className="text-2xl font-semibold tracking-tight">{value}</p>
-      <p id={id} className="text-sm">
+      <p className="text-3xl font-bold tracking-tight tabular-nums">{value}</p>
+      <p id={id} className="mt-1 text-sm font-semibold">
         {title}
       </p>
       <p className="text-sm text-muted">{hint}</p>
@@ -41,7 +41,7 @@ function QuotaBar({ label, meter }: { label: string; meter: Meter }) {
         aria-label={label}
         value={meter.used}
         max={meter.limit}
-        className="mt-1.5 block h-1.5 w-full overflow-hidden [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-accent"
+        className="mt-2 block h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-accent"
       />
     </div>
   );
@@ -59,7 +59,7 @@ function FirstSteps() {
       <ol className="grid gap-5 md:grid-cols-3">
         {STEPS.map(([title, text], index) => (
           <li key={title} className="flex gap-3">
-            <span className="grid size-8 shrink-0 place-items-center bg-mark text-sm font-semibold text-mark-ink">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-tint text-sm font-bold text-accent">
               {index + 1}
             </span>
             <div>
@@ -73,6 +73,38 @@ function FirstSteps() {
         <FileUp size={18} aria-hidden /> Enviar o primeiro PDF
       </Link>
     </Panel>
+  );
+}
+
+const ACTIVITY = {
+  document_uploaded: { text: "Enviado", icon: FileUp, tone: "bg-info-tint text-info", to: "/biblioteca/" },
+  document_ready: { text: "Pronto para perguntas", icon: CircleCheck, tone: "bg-ok-tint text-ok", to: "/biblioteca/" },
+  document_failed: { text: "Não foi processado", icon: CircleAlert, tone: "bg-bad-tint text-bad", to: "/biblioteca/" },
+  conversation_updated: { text: "Conversa", icon: MessageSquare, tone: "bg-tint text-accent", to: "/chat/" },
+};
+
+function Activity({ items }: { items: Dashboard["recent_activity"] }) {
+  return (
+    <ul className="space-y-4">
+      {items.slice(0, 5).map((a) => {
+        const { text, icon: Icon, tone, to } = ACTIVITY[a.type];
+        return (
+          <li key={`${a.type}-${a.target_id}-${a.at}`} className="flex items-start gap-3">
+            <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-xl ${tone}`}>
+              <Icon size={17} />
+            </span>
+            <div className="min-w-0 text-sm">
+              <Link to={`${to}${a.target_id}`} className="block truncate font-semibold underline-offset-4 hover:underline">
+                {a.label}
+              </Link>
+              <p className="text-muted">
+                {text}, {formatDate(a.at)}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -131,9 +163,11 @@ export function DashboardPage({ user }: { user: User }) {
   const answered = answers.with_source + answers.refused;
   const attention = all.filter((d) => d.status !== "ready").slice(0, 4);
 
+  const activity = data.recent_activity ?? [];
+
   return (
-    <div className="space-y-12">
-      <div className="max-w-3xl">
+    <div className="space-y-5">
+      <div>
         <Greeting>
           <PageTitle>Olá, {user.name}</PageTitle>
           <p className="mt-1 text-muted">
@@ -143,7 +177,8 @@ export function DashboardPage({ user }: { user: User }) {
           </p>
         </Greeting>
         {documents.ready > 0 && (
-          <div className="relative mt-6 bg-canvas">
+          <div className="relative mt-6 rounded-3xl bg-tint p-4 md:p-6">
+            <h2 className="mb-3 text-lg font-bold">O que você quer conferir hoje?</h2>
             {ask.send.isPending ? (
               <Waiting question={ask.send.variables} />
             ) : (
@@ -160,37 +195,7 @@ export function DashboardPage({ user }: { user: User }) {
 
       {documents.total === 0 && <FirstSteps />}
 
-      {documents.total > 0 && (
-        <div className="grid gap-x-12 gap-y-10 lg:grid-cols-3">
-          <Panel
-            title="Conversas recentes"
-            className={attention.length > 0 ? "lg:col-span-2" : "lg:col-span-3"}
-          >
-            {data.recent_conversations.length === 0 ? (
-              <p className="text-muted">Suas perguntas ficam guardadas aqui para reler depois.</p>
-            ) : (
-              <ul className="-mt-2 divide-y divide-line">
-                {data.recent_conversations.map((c) => (
-                  <li key={c.id}>
-                    <Link
-                      to={`/chat/${c.id}`}
-                      className="group flex flex-wrap items-baseline justify-between gap-x-6 py-3"
-                    >
-                      <span className="min-w-0 font-medium wrap-anywhere underline-offset-4 group-hover:underline">
-                        {c.title}
-                      </span>
-                      <span className="text-sm text-muted">{formatDate(c.updated_at)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
-          {attention.length > 0 && <Attention documents={attention} />}
-        </div>
-      )}
-
-      <Panel title="Uso">
+      <Panel title="Sua conta em números">
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
           <Stat
             title="Documentos prontos"
@@ -198,11 +203,7 @@ export function DashboardPage({ user }: { user: User }) {
             hint={`${plural(documents.total, "documento", "documentos")} no total`}
           />
           <Stat title="Páginas indexadas" value={data.pages} hint="Disponíveis para busca" />
-          <Stat
-            title="Perguntas em 14 dias"
-            value={asked}
-            hint={`${data.quota.questions.used} hoje`}
-          />
+          <Stat title="Perguntas em 14 dias" value={asked} hint={`${data.quota.questions.used} hoje`} />
           <Stat
             title="Respostas com fonte"
             value={answered ? `${Math.round((answers.with_source / answered) * 100)}%` : "–"}
@@ -213,21 +214,55 @@ export function DashboardPage({ user }: { user: User }) {
             }
           />
         </div>
-        <div className="mt-10 grid gap-x-12 gap-y-10 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <h3 className="mb-4 text-sm font-semibold">Perguntas por dia</h3>
-            <AreaChart days={data.usage} />
-          </div>
-          <div>
-            <h3 className="mb-4 text-sm font-semibold">Cota de hoje</h3>
-            <div className="space-y-4">
-              <QuotaBar label="Perguntas" meter={data.quota.questions} />
-              <QuotaBar label="Envios" meter={data.quota.uploads} />
-            </div>
-            <p className="mt-4 text-xs text-muted">Reinicia às 00h UTC.</p>
-          </div>
-        </div>
       </Panel>
+
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
+        <Panel title="Perguntas por dia" className="lg:col-span-2">
+          <AreaChart days={data.usage} />
+        </Panel>
+        <Panel title="Cota de hoje">
+          <div className="space-y-5">
+            <QuotaBar label="Perguntas" meter={data.quota.questions} />
+            <QuotaBar label="Envios" meter={data.quota.uploads} />
+          </div>
+          <p className="mt-5 text-sm text-muted">Reinicia às 00h UTC.</p>
+        </Panel>
+
+        {documents.total > 0 && (
+          <Panel
+            title="Conversas recentes"
+            className={activity.length + attention.length > 0 ? "self-start lg:col-span-2" : "lg:col-span-3"}
+          >
+            {data.recent_conversations.length === 0 ? (
+              <p className="text-muted">Suas perguntas ficam guardadas aqui para reler depois.</p>
+            ) : (
+              <ul className="-mx-3 -mb-2">
+                {data.recent_conversations.map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      to={`/chat/${c.id}`}
+                      className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 rounded-xl px-3 py-2.5 transition-colors hover:bg-sunken"
+                    >
+                      <span className="min-w-0 font-semibold wrap-anywhere">{c.title}</span>
+                      <span className="text-sm text-muted">{formatDate(c.updated_at)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        )}
+        {activity.length + attention.length > 0 && (
+          <div className="min-w-0 space-y-5">
+            {attention.length > 0 && <Attention documents={attention} />}
+            {activity.length > 0 && (
+              <Panel title="Atividade recente">
+                <Activity items={activity} />
+              </Panel>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
