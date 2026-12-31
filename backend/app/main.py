@@ -12,6 +12,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="NEXUS AI",
         docs_url="/api/v1/docs" if dev else None,
         redoc_url=None,
+        # Um redirect exporia o host do backend e sairia da origem única.
+        redirect_slashes=False,
         openapi_url="/api/v1/openapi.json" if dev else None,
     )
     app.state.settings = settings

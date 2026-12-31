@@ -55,7 +55,7 @@ npm test
 Segredos vão **somente** nos painéis e no `wrangler secret`, nunca no Git nem em chats.
 
 1. **Contas:** Neon, Cloudflare, Render e Google AI Studio (o Gemini só será usado na etapa 6).
-2. **Neon:** crie o projeto e copie duas conexões, a com pool (`DATABASE_URL`) e a direta (`DATABASE_URL_DIRECT`).
+2. **Neon:** crie o projeto na região **AWS US East (N. Virginia)**, a mesma do `render.yaml` (a do Render não muda depois de criada), e copie duas conexões, a com pool (`DATABASE_URL`) e a direta (`DATABASE_URL_DIRECT`).
 3. **Segredo do proxy:** gere um valor e use o mesmo no Render e no Worker.
 
 ```bash
@@ -81,6 +81,7 @@ npx wrangler secret put BACKEND_URL
 npx wrangler secret put PROXY_SECRET
 ```
 
-6. **Conferir:** `https://<seu-worker>/api/v1/health` deve responder `{"status":"ok"}`.
+6. **Conferir o servidor:** `https://<seu-worker>/api/v1/health` deve responder `{"status":"ok"}`.
+7. **Conferir o segredo:** `https://<seu-worker>/api/v1/nada` deve responder `NOT_FOUND`. Se responder `FORBIDDEN_ORIGIN`, o `PROXY_SECRET` do Worker é diferente do Render. O passo 6 não detecta isso, porque a saúde dispensa o segredo.
 
-A etapa 1 só está concluída quando o passo 6 funcionar. A configuração do Render (`uv` e `autoDeployTrigger`) ainda não foi testada num deploy real.
+A etapa 1 só está concluída quando os passos 6 e 7 funcionarem. A configuração do Render (`uv` e `autoDeployTrigger`) ainda não foi testada num deploy real.

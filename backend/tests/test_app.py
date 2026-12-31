@@ -65,3 +65,15 @@ def test_env_defaults_to_production(monkeypatch):
     monkeypatch.delenv("PROXY_SECRET", raising=False)
     with pytest.raises(ValidationError):
         settings()
+
+
+def test_trailing_slash_does_not_redirect_to_backend_host(client):
+    r = client.get("/api/v1/health/", follow_redirects=False)
+    assert r.status_code == 404
+    assert r.json()["error"]["code"] == "NOT_FOUND"
+
+
+def test_startup_error_does_not_print_secrets():
+    with pytest.raises(ValidationError) as error:
+        settings(env="production", database_url="postgresql://u:SENHA@h/db")
+    assert "SENHA" not in str(error.value)

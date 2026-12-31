@@ -73,6 +73,22 @@ describe("proxy /api", () => {
     expect(body.error.request_id).toBeTruthy();
   });
 
+  it.each([
+    ["ausente", ""],
+    ["sem https://", "api.example.com"],
+  ])("registra no log BACKEND_URL %s, sem vazar o segredo", async (_name, url) => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = await handleRequest(
+      new Request("https://app.example.com/api/v1/x"),
+      { ...env, BACKEND_URL: url },
+      vi.fn(),
+    );
+    expect(response.status).toBe(503);
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(String(log.mock.calls[0])).not.toContain("segredo-real");
+    log.mockRestore();
+  });
+
   it.each(["/", "/biblioteca", "/apix"])("entrega %s pelos arquivos estáticos", async (path) => {
     assets.mockClear();
     const upstream = vi.fn();

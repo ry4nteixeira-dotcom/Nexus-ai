@@ -7,7 +7,7 @@ from app.core.db import Base, make_engine, sqlalchemy_url
 
 
 class MigrationSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
     database_url_direct: str
 
 

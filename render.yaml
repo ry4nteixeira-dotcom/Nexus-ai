@@ -3,6 +3,7 @@ services:
     name: nexus-ai-api
     runtime: python
     plan: free
+    region: virginia # não muda depois de criado; use a região vizinha no Neon
     rootDir: backend
     buildCommand: uv sync --locked --no-dev
     startCommand: >-

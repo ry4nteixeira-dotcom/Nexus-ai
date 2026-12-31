@@ -32,7 +32,9 @@ export async function handleRequest(
         duplex: "half", // exigido para repassar o corpo em streaming
       } as RequestInit),
     );
-  } catch {
+  } catch (error) {
+    // Sem cabeçalhos no log: eles carregam o segredo do proxy.
+    console.error("falha ao repassar para o backend:", String(error));
     return Response.json(
       {
         error: {
