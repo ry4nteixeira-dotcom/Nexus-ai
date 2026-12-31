@@ -2,13 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ChevronLeft } from "lucide-react";
-import { Alert, Block, Button, buttonClass, ConfirmButton, FileName, Lines, Loading, PageTitle, Panel, Problem } from "../../components/ui";
+import { Alert, Block, Button, buttonClass, ConfirmButton, FileName, Loading, PageTitle, Problem } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { Document, DocumentDetail, Page, User } from "../../lib/api/types";
 import { formatDate, formatSize, plural } from "../../lib/format";
 import { openDocument } from "../../lib/openSource";
-import { StatusBadge } from "./LibraryPage";
 import { failureText, isPending } from "./status";
+import { StatusBadge } from "./StatusBadge";
 
 export function DocumentPage({ user }: { user: User }) {
   const { id } = useParams();
@@ -57,54 +57,47 @@ export function DocumentPage({ user }: { user: User }) {
           <Problem error={query.error} busy={query.isFetching} onRetry={() => void query.refetch()} />
         ) : (
           <Loading>
-            <Panel className="grid gap-8 md:grid-cols-[10rem_minmax(0,1fr)] md:p-8!">
-              <Block className="hidden aspect-[1/1.35] md:block" />
-              <div>
-                <Block className="h-8 w-4/5" />
-                <Block className="mt-4 h-6 w-16 rounded-full" />
-                <Block className="mt-4 h-4 w-3/5" />
-                <Block className="mt-10 h-11 w-64 max-w-full" />
-              </div>
-            </Panel>
+            <Block className="h-8 w-4/5" />
+            <Block className="mt-4 h-6 w-16 rounded-full" />
+            <Block className="mt-6 h-11 w-64 max-w-full" />
+            <Block className="mt-8 h-48" />
           </Loading>
         )}
       </div>
     );
   }
 
+  // só o que o servidor sabe; "páginas com texto" existe depois de processado
+  const facts = [
+    ["Páginas", String(d.page_count)],
+    ...(d.status === "ready" && typeof d.pages_without_text === "number"
+      ? [["Páginas com texto", `${d.page_count - d.pages_without_text} de ${d.page_count}`]]
+      : []),
+    ["Tamanho", formatSize(d.size_bytes)],
+    ["Enviado em", formatDate(d.created_at)],
+    ...(d.status === "ready" && d.processed_at ? [["Pronto desde", formatDate(d.processed_at)]] : []),
+  ];
+
   return (
     <div className="max-w-3xl space-y-2">
       {back}
-      <Panel className="grid gap-8 md:grid-cols-[10rem_minmax(0,1fr)] md:p-8!">
-      {/* a primeira página, em desenho */}
-      <div
-        aria-hidden
-        className="hidden aspect-[1/1.35] self-start rounded-lg border border-line bg-surface p-5 shadow-float md:block"
-      >
-        <Lines widths={["70%", "100%", "92%", "100%", "58%", "96%", "84%", "40%"]} />
-      </div>
-      <div>
       <div className="wrap-anywhere">
         <PageTitle>
           <FileName>{d.filename}</FileName>
         </PageTitle>
       </div>
-      <p className="mt-3">
+      <p className="pt-1">
         <StatusBadge status={d.status} />
       </p>
-      <p className="mt-3 text-muted">
-        {plural(d.page_count, "página", "páginas")}, {formatSize(d.size_bytes)}, enviado em{" "}
-        {formatDate(d.created_at)}
-      </p>
-      {d.status === "failed" && <p className="mt-4 text-bad">{failureText(d)}</p>}
+      {d.status === "failed" && <p className="pt-2 text-bad">{failureText(d)}</p>}
       {!!d.pages_without_text && (
-        <p className="mt-4">
+        <p className="pt-2">
           {plural(d.pages_without_text, "página ficou", "páginas ficaram")} de fora por não ter
           texto selecionável.
         </p>
       )}
 
-      <div className="mt-8 flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 pt-4">
         {d.status === "ready" && (
           <Link to="/chat" state={{ document: d.id }} className={buttonClass()}>
             Perguntar sobre este documento
@@ -140,15 +133,19 @@ export function DocumentPage({ user }: { user: User }) {
           </ConfirmButton>
         )}
       </div>
-      </div>
-      </Panel>
-      <div>
-        <Alert>
-          {openError ||
-            (retry.error && errorText(retry.error)) ||
-            (remove.error && errorText(remove.error))}
-        </Alert>
-      </div>
+      <Alert>
+        {openError ||
+          (retry.error && errorText(retry.error)) ||
+          (remove.error && errorText(remove.error))}
+      </Alert>
+      <dl className="mt-6! divide-y divide-line border-y border-line">
+        {facts.map(([name, value]) => (
+          <div key={name} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
+            <dt className="text-muted">{name}</dt>
+            <dd className="font-semibold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

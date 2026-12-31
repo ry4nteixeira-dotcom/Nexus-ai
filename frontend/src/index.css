@@ -2,27 +2,27 @@
 
 :root {
   color-scheme: light;
-  --canvas: #f4f4fd;
+  --canvas: #f8f7f4;
   --surface: #ffffff;
-  --sunken: #f0f0fb;
+  --sunken: #f0eee9;
   --ink: #15163a;
   --muted: #595b7d;
-  --line: #e2e2f3;
+  --line: #e6e3dc;
   /* contorno de campo: 3:1 sobre branco, fundo e lilás */
   --control: #7d7fa6;
   --action: #4b36d6;
   --action-ink: #ffffff;
   --action-hover: #3a27b8;
   --accent: #4b36d6;
-  --tint: #eae8ff;
+  --tint: #e9e5fa;
   --night: #0f1236;
   /* só o trecho citado usa o amarelo: é a prova, não enfeite */
   --mark: #ffe45c;
   --mark-ink: #15163a;
   --ok: #0c7048;
   --ok-tint: #e0f6ec;
-  --info: #1d55c4;
-  --info-tint: #e4edff;
+  --info: #3a63ae;
+  --info-tint: #e8eef9;
   --bad: #b3223a;
   --bad-tint: #ffe8ec;
   --face: "Plus Jakarta Sans Variable", system-ui, sans-serif;
@@ -126,18 +126,6 @@ textarea {
   }
 }
 
-/* o gráfico é desenhado da esquerda para a direita, e os pontos acendem atrás da linha */
-.draw {
-  animation: draw 1100ms cubic-bezier(0.77, 0, 0.175, 1) backwards;
-}
-@keyframes draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
 .light-up {
   animation: light-up 300ms ease-out backwards;
 }
@@ -242,7 +230,6 @@ textarea {
   .mark-sweep,
   .rise,
   .rise-fast,
-  .draw,
   .pop,
   .reading,
   .light-up {

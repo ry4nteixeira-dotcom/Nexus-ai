@@ -40,7 +40,7 @@ export function useParallax(root: RefObject<HTMLElement | null>) {
 
         gsap.fromTo(
           all("[data-word]"),
-          { opacity: 0.16 },
+          { opacity: 0.55 },
           {
             opacity: 1,
             ease: "none",
@@ -85,12 +85,12 @@ export function useParallax(root: RefObject<HTMLElement | null>) {
           defaults: { ease: "sine.inOut", duration: 1 },
           scrollTrigger: { trigger: "[data-journey]", start: "top top", end: "+=3000", pin: true, scrub: 1.2 },
         });
-        gsap.set(steps.slice(1), { opacity: 0.5 });
+        gsap.set(steps.slice(1), { opacity: 0.75 });
         gsap.set("[data-sweep]", { scaleX: 0 });
         gsap.set("[data-reply]", { opacity: 0, y: 48, z: 280 });
         gsap.set(sheets, { x: 0, y: 0, z: (i) => -i * 14, rotateY: -14, rotateX: 6 });
         const step = (i: number, at: number) => {
-          tl.to(steps[i - 1], { opacity: 0.5, duration: 0.3 }, at);
+          tl.to(steps[i - 1], { opacity: 0.75, duration: 0.3 }, at);
           tl.to(steps[i], { opacity: 1, duration: 0.3 }, at);
         };
         tl.to(sheets, {

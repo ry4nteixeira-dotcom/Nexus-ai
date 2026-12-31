@@ -14,7 +14,10 @@ afterEach(() => {
 
 describe("App", () => {
   it("quem chega pela primeira vez vê a apresentação e experimenta o exemplo", async () => {
-    vi.stubGlobal("fetch", fakeApi({ "GET /api/v1/health": () => Response.json({ status: "ok" }) }));
+    vi.stubGlobal("fetch", fakeApi({
+      "GET /api/v1/health": () => Response.json({ status: "ok" }),
+      "GET /api/v1/auth/me": () => Response.json({}, { status: 401 }),
+    }));
     render(
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter initialEntries={["/"]}>
@@ -26,6 +29,35 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Posso rescindir antes do prazo?" }));
     expect(screen.getByText(/Não encontrei evidências/)).toBeTruthy();
     expect(document.querySelector("mark")).toBeNull();
+  });
+
+  it("quem já está logado, mas sem o marcador deste navegador, vai para o início", async () => {
+    vi.stubGlobal(
+      "fetch",
+      fakeApi({
+        "GET /api/v1/health": () => Response.json({ status: "ok" }),
+        "GET /api/v1/auth/me": () => Response.json({ id: "u", name: "Marina", email: "m@e.com", is_demo: false }),
+        "GET /api/v1/documents": () => Response.json({ items: [], total: 0 }),
+        "GET /api/v1/dashboard": () =>
+          Response.json({
+            documents: { total: 0, ready: 0, failed: 0, pending: 0 },
+            pages: 0,
+            answers: { with_source: 0, refused: 0 },
+            usage: [],
+            quota: { questions: { used: 0, limit: 20 }, uploads: { used: 0, limit: 5 } },
+            recent_conversations: [],
+            recent_activity: [],
+          }),
+      }),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/"]}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole("heading", { name: "Olá, Marina" }, { timeout: 5000 })).toBeTruthy();
   });
 
   it("depois de criar a conta, sai do formulário e mostra o início", async () => {

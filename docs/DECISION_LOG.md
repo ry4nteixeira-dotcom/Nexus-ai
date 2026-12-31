@@ -72,6 +72,7 @@ Surgiram ao detalhar a especificação. **Revise-os.**
 | D-47 | Estados difíceis das telas de dentro: erro mostra o motivo e tenta novamente (Perguntar não diz mais que falta documento quando a lista não carregou), carregamento é o contorno do conteúdo, exclusão confirma em janela própria, nomes longos quebram em "_" e "-", fontes além de duas ficam recolhidas e a página do documento leva a perguntar só a ele | Crítica de design com dados difíceis | Aceito |
 | D-48 | A Biblioteca abre com uma estante 3D feita dos próprios documentos: apontar a linha traz a folha para a frente, a que está em processamento fica suspensa e a fila abre um vão ao arrastar um PDF | Dá vida à tela mostrando algo verdadeiro; a lista continua fazendo tudo sozinha | O Three.js (136 KB comprimido) passa a ser baixado também nesta tela, depois da lista; mostra até 7 folhas |
 | D-42 | Preparação para repositório público: a cópia do banco sai do GitHub e vai para um bucket próprio, com chave só de escrita; cabeçalhos das páginas reforçados; Dependabot mensal; política de segurança | Num repositório público, artefatos ficam à vista, e os minutos do Actions deixam de ser limitados | Aceito |
+| D-49 | Foco na prova: fundo off-white, violeta só em ação e item ativo, Início sem cartões nem gráfico, página do documento com dados reais. Ajusta D-42. Desenho em [specs](superpowers/specs/2026-12-31-foco-na-prova-design.md) | Pedido do autor | Aceito |
 
 ## 5. Questões pendentes
 

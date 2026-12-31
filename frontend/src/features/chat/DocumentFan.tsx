@@ -5,7 +5,7 @@ import { FileName, Lines } from "../../components/ui";
 import type { Document } from "../../lib/api/types";
 import { plural } from "../../lib/format";
 
-const SHOWN = 3;
+export const SHOWN = 3;
 const calm = { stiffness: 120, damping: 22 };
 
 type Props = { documents: Document[]; chosen: string[]; onChange: (chosen: string[]) => void };
@@ -52,7 +52,6 @@ export function DocumentFan({ documents, chosen, onChange }: Props) {
               key={d.id}
               type="button"
               aria-pressed={on}
-              aria-label={`Escolher ${d.filename}`}
               title={d.filename}
               onClick={() => onChange(on ? chosen.filter((c) => c !== d.id) : [...chosen, d.id])}
               style={

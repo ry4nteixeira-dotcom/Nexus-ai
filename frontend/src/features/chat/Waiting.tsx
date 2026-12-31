@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 /** A pergunta, do lado de quem perguntou. */
 export const bubble =
-  "ml-auto w-fit max-w-[46ch] rounded-2xl rounded-br-sm bg-action px-5 py-3 text-lg leading-snug font-semibold text-action-ink wrap-anywhere";
+  "ml-auto w-fit max-w-[46ch] rounded-xl rounded-br-sm bg-tint px-5 py-3 text-xl leading-snug font-semibold text-ink wrap-anywhere";
 
 /** A pergunta enviada e, no lugar da resposta, uma folha sendo lida. */
 export function Waiting({ question }: { question: string | undefined }) {
@@ -14,8 +14,8 @@ export function Waiting({ question }: { question: string | undefined }) {
   return (
     <div role="status">
       <p className={`rise-fast ${bubble}`}>{question}</p>
-      <div className="rise-fast mt-5 max-w-[65ch] rounded-2xl rounded-tl-sm border border-line bg-surface p-5 shadow-lift [animation-delay:90ms] md:p-6">
-        <p className="text-sm font-medium text-muted">
+      <div className="rise-fast mt-5 max-w-[65ch] rounded-xl rounded-tl-sm border border-line bg-surface p-5 [animation-delay:90ms] md:p-6">
+        <p className="text-sm text-muted">
           {long ? "Ainda procurando nos seus documentos…" : "Procurando nos seus documentos…"}
         </p>
         <div aria-hidden className="mt-4 space-y-3">

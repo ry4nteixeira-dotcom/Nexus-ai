@@ -6,10 +6,10 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { Alert, Block, buttonClass, ConfirmButton, Disclosure, Loading, PageTitle, Problem } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { Conversation, Page, Source, User } from "../../lib/api/types";
-import { period } from "../../lib/format";
+import { period, plural } from "../../lib/format";
 import { openDocument } from "../../lib/openSource";
 import { Answer } from "./Answer";
-import { DocumentFan } from "./DocumentFan";
+import { DocumentFan, SHOWN } from "./DocumentFan";
 import { QuestionBox } from "./QuestionBox";
 import { conversationQuery, useAsk, useDocuments } from "./useAsk";
 import { bubble, Waiting } from "./Waiting";
@@ -22,7 +22,7 @@ function ConversationList({ items, current }: { items: Conversation[]; current?:
   }
   return [...groups].map(([when, group]) => (
     <section key={when} aria-label={when} className="not-first:mt-5">
-      <h2 className="px-3 pb-1 text-xs font-medium text-muted">{when}</h2>
+      <h2 className="px-3 pb-1 text-xs text-muted">{when}</h2>
       <ul className="space-y-0.5">
         {group.map((c) => (
           <li key={c.id}>
@@ -177,6 +177,8 @@ export function ChatPage({ user }: { user?: User }) {
             <p className="mx-auto mt-2 max-w-md text-muted">
               A resposta vem com o trecho e a página de onde saiu.
               {(documents.isLoading || ready.length > 1) && " Toque em uma folha para perguntar só a ela."}
+              {ready.length > SHOWN &&
+                ` Mais ${plural(ready.length - SHOWN, "documento", "documentos")} em “Todos os documentos”.`}
             </p>
             {documents.isLoading && <div className="h-38 md:h-42" />}
             {ready.length > 0 && (
@@ -188,8 +190,8 @@ export function ChatPage({ user }: { user?: User }) {
           {conversation.isLoading && (
             <Loading>
               <div className="xl:pr-82">
-                <Block className="ml-auto h-12 w-3/5 rounded-2xl" />
-                <div className="mt-5 max-w-[65ch] space-y-4 rounded-2xl border border-line bg-surface p-6">
+                <Block className="ml-auto h-12 w-3/5 rounded-xl" />
+                <div className="mt-5 max-w-[65ch] space-y-4 rounded-xl border border-line bg-surface p-6">
                   <Block className="h-4" />
                   <Block className="h-4 w-11/12" />
                   <Block className="h-4 w-3/5" />

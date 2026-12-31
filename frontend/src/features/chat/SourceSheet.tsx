@@ -65,7 +65,7 @@ export function SourceSheet({
           // vale para onde o gesto ia, não só onde o dedo soltou
           if (offset.y + velocity.y * 0.2 > 120) onClose();
         }}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[80dvh] max-w-xl flex-col rounded-t-3xl bg-surface text-sm shadow-float outline-none!"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[80dvh] max-w-xl flex-col rounded-t-xl bg-surface text-sm shadow-float outline-none!"
       >
         <div
           aria-hidden

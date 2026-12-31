@@ -1,50 +1,41 @@
 import { useQuery } from "@tanstack/react-query";
-import { CircleAlert, CircleCheck, FileUp, MessageSquare } from "lucide-react";
+import { CircleAlert, CircleCheck, FileUp } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useId, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Block, buttonClass, FileName, Loading, PageTitle, Panel, Problem } from "../../components/ui";
 import { api } from "../../lib/api/client";
-import type { Dashboard, Document, Meter, User } from "../../lib/api/types";
+import type { Dashboard, Document, User } from "../../lib/api/types";
 import { formatWhen, plural, quotaReset } from "../../lib/format";
 import { QuestionBox } from "../chat/QuestionBox";
 import { Waiting } from "../chat/Waiting";
 import { useAsk, useDocuments } from "../chat/useAsk";
-import { StatusBadge } from "../library/LibraryPage";
+import { StatusBadge } from "../library/StatusBadge";
 import { failureText } from "../library/status";
-import { AreaChart } from "./AreaChart";
 
-type StatProps = { title: string; value: string | number; hint: string };
-
-function Stat({ title, value, hint }: StatProps) {
+/** Um número da conta, em uma linha discreta: informa sem disputar com o que pede ação. */
+function Stat({ title, value }: { title: string; value: string | number }) {
   const id = useId();
   return (
-    <div role="group" aria-labelledby={id} className="min-w-0">
-      <p className="text-3xl font-bold tracking-tight tabular-nums">{value}</p>
-      <p id={id} className="mt-1 text-sm font-semibold">
+    <div role="group" aria-labelledby={id} className="flex items-baseline gap-2">
+      <p id={id} className="text-muted">
         {title}
       </p>
-      <p className="text-sm text-muted">{hint}</p>
+      <p className="font-bold tabular-nums">{value}</p>
     </div>
   );
 }
 
-function QuotaBar({ label, meter }: { label: string; meter: Meter }) {
+/** Seção separada por uma linha, sem caixa em volta. */
+function Section({ title, className = "", children }: { title: string; className?: string; children: ReactNode }) {
+  const id = useId();
   return (
-    <div>
-      <div className="flex justify-between text-sm">
-        <span>{label}</span>
-        <span className="font-semibold">
-          {meter.used} de {meter.limit}
-        </span>
-      </div>
-      <progress
-        aria-label={label}
-        value={meter.used}
-        max={meter.limit}
-        className="mt-2 block h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-accent"
-      />
-    </div>
+    <section aria-labelledby={id} className={`min-w-0 border-t border-line pt-4 ${className}`}>
+      <h2 id={id} className="mb-2 font-bold">
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }
 
@@ -81,17 +72,18 @@ const ACTIVITY = {
   document_uploaded: { text: "Enviado", icon: FileUp, tone: "bg-info-tint text-info", to: "/biblioteca/" },
   document_ready: { text: "Pronto para perguntas", icon: CircleCheck, tone: "bg-ok-tint text-ok", to: "/biblioteca/" },
   document_failed: { text: "Não foi processado", icon: CircleAlert, tone: "bg-bad-tint text-bad", to: "/biblioteca/" },
-  conversation_updated: { text: "Conversa", icon: MessageSquare, tone: "bg-tint text-accent", to: "/chat/" },
 };
 
-function Activity({ items }: { items: Dashboard["recent_activity"] }) {
+type DocumentEvent = Dashboard["recent_activity"][number] & { type: keyof typeof ACTIVITY };
+
+function Activity({ items }: { items: DocumentEvent[] }) {
   return (
-    <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-4 md:grid-cols-2">
-      {items.slice(0, 6).map((a) => {
+    <ul className="space-y-4 pt-1">
+      {items.map((a) => {
         const { text, icon: Icon, tone, to } = ACTIVITY[a.type];
         return (
           <li key={`${a.type}-${a.target_id}-${a.at}`} className="relative flex items-start gap-3">
-            <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-xl ${tone}`}>
+            <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-lg ${tone}`}>
               <Icon size={17} />
             </span>
             <div className="min-w-0 text-sm">
@@ -112,8 +104,8 @@ function Activity({ items }: { items: Dashboard["recent_activity"] }) {
 /** O que ainda não dá para perguntar, com o motivo. Some quando está tudo pronto. */
 function Attention({ documents }: { documents: Document[] }) {
   return (
-    <Panel title="Pedem atenção">
-      <ul className="-mt-2 divide-y divide-line">
+    <Section title="Pedem atenção">
+      <ul className="divide-y divide-line">
         {documents.length === 0 && (
           <li className="py-3">
             <Loading>
@@ -128,7 +120,7 @@ function Attention({ documents }: { documents: Document[] }) {
               <Link
                 to={`/biblioteca/${d.id}`}
                 title={d.filename}
-                className="min-w-0 font-medium wrap-anywhere underline-offset-4 after:absolute after:inset-0 hover:underline"
+                className="min-w-0 wrap-anywhere underline-offset-4 after:absolute after:inset-0 hover:underline"
               >
                 <span className="line-clamp-3">
                   <FileName>{d.filename}</FileName>
@@ -142,7 +134,7 @@ function Attention({ documents }: { documents: Document[] }) {
           </li>
         ))}
       </ul>
-    </Panel>
+    </Section>
   );
 }
 
@@ -179,19 +171,8 @@ export function DashboardPage({ user }: { user: User }) {
         ) : (
           <Loading>
             <Block className="mt-2 h-4 w-64 max-w-full" />
-            <div className="mt-6 h-62 rounded-3xl bg-tint max-md:h-85" />
-            <Panel className="mt-5">
-              <Block className="h-5 w-40" />
-              <div className="mt-5 grid grid-cols-2 gap-6 lg:grid-cols-4">
-                {[0, 1, 2, 3].map((n) => (
-                  <div key={n}>
-                    <Block className="h-9 w-14" />
-                    <Block className="mt-2 h-4 w-28" />
-                    <Block className="mt-2 h-4 w-20" />
-                  </div>
-                ))}
-              </div>
-            </Panel>
+            <Block className="mt-6 h-32 md:h-28" />
+            <Block className="mt-8 h-24" />
           </Loading>
         )}
       </div>
@@ -201,16 +182,20 @@ export function DashboardPage({ user }: { user: User }) {
   const asked = data.usage.reduce((sum, d) => sum + d.questions, 0);
   const answered = answers.with_source + answers.refused;
   const attention = all.filter((d) => d.status !== "ready").slice(0, 4);
-  // a coluna já nasce no lugar enquanto a lista não chega
+  // a seção já nasce no lugar enquanto a lista não chega
   const showAttention =
     attention.length > 0 || (list.isLoading && documents.failed + documents.pending > 0);
-  // conta nova: os passos bastam, sem quatro zeros e um gráfico vazio
+  // conta nova: os passos bastam, sem uma fileira de zeros
   const started = documents.total > 0 || asked > 0;
-
-  const activity = data.recent_activity ?? [];
+  // conversas já têm seção própria, e o que pede atenção aparece uma vez só
+  const shownAbove = new Set(attention.map((d) => d.id));
+  const activity = data.recent_activity
+    .filter((a): a is DocumentEvent => a.type !== "conversation_updated" && !shownAbove.has(a.target_id))
+    .slice(0, 4);
+  const { questions, uploads } = data.quota;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <div>
         <Greeting>
           <PageTitle>Olá, {user.name}</PageTitle>
@@ -221,8 +206,8 @@ export function DashboardPage({ user }: { user: User }) {
           </p>
         </Greeting>
         {documents.ready > 0 && (
-          <div className="relative mt-6 rounded-3xl bg-tint p-4 md:p-6">
-            <h2 className="mb-3 text-lg font-bold">O que você quer conferir hoje?</h2>
+          <div className="relative mt-6">
+            <h2 className="mb-3 text-xl font-bold">O que você quer conferir hoje?</h2>
             {ask.send.isPending ? (
               <Waiting question={ask.send.variables} />
             ) : (
@@ -239,60 +224,21 @@ export function DashboardPage({ user }: { user: User }) {
 
       {documents.total === 0 && <FirstSteps />}
 
+      {showAttention && <Attention documents={attention} />}
+
       {started && (
-      <>
-      <Panel title="Sua conta em números">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
-          <Stat
-            title="Documentos prontos"
-            value={documents.ready}
-            hint={`${plural(documents.total, "documento", "documentos")} no total`}
-          />
-          <Stat title="Páginas indexadas" value={data.pages} hint="Disponíveis para busca" />
-          <Stat title="Perguntas em 14 dias" value={asked} hint={`${data.quota.questions.used} hoje`} />
-          <Stat
-            title="Respostas com fonte"
-            value={answered ? `${Math.round((answers.with_source / answered) * 100)}%` : "–"}
-            hint={
-              answered
-                ? `${plural(answers.refused, "recusa", "recusas")} por falta de evidência`
-                : "Ainda sem respostas"
-            }
-          />
-        </div>
-      </Panel>
-
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
-        <Panel title="Perguntas por dia" className="lg:col-span-2">
-          <AreaChart days={data.usage} />
-        </Panel>
-        <Panel title="Cota de hoje">
-          <div className="space-y-5">
-            <QuotaBar label="Perguntas" meter={data.quota.questions} />
-            <QuotaBar label="Envios" meter={data.quota.uploads} />
-          </div>
-          <p className="mt-5 text-sm text-muted">Renova às {quotaReset()}.</p>
-        </Panel>
-
-        {showAttention && (
-          <div className="min-w-0 lg:col-start-3 lg:row-start-2">
-            <Attention documents={attention} />
-          </div>
-        )}
-        <div className={`min-w-0 space-y-5 ${showAttention ? "lg:col-span-2 lg:col-start-1 lg:row-start-2" : "lg:col-span-3"}`}>
-          {documents.total > 0 && (
-            <Panel
-              title="Conversas recentes"
-            >
+        <>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-3">
+            <Section title="Conversas recentes" className="lg:col-span-2">
               {data.recent_conversations.length === 0 ? (
                 <p className="text-muted">Suas perguntas ficam guardadas aqui para reler depois.</p>
               ) : (
-                <ul className="-mx-3 -mb-2">
+                <ul className="-mx-3">
                   {data.recent_conversations.map((c) => (
                     <li key={c.id}>
                       <Link
                         to={`/chat/${c.id}`}
-                        className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 rounded-xl px-3 py-2.5 transition-colors hover:bg-sunken"
+                        className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 rounded-lg px-3 py-2.5 transition-colors hover:bg-sunken"
                       >
                         <span className="min-w-0 font-semibold wrap-anywhere">{c.title}</span>
                         <span className="text-sm text-muted first-letter:uppercase">{formatWhen(c.updated_at)}</span>
@@ -301,16 +247,31 @@ export function DashboardPage({ user }: { user: User }) {
                   ))}
                 </ul>
               )}
-            </Panel>
-          )}
-          {activity.length > 0 && (
-            <Panel title="Atividade recente">
-              <Activity items={activity} />
-            </Panel>
-          )}
-        </div>
-      </div>
-      </>
+            </Section>
+            {activity.length > 0 && (
+              <Section title="Atividade recente">
+                <Activity items={activity} />
+              </Section>
+            )}
+          </div>
+
+          <footer className="space-y-3 border-t border-line pt-4 text-sm">
+            <div className="flex flex-wrap gap-x-8 gap-y-2">
+              <Stat title="Documentos prontos" value={`${documents.ready} de ${documents.total}`} />
+              <Stat title="Páginas indexadas" value={data.pages} />
+              <Stat title="Perguntas em 14 dias" value={asked} />
+              <Stat
+                title="Respostas com fonte"
+                value={answered ? `${answers.with_source} de ${answered}` : "Ainda sem respostas"}
+              />
+            </div>
+            {/* em telas largas, as perguntas do dia já estão no menu lateral */}
+            <p className="text-muted">
+              Hoje: <span className="lg:hidden">{questions.used} de {questions.limit} perguntas, </span>
+              {uploads.used} de {uploads.limit} envios. Renova às {quotaReset()}.
+            </p>
+          </footer>
+        </>
       )}
     </div>
   );

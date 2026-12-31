@@ -36,7 +36,7 @@ export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
       <Alert>{error && errorText(error)}</Alert>
       <form
         onSubmit={submit}
-        className="rounded-2xl border border-control bg-surface p-2 shadow-lift transition-[border-color,box-shadow] duration-200 has-[textarea:focus-visible]:border-accent has-[textarea:focus-visible]:shadow-float has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-accent/20"
+        className="rounded-xl border border-control bg-surface p-2 shadow-lift transition-[border-color,box-shadow] duration-200 has-[textarea:focus-visible]:border-accent has-[textarea:focus-visible]:shadow-float has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-accent/20"
       >
         <label htmlFor="question" className="sr-only">
           Sua pergunta
@@ -50,7 +50,7 @@ export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKey}
           placeholder="Ex.: Qual é o prazo de pagamento?"
-          className="field-sizing-content block max-h-48 w-full resize-none bg-transparent px-3 py-2.5 outline-none! md:text-lg placeholder:text-muted"
+          className="field-sizing-content block max-h-48 w-full resize-none bg-transparent px-3 py-2.5 outline-none! placeholder:text-muted"
         />
         <div className="flex items-center justify-between gap-1 md:gap-3">
           <Disclosure
@@ -117,7 +117,7 @@ export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
                   setDraft(text);
                   field.current?.focus();
                 }}
-                className="min-h-11 rounded-3xl border border-line bg-surface px-4 py-2 text-left text-sm font-medium transition-[border-color,scale] duration-150 hover:border-accent active:scale-[0.97] md:min-h-10"
+                className="min-h-11 rounded-xl border border-line bg-surface px-4 py-2 text-left text-sm transition-[border-color,scale] duration-150 hover:border-accent active:scale-[0.97] md:min-h-10"
               >
                 {text}
               </button>
