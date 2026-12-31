@@ -20,6 +20,9 @@ const KINDS = [
   { kind: "Proposta", ask: "O que não está incluído no preço?", drift: 110, place: "lg:mt-20" },
 ];
 
+const MANIFESTO =
+  "Toda resposta precisa de uma prova. O Nexus lê seus documentos, encontra o trecho e mostra a página. Se a prova não existe, ele diz que não encontrou.";
+
 /** Linhas de texto desenhadas: a folha sugere conteúdo sem inventar um. */
 const Lines = ({ count }: { count: number }) => (
   <div aria-hidden className="space-y-2.5">
@@ -69,8 +72,8 @@ export function LandingPage() {
 
   return (
     <div ref={root} className="overflow-x-clip">
-      <header className="absolute inset-x-0 top-0 z-20">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 md:px-8">
+      <header className="fixed inset-x-0 top-0 z-30 px-3 pt-3 md:px-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between rounded-2xl border border-line bg-surface py-2 pr-2 pl-4 shadow-lift">
           <Wordmark />
           <Link to="/entrar" className={buttonClass("quiet")}>
             Entrar
@@ -102,6 +105,25 @@ export function LandingPage() {
             </div>
           </div>
         </div>
+
+        <section data-scene aria-label="O que o Nexus promete" className="relative overflow-clip px-5 py-28 md:px-8 lg:py-56">
+          <div aria-hidden data-drift={340} className="absolute top-[16%] left-[3%] h-72 w-52 -rotate-12 rounded-xl border border-line bg-surface p-6 shadow-lift max-lg:hidden">
+            <Lines count={12} />
+          </div>
+          <div aria-hidden data-drift={130} className="absolute right-[4%] bottom-[14%] h-56 w-40 rotate-12 rounded-xl bg-[#cfc8ff] p-5 shadow-lift [--line:#b3a8f7] max-lg:hidden">
+            <Lines count={10} />
+          </div>
+          <p
+            data-manifesto
+            className="relative mx-auto max-w-3xl text-center text-2xl leading-snug font-bold tracking-tight md:text-[2.75rem] md:leading-[1.25]"
+          >
+            {MANIFESTO.split(" ").map((word, i) => (
+              <span key={i}>
+                <span data-word>{word}</span>{" "}
+              </span>
+            ))}
+          </p>
+        </section>
 
         <section
           data-journey
@@ -225,7 +247,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section data-scene aria-labelledby="start" className="night relative overflow-clip bg-canvas px-5 py-28 text-center md:px-8 lg:py-44">
+        <section data-scene aria-labelledby="start" className="night relative overflow-clip bg-canvas px-5 pt-28 pb-16 text-center md:px-8 lg:pt-44 lg:pb-24">
           <div aria-hidden data-drift={190} className="absolute top-[12%] left-[6%] h-64 w-48 -rotate-12 rounded-xl bg-surface p-6 max-md:hidden">
             <Lines count={11} />
           </div>
@@ -244,8 +266,16 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="night bg-canvas px-5 pb-10 md:px-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-line pt-8 text-sm text-muted">
+      <footer data-scene className="night overflow-clip bg-canvas px-5 pb-8 md:px-8">
+        {/* o nome fecha a página, subindo de trás do rodapé */}
+        <p
+          aria-hidden
+          data-close
+          className="mx-auto max-w-6xl text-center text-[21vw] leading-[0.95] font-extrabold tracking-[-0.05em] whitespace-nowrap text-surface select-none xl:text-[17rem]"
+        >
+          Nexus AI
+        </p>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 relative border-t border-line bg-canvas pt-8 text-sm text-muted">
           <Wordmark className="text-base text-ink" />
           <p>{PRIVACY_NOTICE}</p>
         </div>

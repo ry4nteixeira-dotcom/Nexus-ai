@@ -38,6 +38,26 @@ export function useParallax(root: RefObject<HTMLElement | null>) {
           },
         );
 
+        gsap.fromTo(
+          all("[data-word]"),
+          { opacity: 0.16 },
+          {
+            opacity: 1,
+            ease: "none",
+            stagger: 0.4,
+            scrollTrigger: { trigger: "[data-manifesto]", start: "top 82%", end: "bottom 45%", scrub: 0.3 },
+          },
+        );
+        gsap.fromTo(
+          "[data-close]",
+          { yPercent: 75 },
+          {
+            yPercent: 0,
+            ease: "none",
+            scrollTrigger: { trigger: "[data-close]", start: "top bottom", end: "max", scrub: 0.3 },
+          },
+        );
+
         all("[data-drift]").forEach((el) => {
           const by = Number(el.dataset.drift) * scale;
           gsap.fromTo(
