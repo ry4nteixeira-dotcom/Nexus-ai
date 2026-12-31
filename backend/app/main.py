@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.core.config import Settings
 from app.core.errors import install_error_handling, install_request_id
+from app.core.proxy import install_proxy_guard
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -15,6 +16,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     install_error_handling(app)
+    install_proxy_guard(app, settings)
     install_request_id(app)
 
     @app.get("/api/v1/health")
