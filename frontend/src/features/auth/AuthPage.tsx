@@ -53,7 +53,7 @@ export function AuthPage({ mode, awake = true, ready }: Props) {
     <div className="flex min-h-dvh flex-col md:grid md:grid-cols-[1.2fr_1fr]">
       <div className="night flex flex-col bg-[radial-gradient(80%_60%_at_75%_60%,#3a2bb0_0%,var(--canvas)_75%)] px-5 py-6 md:gap-6 md:overflow-clip md:px-14 md:py-10">
         <div>
-          <Link to="/" className="inline-block">
+          <Link to="/" className="-m-1.5 inline-block p-1.5">
             <Wordmark className="text-xl" />
           </Link>
           <Layer pointer={pointer} depth={-18}>
@@ -116,7 +116,7 @@ export function AuthPage({ mode, awake = true, ready }: Props) {
             {register ? "Já tem conta? " : "Ainda não tem conta? "}
             <Link
               to={register ? "/entrar" : "/cadastro"}
-              className="font-semibold text-accent underline underline-offset-4"
+              className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4"
             >
               {register ? "Entrar" : "Criar conta"}
             </Link>

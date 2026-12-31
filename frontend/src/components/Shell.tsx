@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, LayoutDashboard, LogOut, MessagesSquare, Settings } from "lucide-react";
-import type { ReactNode } from "react";
-import { NavLink, useLocation } from "react-router";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { NavLink, useLocation, useNavigationType } from "react-router";
 import { api } from "../lib/api/client";
 import type { Dashboard, User } from "../lib/api/types";
 import { forgetAccount } from "../lib/known";
@@ -42,6 +42,13 @@ function Quota() {
 export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const client = useQueryClient();
   const section = useLocation().pathname.split("/")[1];
+  // seção nova começa do topo; ao voltar, o navegador recupera onde a pessoa estava
+  const back = useNavigationType() === "POP";
+  const shown = useRef(section);
+  useLayoutEffect(() => {
+    if (shown.current !== section && !back) window.scrollTo(0, 0);
+    shown.current = section;
+  }, [section, back]);
   const logout = useMutation({
     mutationFn: () => api("/auth/logout", { method: "POST" }),
     onSettled: () => {
@@ -82,7 +89,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
                   to={to}
                   end={to === "/"}
                   className={({ isActive }) =>
-                    `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors duration-150 ${
+                    `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-[color,background-color,scale] duration-150 active:scale-[0.98] ${
                       isActive
                         ? "bg-action font-semibold text-white"
                         : "font-medium text-muted hover:bg-surface hover:text-ink"
@@ -106,8 +113,8 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
               {user.name.trim().charAt(0).toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{user.name}</p>
-              <p className="truncate text-xs text-muted">{user.email}</p>
+              <p title={user.name} className="truncate text-sm font-semibold">{user.name}</p>
+              <p title={user.email} className="truncate text-xs text-muted">{user.email}</p>
             </div>
             {leave}
           </div>
@@ -131,7 +138,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
 
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/85 backdrop-blur-xl backdrop-saturate-150 lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-surface"
       >
         <ul className="mx-auto grid h-16 max-w-lg grid-cols-4">
           {LINKS.map(({ to, label, icon: Icon }) => (
@@ -140,7 +147,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
                 to={to}
                 end={to === "/"}
                 className={({ isActive }) =>
-                  `flex h-full flex-col items-center justify-center gap-1 text-[0.6875rem] ${
+                  `flex h-full flex-col items-center justify-center gap-1 text-xs max-[359px]:text-[0.6875rem] transition-[color,scale] duration-150 active:scale-95 ${
                     isActive ? "font-bold text-accent" : "font-medium text-muted"
                   }`
                 }

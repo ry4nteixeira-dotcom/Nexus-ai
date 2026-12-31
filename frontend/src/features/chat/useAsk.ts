@@ -20,11 +20,11 @@ export function useDocuments() {
 }
 
 /** Rascunho, documentos escolhidos e envio. Sem conversa, cria uma e vai para ela. */
-export function useAsk(id: string | undefined, ready: Document[]) {
+export function useAsk(id: string | undefined, ready: Document[], start: string[] = []) {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [draft, setDraft] = useState("");
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<string[]>(start);
   // de qual conversa saiu a pergunta em andamento (indefinido: uma conversa nova)
   const [origin, setOrigin] = useState<string>();
   // onde a pessoa está agora; null quando saiu da tela
@@ -39,7 +39,8 @@ export function useAsk(id: string | undefined, ready: Document[]) {
   const send = useMutation({
     mutationFn: async (content: string) => {
       const target = id ?? (await api<Conversation>("/conversations", { method: "POST" })).id;
-      const picked = chosen.filter((c) => ready.some((d) => d.id === c));
+      // antes de a lista chegar, vale a escolha como está: o servidor confere
+      const picked = ready.length ? chosen.filter((c) => ready.some((d) => d.id === c)) : chosen;
       await api(`/conversations/${target}/messages`, {
         method: "POST",
         json: { content, document_ids: picked.length ? picked : null },
@@ -48,16 +49,19 @@ export function useAsk(id: string | undefined, ready: Document[]) {
     },
     onMutate: () => {
       setOrigin(id);
+      // a pergunta já aparece na conversa: o campo fica livre
+      setDraft("");
       return { from: id };
     },
-    onSuccess: async (target, content, { from }) => {
+    // a pergunta volta ao campo, sem apagar o que foi digitado depois
+    onError: (_, content) =>
+      setDraft((current) => [content, current.trim()].filter(Boolean).join("\n")),
+    onSuccess: async (target, _, { from }) => {
       void client.invalidateQueries({ queryKey: ["conversations"] });
       void client.invalidateQueries({ queryKey: ["dashboard"] });
       // a resposta já está na tela quando o aviso de espera some
       if (from) await client.invalidateQueries({ queryKey: ["conversation", target] });
       else await client.prefetchQuery(conversationQuery(target));
-      // só limpa quando a resposta chegou, e não apaga o que foi digitado depois
-      setDraft((current) => (current.trim() === content ? "" : current));
       // só leva à conversa criada quem continua esperando numa conversa nova
       if (!from && current.current === undefined) {
         navigate(`/chat/${target}`, { state: { fresh: true } });

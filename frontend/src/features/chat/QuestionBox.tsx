@@ -1,7 +1,8 @@
 import { ChevronDown, SendHorizontal } from "lucide-react";
-import type { FormEvent, KeyboardEvent } from "react";
-import { Alert, Button } from "../../components/ui";
+import { useRef, type FormEvent, type KeyboardEvent } from "react";
+import { Alert, Button, Disclosure, FileName } from "../../components/ui";
 import { errorText } from "../../lib/api/client";
+import { plural } from "../../lib/format";
 import type { Ask } from "./useAsk";
 
 const SUGGESTIONS = [
@@ -10,8 +11,13 @@ const SUGGESTIONS = [
   "Quais são as obrigações de cada parte?",
 ];
 
-export function QuestionBox({ ask, suggest = false }: { ask: Ask; suggest?: boolean }) {
+type Props = { ask: Ask; suggest?: boolean; centered?: boolean };
+
+export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
   const { draft, setDraft, chosen, setChosen, send, error, ready } = ask;
+
+  const field = useRef<HTMLTextAreaElement>(null);
+  const only = chosen.length === 1 && ready.find((d) => d.id === chosen[0]);
 
   function submit(event?: FormEvent) {
     event?.preventDefault();
@@ -30,12 +36,13 @@ export function QuestionBox({ ask, suggest = false }: { ask: Ask; suggest?: bool
       <Alert>{error && errorText(error)}</Alert>
       <form
         onSubmit={submit}
-        className="rounded-2xl border border-line bg-surface p-2 shadow-lift outline-accent has-[textarea:focus-visible]:outline-2"
+        className="rounded-2xl border border-control bg-surface p-2 shadow-lift transition-[border-color,box-shadow] duration-200 has-[textarea:focus-visible]:border-accent has-[textarea:focus-visible]:shadow-float has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-accent/20"
       >
         <label htmlFor="question" className="sr-only">
           Sua pergunta
         </label>
         <textarea
+          ref={field}
           id="question"
           rows={suggest ? 2 : 1}
           maxLength={1000}
@@ -43,26 +50,43 @@ export function QuestionBox({ ask, suggest = false }: { ask: Ask; suggest?: bool
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKey}
           placeholder="Ex.: Qual é o prazo de pagamento?"
-          className="field-sizing-content block max-h-48 w-full resize-none bg-transparent px-3 py-2.5 text-lg outline-none placeholder:text-muted"
+          className="field-sizing-content block max-h-48 w-full resize-none bg-transparent px-3 py-2.5 outline-none! md:text-lg placeholder:text-muted"
         />
-        <div className="flex flex-wrap items-end justify-end gap-x-3 gap-y-2">
-          <details className="group min-w-0 flex-1 basis-0 pl-3 text-sm open:basis-full sm:open:basis-0">
-            <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 text-muted hover:text-ink">
-              {chosen.length
-                ? `Em ${chosen.length} de ${ready.length} documentos`
-                : "Em todos os documentos"}
-              <ChevronDown
-                size={16}
-                aria-hidden
-                className="shrink-0 transition-transform duration-150 ease-out group-open:rotate-180"
-              />
-            </summary>
-            <fieldset className="max-h-40 overflow-auto pb-2">
-              <legend className="sr-only">Limitar a estes documentos</legend>
+        <div className="flex items-center justify-between gap-1 md:gap-3">
+          <Disclosure
+            className="max-w-full rounded-lg px-2 text-muted hover:text-ink md:px-3"
+            // na conversa o campo fica no pé da tela, e a lista abre para cima
+            panelClass={suggest ? "top-full left-0 mt-1 origin-top-left" : "bottom-full left-0 mb-1 origin-bottom-left"}
+            label={
+              <>
+                <span className="truncate">
+                  {only
+                    ? `Só ${only.filename}`
+                    : chosen.length
+                      ? ready.length
+                        ? `${chosen.length} de ${ready.length} documentos`
+                        : plural(chosen.length, "documento", "documentos")
+                      : "Todos os documentos"}
+                </span>
+                <ChevronDown
+                  size={16}
+                  aria-hidden
+                  className="shrink-0 transition-transform duration-150 ease-out group-open:rotate-180"
+                />
+              </>
+            }
+          >
+            <fieldset className="max-h-60">
+              <legend className="px-3 pt-2 pb-1 text-sm font-semibold">Procurar somente em</legend>
+              {ready.length === 0 && <p className="px-3 py-2 text-sm text-muted">Os documentos ainda não carregaram.</p>}
               {ready.map((d) => (
-                <label key={d.id} className="flex min-h-9 items-center gap-2 wrap-anywhere">
+                <label
+                  key={d.id}
+                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm wrap-anywhere transition-colors hover:bg-sunken has-checked:font-semibold"
+                >
                   <input
                     type="checkbox"
+                    className="size-4.5 shrink-0"
                     checked={chosen.includes(d.id)}
                     disabled={!chosen.includes(d.id) && chosen.length >= 20}
                     onChange={(e) =>
@@ -71,24 +95,29 @@ export function QuestionBox({ ask, suggest = false }: { ask: Ask; suggest?: bool
                       )
                     }
                   />
-                  {d.filename}
+                  <span>
+                    <FileName>{d.filename}</FileName>
+                  </span>
                 </label>
               ))}
             </fieldset>
-          </details>
-          <Button type="submit" disabled={send.isPending || !draft.trim()}>
+          </Disclosure>
+          <Button type="submit" className="shrink-0 max-md:px-3" disabled={send.isPending || !draft.trim()}>
             <SendHorizontal size={16} aria-hidden /> Perguntar
           </Button>
         </div>
       </form>
       {suggest && (
-        <ul aria-label="Sugestões" className="flex flex-wrap gap-2">
+        <ul aria-label="Sugestões" className={`flex flex-wrap gap-2 ${centered ? "justify-center" : ""}`}>
           {SUGGESTIONS.map((text) => (
             <li key={text}>
               <button
                 type="button"
-                onClick={() => setDraft(text)}
-                className="min-h-11 rounded-3xl border border-line bg-surface px-4 py-2 text-left text-sm font-medium transition-[border-color] hover:border-accent md:min-h-9"
+                onClick={() => {
+                  setDraft(text);
+                  field.current?.focus();
+                }}
+                className="min-h-11 rounded-3xl border border-line bg-surface px-4 py-2 text-left text-sm font-medium transition-[border-color,scale] duration-150 hover:border-accent active:scale-[0.97] md:min-h-10"
               >
                 {text}
               </button>
@@ -96,16 +125,6 @@ export function QuestionBox({ ask, suggest = false }: { ask: Ask; suggest?: bool
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-/** A pergunta enviada, enquanto a resposta não chega. */
-export function Waiting({ question }: { question: string | undefined }) {
-  return (
-    <div role="status">
-      <p className="ml-auto w-fit max-w-[46ch] rounded-2xl rounded-br-sm bg-action px-5 py-3 text-lg leading-snug font-semibold text-action-ink wrap-anywhere">{question}</p>
-      <p className="mt-3 animate-pulse text-muted">Procurando nos seus documentos…</p>
     </div>
   );
 }

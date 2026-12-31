@@ -8,6 +8,8 @@
   --ink: #15163a;
   --muted: #595b7d;
   --line: #e2e2f3;
+  /* contorno de campo: 3:1 sobre branco, fundo e lilás */
+  --control: #7d7fa6;
   --action: #4b36d6;
   --action-ink: #ffffff;
   --action-hover: #3a27b8;
@@ -24,6 +26,7 @@
   --bad: #b3223a;
   --bad-tint: #ffe8ec;
   --face: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --float: 0 2px 6px rgb(28 25 90 / 0.06), 0 24px 56px -16px rgb(28 25 90 / 0.32);
   --lift: 0 1px 2px rgb(28 25 90 / 0.05), 0 12px 32px -16px rgb(28 25 90 / 0.18);
 }
 /* painéis escuros trocam os mesmos papéis de cor */
@@ -45,6 +48,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-control: var(--control);
   --color-action: var(--action);
   --color-action-ink: var(--action-ink);
   --color-action-hover: var(--action-hover);
@@ -55,6 +59,7 @@
   --color-info-tint: var(--info-tint);
   --color-bad-tint: var(--bad-tint);
   --shadow-lift: var(--lift);
+  --shadow-float: var(--float);
   --color-mark: var(--mark);
   --color-mark-ink: var(--mark-ink);
   --color-ok: var(--ok);
@@ -74,12 +79,13 @@ body {
   background: var(--action);
   color: var(--action-ink);
 }
+/* só o estilo da quebra: o atalho text-wrap religaria a quebra em quem usa "truncate" */
 h1,
 h2 {
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 p {
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 input,
 textarea {
@@ -141,6 +147,91 @@ textarea {
   }
 }
 
+/* cartão que nasce do botão que o abriu */
+.pop {
+  animation: pop 180ms var(--ease-out);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/* janela de confirmação: entra e sai pelo mesmo caminho */
+.ask {
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity 180ms var(--ease-out),
+    scale 180ms var(--ease-out),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.ask::backdrop {
+  background: rgb(15 18 54 / 0.45);
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.ask[open],
+.ask[open]::backdrop {
+  opacity: 1;
+  scale: 1;
+}
+@starting-style {
+  .ask[open] {
+    opacity: 0;
+    scale: 0.96;
+  }
+  .ask[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* As folhas saem de trás do campo de pergunta; a escolhida fica mais para fora. */
+.sheet {
+  --lift-y: 0px;
+  transform: translate3d(0, calc(var(--y) - var(--lift-y)), var(--z)) rotate(var(--r));
+  transition:
+    transform 380ms var(--ease-out),
+    border-color 150ms ease;
+}
+.sheet[aria-pressed="true"] {
+  --lift-y: 20px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sheet:hover {
+    --lift-y: 12px;
+  }
+  .sheet[aria-pressed="true"]:hover {
+    --lift-y: 24px;
+  }
+}
+
+/* Enquanto procura, a leitura percorre as linhas da resposta que ainda não existe. */
+.reading {
+  transform-origin: left;
+  animation: reading 2.4s cubic-bezier(0.77, 0, 0.175, 1) infinite backwards;
+}
+@keyframes reading {
+  from {
+    scale: 0 1;
+    opacity: 1;
+  }
+  35% {
+    scale: 1 1;
+    opacity: 1;
+  }
+  60%,
+  to {
+    scale: 1 1;
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -152,7 +243,12 @@ textarea {
   .rise,
   .rise-fast,
   .draw,
+  .pop,
+  .reading,
   .light-up {
     animation: none;
+  }
+  .reading {
+    opacity: 0;
   }
 }

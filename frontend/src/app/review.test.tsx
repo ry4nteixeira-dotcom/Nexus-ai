@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthPage } from "../features/auth/AuthPage";
@@ -122,12 +122,12 @@ describe("pergunta em andamento", () => {
 
 describe("outros avisos", () => {
   it("mostra quando excluir a conversa falha", async () => {
-    vi.stubGlobal("confirm", () => true);
     vi.stubGlobal("fetch", (input: string, init?: RequestInit) =>
       init?.method === "DELETE" ? Promise.resolve(unavailable()) : table(input, init),
     );
     renderChat("/chat/a");
     fireEvent.click(await screen.findByRole("button", { name: "Excluir conversa" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Excluir conversa" }));
     expect((await screen.findByRole("alert")).textContent).toBe("A IA está indisponível.");
   });
 

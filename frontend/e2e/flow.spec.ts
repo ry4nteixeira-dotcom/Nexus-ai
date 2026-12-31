@@ -22,7 +22,6 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
     if (m.type() === "error" && !m.text().includes("401")) problems.push(m.text());
   });
   page.on("pageerror", (e) => problems.push(e.message));
-  page.on("dialog", (dialog) => dialog.accept());
   const shot = async (name: string) => {
     await page.waitForTimeout(1000); // fim das animações, para a captura
     const path = `test-results/shots/${info.project.name}-${name}.png`;
@@ -95,7 +94,9 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
 
   await page.getByRole("link", { name: "Biblioteca", exact: true }).click();
   await page.getByRole("main").getByRole("link", { name: "contrato.pdf" }).click();
-  await page.getByRole("button", { name: "Excluir documento" }).click();
+  await page.getByRole("button", { name: "Excluir", exact: true }).click();
+  await noSidewaysScroll(page);
+  await page.getByRole("dialog").getByRole("button", { name: "Excluir documento" }).click();
   await expect(page.getByText("Sua biblioteca está vazia")).toBeVisible();
 
   await page.getByRole("link", { name: "Perguntar", exact: true }).click();
