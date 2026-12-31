@@ -36,7 +36,7 @@ export function AreaChart({ days }: Props) {
   const left = active === null ? 0 : (x(active) / W) * 100;
 
   return (
-    <div>
+    <div className="relative">
       <div className="flex gap-2">
         <div aria-hidden className="flex flex-col justify-between py-px text-xs text-muted">
           <span>{top}</span>
@@ -90,7 +90,8 @@ export function AreaChart({ days }: Props) {
         <span>{short(days[Math.floor(last / 2)].day)}</span>
         <span>{short(days[last].day)}</span>
       </div>
-      <table className="sr-only">
+      <div className="sr-only">
+      <table>
         <caption>Perguntas por dia</caption>
         <thead>
           <tr>
@@ -107,6 +108,7 @@ export function AreaChart({ days }: Props) {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

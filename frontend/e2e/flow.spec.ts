@@ -89,7 +89,8 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
   await expect(page.getByText("Sua biblioteca está vazia")).toBeVisible();
 
   await page.getByRole("link", { name: "Perguntar", exact: true }).click();
-  await page.getByText("Conversas anteriores").click();
+  // no computador as conversas ficam na coluna ao lado
+  if (info.project.name === "celular") await page.getByText("Conversas anteriores").click();
   await page.getByRole("main").getByRole("link", { name: /Quando o pagamento/ }).click();
   await expect(page.getByText("Documento excluído").first()).toBeAttached();
 

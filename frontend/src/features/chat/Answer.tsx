@@ -2,33 +2,58 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import type { Message, Source } from "../../lib/api/types";
 
-type Props = { message: Message; onOpen: (source: Source) => void };
+type Props = { message: Message; onOpen: (source: Source) => void; fresh?: boolean };
 
-function Note({ source, active, onOpen }: { source: Source; active: boolean } & Pick<Props, "onOpen">) {
+const Mark = ({ children }: { children: number }) => (
+  <span className="mr-2 inline-block min-w-5 bg-mark text-center font-semibold text-mark-ink">
+    {children}
+  </span>
+);
+
+/** Linhas de texto em volta do trecho: a nota se lê como um pedaço da página. */
+const Lines = ({ widths }: { widths: string[] }) => (
+  <div aria-hidden className="space-y-2">
+    {widths.map((width) => (
+      <div key={width} className="h-1 bg-line" style={{ width }} />
+    ))}
+  </div>
+);
+
+type NoteProps = { source: Source; active: boolean; dimmed?: boolean; fresh?: boolean };
+
+function Note({ source, active, dimmed, fresh, onOpen }: NoteProps & Pick<Props, "onOpen">) {
   return (
     <li
       data-active={active}
-      className="border border-line p-3 transition-[border-color,background-color] duration-150 data-[active=true]:border-ink data-[active=true]:bg-sunken rounded-sm"
+      className={`border border-line bg-surface shadow-[0_1px_2px_rgb(21_23_22/0.06),0_8px_20px_-12px_rgb(21_23_22/0.25)] transition-[border-color,opacity] duration-150 data-[active=true]:border-ink ${dimmed ? "opacity-45" : ""}`}
     >
       {source.deleted ? (
-        <p className="text-muted">
-          <span className="mr-1 inline-block min-w-5 bg-mark text-center font-semibold text-mark-ink">{source.position}</span> Documento excluído
+        <p className="p-4 text-muted">
+          <Mark>{source.position}</Mark>
+          Documento excluído
         </p>
       ) : (
         <>
-          <p>
-            <span className="mr-1 inline-block min-w-5 bg-mark text-center font-semibold text-mark-ink">{source.position}</span>{" "}
+          <p className="px-4 pt-3 pb-4">
+            <Mark>{source.position}</Mark>
             <span className="font-medium wrap-anywhere">{source.document_name}</span>
           </p>
-          <blockquote className="mt-2 text-base leading-relaxed">
-            <mark className="box-decoration-clone bg-mark px-0.5 text-mark-ink">
-              {source.excerpt}
-            </mark>
-          </blockquote>
+          <div className="px-4">
+            <Lines widths={["100%", "64%"]} />
+            <blockquote className="my-3 text-base leading-relaxed">
+              <mark
+                className={`mark ${fresh ? "mark-sweep" : ""}`}
+                style={{ animationDelay: `${(source.position - 1) * 120}ms` }}
+              >
+                {source.excerpt}
+              </mark>
+            </blockquote>
+            <Lines widths={["92%", "38%"]} />
+          </div>
           <button
             type="button"
             onClick={() => onOpen(source)}
-            className="mt-1 min-h-9 font-semibold text-accent underline underline-offset-4"
+            className="mt-2 min-h-11 px-4 font-semibold text-accent underline underline-offset-4"
           >
             Abrir na página {source.page_number}
           </button>
@@ -39,7 +64,7 @@ function Note({ source, active, onOpen }: { source: Source; active: boolean } & 
 }
 
 /** A resposta é sempre texto: nada do que o modelo escreve vira HTML, imagem ou link. */
-export function Answer({ message, onOpen }: Props) {
+export function Answer({ message, onOpen, fresh }: Props) {
   const [active, setActive] = useState<number | null>(null);
   const [sheet, setSheet] = useState<number | null>(null);
   const reduced = useReducedMotion();
@@ -48,7 +73,7 @@ export function Answer({ message, onOpen }: Props) {
   const open = sheet === null ? undefined : byPosition.get(sheet);
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
+    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-10">
       <p className="max-w-[65ch] text-lg leading-8 whitespace-pre-wrap wrap-anywhere">
         {parts.map((part, index) => {
           if (index % 2 === 0) return part;
@@ -64,7 +89,7 @@ export function Answer({ message, onOpen }: Props) {
               onFocus={() => setActive(position)}
               onBlur={() => setActive(null)}
               onClick={() => setSheet(position)}
-              className="mx-0.5 inline-flex min-w-6 justify-center bg-mark px-1 align-super text-xs font-semibold text-mark-ink"
+              className="mx-0.5 inline-flex min-w-6 justify-center bg-mark px-1 align-super text-xs leading-5 font-semibold text-mark-ink"
             >
               {position}
             </button>
@@ -73,13 +98,15 @@ export function Answer({ message, onOpen }: Props) {
       </p>
 
       {message.sources.length > 0 && (
-        <aside aria-label="Fontes" className="mt-4 text-sm lg:mt-0">
+        <aside aria-label="Fontes" className="mt-6 max-w-xl text-sm xl:mt-0">
           <ul className="space-y-4">
             {message.sources.map((source) => (
               <Note
                 key={source.position}
                 source={source}
                 active={active === source.position}
+                dimmed={active !== null && active !== source.position}
+                fresh={fresh}
                 onOpen={onOpen}
               />
             ))}
@@ -98,7 +125,7 @@ export function Answer({ message, onOpen }: Props) {
             exit={{ y: reduced ? 0 : 80, opacity: 0 }}
             transition={{ duration: 0.2 }}
             onKeyDown={(event) => event.key === "Escape" && setSheet(null)}
-            className="fixed inset-x-0 bottom-0 z-20 max-h-[70dvh] overflow-auto rounded-t-xl border-t border-line bg-surface p-5 text-sm shadow-2xl lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-20 max-h-[70dvh] overflow-auto rounded-t-xl border-t border-line bg-surface p-5 text-sm shadow-2xl xl:hidden"
           >
             <ul>
               <Note source={open} active onOpen={onOpen} />
@@ -107,7 +134,7 @@ export function Answer({ message, onOpen }: Props) {
               type="button"
               autoFocus
               onClick={() => setSheet(null)}
-              className="mt-4 min-h-11 w-full rounded-md border border-line"
+              className="mt-4 min-h-11 w-full rounded-sm border border-line"
             >
               Fechar
             </button>

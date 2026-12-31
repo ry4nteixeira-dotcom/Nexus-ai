@@ -51,10 +51,10 @@ export function Alert({ children }: { children: ReactNode }) {
 }
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-5xl">{children}</h1>;
+  return <h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl">{children}</h1>;
 }
 
-/** Seção com título. Na versão A é separada por um fio; na B é um bloco de fundo. */
+/** Seção com título. Separada por um fio. */
 export function Panel({
   title,
   className = "",
