@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import type { CSSProperties, PointerEvent } from "react";
-import { Lines } from "../../components/ui";
+import { FileName, Lines } from "../../components/ui";
 import type { Document } from "../../lib/api/types";
 import { plural } from "../../lib/format";
 
@@ -66,7 +66,7 @@ export function DocumentFan({ documents, chosen, onChange }: Props) {
               className="sheet rise relative -mx-3 h-40 w-28 shrink-0 rounded-xl border border-line bg-surface p-3 text-left shadow-float aria-pressed:border-accent md:-mx-1.5 md:h-44 md:w-36 md:p-4"
             >
               <span className="line-clamp-2 text-xs leading-snug font-semibold wrap-anywhere">
-                {d.filename}
+                <FileName>{d.filename}</FileName>
               </span>
               <span className="mt-1 mb-3 block text-xs text-muted">
                 {plural(d.page_count, "página", "páginas")}

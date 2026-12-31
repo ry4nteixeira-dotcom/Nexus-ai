@@ -20,11 +20,11 @@ export function useDocuments() {
 }
 
 /** Rascunho, documentos escolhidos e envio. Sem conversa, cria uma e vai para ela. */
-export function useAsk(id: string | undefined, ready: Document[]) {
+export function useAsk(id: string | undefined, ready: Document[], start: string[] = []) {
   const navigate = useNavigate();
   const client = useQueryClient();
   const [draft, setDraft] = useState("");
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<string[]>(start);
   // de qual conversa saiu a pergunta em andamento (indefinido: uma conversa nova)
   const [origin, setOrigin] = useState<string>();
   // onde a pessoa está agora; null quando saiu da tela
@@ -39,7 +39,8 @@ export function useAsk(id: string | undefined, ready: Document[]) {
   const send = useMutation({
     mutationFn: async (content: string) => {
       const target = id ?? (await api<Conversation>("/conversations", { method: "POST" })).id;
-      const picked = chosen.filter((c) => ready.some((d) => d.id === c));
+      // antes de a lista chegar, vale a escolha como está: o servidor confere
+      const picked = ready.length ? chosen.filter((c) => ready.some((d) => d.id === c)) : chosen;
       await api(`/conversations/${target}/messages`, {
         method: "POST",
         json: { content, document_ids: picked.length ? picked : null },

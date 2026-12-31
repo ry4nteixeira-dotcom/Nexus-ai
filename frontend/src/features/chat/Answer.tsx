@@ -1,7 +1,9 @@
-import { ArrowUpRight, SearchX } from "lucide-react";
+import { ArrowUpRight, ChevronDown, SearchX } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { useId, useState } from "react";
-import { Lines } from "../../components/ui";
+import { flushSync } from "react-dom";
+import { FileName, Lines } from "../../components/ui";
+import { plural } from "../../lib/format";
 import type { Message, Source } from "../../lib/api/types";
 import { SourceSheet } from "./SourceSheet";
 
@@ -27,7 +29,7 @@ function Excerpt({ source, sweep, onOpen }: { source: Source; sweep?: number } &
     <>
       <p className="flex items-start gap-2.5 px-4 pt-4 pb-3">
         <Mark>{source.position}</Mark>
-        <span className="min-w-0 pt-0.5 font-semibold wrap-anywhere">{source.document_name}</span>
+        <span className="min-w-0 pt-0.5 font-semibold wrap-anywhere"><FileName>{source.document_name ?? ""}</FileName></span>
       </p>
       <div className="px-4">
         <Lines widths={["100%", "64%"]} />
@@ -53,6 +55,9 @@ function Excerpt({ source, sweep, onOpen }: { source: Source; sweep?: number } &
   );
 }
 
+/** Quantas fontes aparecem antes de pedir as outras. */
+const SHOWN = 2;
+
 /** Em telas largas as fontes já estão ao lado; nas outras, a fonte sobe em uma folha. */
 const beside = () => window.matchMedia?.("(min-width: 80rem)").matches ?? false;
 
@@ -61,11 +66,17 @@ export function Answer({ message, onOpen, fresh }: Props) {
   const id = useId();
   const [active, setActive] = useState<number | null>(null);
   const [sheet, setSheet] = useState<number | null>(null);
+  const [all, setAll] = useState(false);
+  const shown = all ? message.sources : message.sources.slice(0, SHOWN);
+  const hidden = message.sources.length - shown.length;
+  const lit = shown.some((s) => s.position === active);
   const byPosition = new Map(message.sources.map((s) => [s.position, s]));
   const open = sheet === null ? undefined : byPosition.get(sheet);
 
   function show(position: number) {
     if (!beside()) return setSheet(position);
+    // a fonte pode estar entre as recolhidas: aparece antes de rolar até ela
+    flushSync(() => setAll(true));
     document.getElementById(`${id}-${position}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
@@ -122,18 +133,28 @@ export function Answer({ message, onOpen, fresh }: Props) {
       {message.sources.length > 0 && (
         <aside aria-label="Fontes" className="mt-4 max-w-[65ch] text-sm xl:mt-0">
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
-            {message.sources.map((source, index) => (
+            {shown.map((source, index) => (
               <li
                 key={source.position}
                 id={`${id}-${source.position}`}
                 data-active={active === source.position}
                 style={{ animationDelay: `${120 + index * 80}ms` }}
-                className={`scroll-my-6 self-start overflow-hidden rounded-2xl border border-line bg-surface shadow-lift transition-[border-color,opacity,translate] duration-200 ease-out data-[active=true]:border-accent xl:data-[active=true]:-translate-x-1.5 ${active !== null && active !== source.position ? "opacity-60" : ""} ${fresh ? "rise-fast" : ""}`}
+                className={`scroll-my-6 self-start overflow-hidden rounded-2xl border border-line bg-surface shadow-lift transition-[border-color,opacity,translate] duration-200 ease-out data-[active=true]:border-accent xl:data-[active=true]:-translate-x-1.5 ${lit && active !== source.position ? "opacity-60" : ""} ${fresh ? "rise-fast" : ""}`}
               >
                 <Excerpt source={source} sweep={fresh ? 320 + index * 160 : undefined} onOpen={onOpen} />
               </li>
             ))}
           </ul>
+          {hidden > 0 && (
+            <button
+              type="button"
+              onClick={() => setAll(true)}
+              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl font-semibold text-accent transition-[background-color,scale] duration-150 hover:bg-tint active:scale-[0.98]"
+            >
+              Ver mais {plural(hidden, "fonte", "fontes")}
+              <ChevronDown size={16} aria-hidden />
+            </button>
+          )}
         </aside>
       )}
       <AnimatePresence>

@@ -113,8 +113,8 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
               {user.name.trim().charAt(0).toUpperCase()}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{user.name}</p>
-              <p className="truncate text-xs text-muted">{user.email}</p>
+              <p title={user.name} className="truncate text-sm font-semibold">{user.name}</p>
+              <p title={user.email} className="truncate text-xs text-muted">{user.email}</p>
             </div>
             {leave}
           </div>
@@ -147,7 +147,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
                 to={to}
                 end={to === "/"}
                 className={({ isActive }) =>
-                  `flex h-full flex-col items-center justify-center gap-1 text-[0.6875rem] transition-[color,scale] duration-150 active:scale-95 ${
+                  `flex h-full flex-col items-center justify-center gap-1 text-xs max-[359px]:text-[0.6875rem] transition-[color,scale] duration-150 active:scale-95 ${
                     isActive ? "font-bold text-accent" : "font-medium text-muted"
                   }`
                 }

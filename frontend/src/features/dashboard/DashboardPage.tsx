@@ -3,10 +3,10 @@ import { CircleAlert, CircleCheck, FileUp, MessageSquare } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useId, type ReactNode } from "react";
 import { Link } from "react-router";
-import { Alert, buttonClass, Loading, PageTitle, Panel } from "../../components/ui";
-import { api, errorText } from "../../lib/api/client";
+import { Block, buttonClass, FileName, Loading, PageTitle, Panel, Problem } from "../../components/ui";
+import { api } from "../../lib/api/client";
 import type { Dashboard, Document, Meter, User } from "../../lib/api/types";
-import { formatDate, plural } from "../../lib/format";
+import { formatWhen, plural, quotaReset } from "../../lib/format";
 import { QuestionBox } from "../chat/QuestionBox";
 import { Waiting } from "../chat/Waiting";
 import { useAsk, useDocuments } from "../chat/useAsk";
@@ -90,16 +90,16 @@ function Activity({ items }: { items: Dashboard["recent_activity"] }) {
       {items.slice(0, 6).map((a) => {
         const { text, icon: Icon, tone, to } = ACTIVITY[a.type];
         return (
-          <li key={`${a.type}-${a.target_id}-${a.at}`} className="flex items-start gap-3">
+          <li key={`${a.type}-${a.target_id}-${a.at}`} className="relative flex items-start gap-3">
             <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-xl ${tone}`}>
               <Icon size={17} />
             </span>
             <div className="min-w-0 text-sm">
-              <Link to={`${to}${a.target_id}`} className="block truncate font-semibold underline-offset-4 hover:underline">
+              <Link to={`${to}${a.target_id}`} className="block truncate font-semibold underline-offset-4 after:absolute after:-inset-y-1.5 after:inset-x-0 hover:underline">
                 {a.label}
               </Link>
               <p className="text-muted">
-                {text}, {formatDate(a.at)}
+                {text}, {formatWhen(a.at)}
               </p>
             </div>
           </li>
@@ -114,14 +114,25 @@ function Attention({ documents }: { documents: Document[] }) {
   return (
     <Panel title="Pedem atenção">
       <ul className="-mt-2 divide-y divide-line">
+        {documents.length === 0 && (
+          <li className="py-3">
+            <Loading>
+              <Block className="h-5 w-3/4" />
+              <Block className="mt-2 h-4 w-1/2" />
+            </Loading>
+          </li>
+        )}
         {documents.map((d) => (
-          <li key={d.id} className="py-3">
+          <li key={d.id} className="relative py-3">
             <div className="flex items-baseline justify-between gap-4">
               <Link
                 to={`/biblioteca/${d.id}`}
-                className="min-w-0 font-medium wrap-anywhere underline-offset-4 hover:underline"
+                title={d.filename}
+                className="min-w-0 font-medium wrap-anywhere underline-offset-4 after:absolute after:inset-0 hover:underline"
               >
-                {d.filename}
+                <span className="line-clamp-3">
+                  <FileName>{d.filename}</FileName>
+                </span>
               </Link>
               <StatusBadge status={d.status} />
             </div>
@@ -156,13 +167,45 @@ export function DashboardPage({ user }: { user: User }) {
     undefined,
     all.filter((d) => d.status === "ready"),
   );
-  if (query.isLoading) return <Loading />;
   const data = query.data;
-  if (!data) return <Alert>{errorText(query.error)}</Alert>;
+  if (!data) {
+    return (
+      <div>
+        <PageTitle>Olá, {user.name}</PageTitle>
+        {query.error ? (
+          <div className="mt-6">
+            <Problem error={query.error} busy={query.isFetching} onRetry={() => void query.refetch()} />
+          </div>
+        ) : (
+          <Loading>
+            <Block className="mt-2 h-4 w-64 max-w-full" />
+            <div className="mt-6 h-62 rounded-3xl bg-tint max-md:h-85" />
+            <Panel className="mt-5">
+              <Block className="h-5 w-40" />
+              <div className="mt-5 grid grid-cols-2 gap-6 lg:grid-cols-4">
+                {[0, 1, 2, 3].map((n) => (
+                  <div key={n}>
+                    <Block className="h-9 w-14" />
+                    <Block className="mt-2 h-4 w-28" />
+                    <Block className="mt-2 h-4 w-20" />
+                  </div>
+                ))}
+              </div>
+            </Panel>
+          </Loading>
+        )}
+      </div>
+    );
+  }
   const { documents, answers } = data;
   const asked = data.usage.reduce((sum, d) => sum + d.questions, 0);
   const answered = answers.with_source + answers.refused;
   const attention = all.filter((d) => d.status !== "ready").slice(0, 4);
+  // a coluna já nasce no lugar enquanto a lista não chega
+  const showAttention =
+    attention.length > 0 || (list.isLoading && documents.failed + documents.pending > 0);
+  // conta nova: os passos bastam, sem quatro zeros e um gráfico vazio
+  const started = documents.total > 0 || asked > 0;
 
   const activity = data.recent_activity ?? [];
 
@@ -196,6 +239,8 @@ export function DashboardPage({ user }: { user: User }) {
 
       {documents.total === 0 && <FirstSteps />}
 
+      {started && (
+      <>
       <Panel title="Sua conta em números">
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
           <Stat
@@ -226,15 +271,15 @@ export function DashboardPage({ user }: { user: User }) {
             <QuotaBar label="Perguntas" meter={data.quota.questions} />
             <QuotaBar label="Envios" meter={data.quota.uploads} />
           </div>
-          <p className="mt-5 text-sm text-muted">Reinicia às 00h UTC.</p>
+          <p className="mt-5 text-sm text-muted">Renova às {quotaReset()}.</p>
         </Panel>
 
-        {attention.length > 0 && (
+        {showAttention && (
           <div className="min-w-0 lg:col-start-3 lg:row-start-2">
             <Attention documents={attention} />
           </div>
         )}
-        <div className={`min-w-0 space-y-5 ${attention.length > 0 ? "lg:col-span-2 lg:col-start-1 lg:row-start-2" : "lg:col-span-3"}`}>
+        <div className={`min-w-0 space-y-5 ${showAttention ? "lg:col-span-2 lg:col-start-1 lg:row-start-2" : "lg:col-span-3"}`}>
           {documents.total > 0 && (
             <Panel
               title="Conversas recentes"
@@ -250,7 +295,7 @@ export function DashboardPage({ user }: { user: User }) {
                         className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 rounded-xl px-3 py-2.5 transition-colors hover:bg-sunken"
                       >
                         <span className="min-w-0 font-semibold wrap-anywhere">{c.title}</span>
-                        <span className="text-sm text-muted">{formatDate(c.updated_at)}</span>
+                        <span className="text-sm text-muted first-letter:uppercase">{formatWhen(c.updated_at)}</span>
                       </Link>
                     </li>
                   ))}
@@ -265,6 +310,8 @@ export function DashboardPage({ user }: { user: User }) {
           )}
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

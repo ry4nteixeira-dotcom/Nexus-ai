@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Shell } from "../components/Shell";
 import { AreaChart } from "../features/dashboard/AreaChart";
@@ -112,19 +112,20 @@ describe("documento", () => {
   });
 
   it("só exclui depois de confirmar", async () => {
-    let ok = false;
-    vi.stubGlobal("confirm", () => ok);
     const sent = api({
       "GET /api/v1/documents/d": () => Response.json(doc()),
       "DELETE /api/v1/documents/d": () => new Response(null, { status: 204 }),
     });
     page();
-    const button = await screen.findByRole("button", { name: "Excluir documento" });
+    const button = await screen.findByRole("button", { name: "Excluir" });
     expect(screen.getByText(/1 página ficou de fora/)).toBeTruthy();
     fireEvent.click(button);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(sent.some((c) => c.key.startsWith("DELETE"))).toBe(false);
-    ok = true;
     fireEvent.click(button);
+    const dialog = screen.getByRole("dialog", { name: "Excluir contrato.pdf?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Excluir documento" }));
     await waitFor(() => expect(sent.some((c) => c.key.startsWith("DELETE"))).toBe(true));
   });
 
@@ -145,6 +146,9 @@ describe("documento", () => {
     api({ "GET /api/v1/documents/d": failure("Recurso não encontrado.", 404) });
     page();
     expect((await screen.findByRole("alert")).textContent).toBe("Recurso não encontrado.");
+    // insistir não adianta: a saída é voltar
+    expect(screen.queryByRole("button", { name: "Tentar novamente" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Voltar à biblioteca" })).toBeTruthy();
   });
 });
 
@@ -331,13 +335,13 @@ describe("chat", () => {
   });
 
   it("excluir a conversa pede confirmação e apaga", async () => {
-    vi.stubGlobal("confirm", () => true);
     const sent = api({
       ...table,
       "DELETE /api/v1/conversations/c": () => new Response(null, { status: 204 }),
     });
     renderAt("/chat/c", "/chat/:id", <ChatPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Excluir conversa" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Excluir conversa" }));
     await waitFor(() => expect(sent.some((c) => c.key.startsWith("DELETE"))).toBe(true));
   });
   it("escolhe documentos, usa sugestão, envia com Enter e abre a fonte", async () => {
@@ -364,4 +368,45 @@ describe("chat", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "contrato.pdf" }));
     expect(screen.getByText("Todos os documentos")).toBeTruthy();
   });
+});
+
+describe("quando o servidor falha", () => {
+  it("em Perguntar mostra o erro, não a falta de documentos, e tenta de novo", async () => {
+    let up = false;
+    api({
+      "GET /api/v1/documents": () => (up ? documents(doc())() : failure("O servidor não respondeu.")()),
+      "GET /api/v1/conversations": documents(),
+    });
+    renderAt("/chat", "/chat", <ChatPage user={user} />);
+    expect((await screen.findByRole("alert")).textContent).toBe("O servidor não respondeu.");
+    expect(screen.queryByText(/é preciso ter pelo menos um documento/)).toBeNull();
+    up = true;
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByRole("button", { name: "Escolher contrato.pdf" })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("na Biblioteca dá para tentar de novo", async () => {
+    let up = false;
+    api({ "GET /api/v1/documents": () => (up ? documents(doc())() : failure("Fora do ar.")()) });
+    library();
+    await screen.findByRole("alert");
+    up = true;
+    fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByRole("link", { name: "contrato.pdf" })).toBeTruthy();
+  });
+});
+
+it("perguntar sobre um documento leva a escolha para a tela de perguntas", async () => {
+  const sent = api({
+    "GET /api/v1/documents": documents(doc(), doc({ id: "e", filename: "outro.pdf" })),
+    "GET /api/v1/conversations": documents(),
+    "POST /api/v1/conversations": () => Response.json({ id: "n" }),
+    "POST /api/v1/conversations/n/messages": failure("Fora do ar."),
+  });
+  renderAt({ pathname: "/chat", state: { document: "e" } }, "/chat", <ChatPage user={user} />);
+  expect(await screen.findByText("Só outro.pdf")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Sua pergunta"), { target: { value: "prazo?" } });
+  fireEvent.click(screen.getByRole("button", { name: "Perguntar" }));
+  await waitFor(() => expect(sent.at(-1)!.body).toBe('{"content":"prazo?","document_ids":["e"]}'));
 });

@@ -73,4 +73,12 @@ describe("Answer", () => {
     render(<Answer message={message} onOpen={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Fonte 1" }).parentElement?.textContent).toBe("dias1.");
   });
+
+  it("com muitas fontes mostra duas e abre as outras a pedido", () => {
+    const sources = [1, 2, 3, 4].map((position) => ({ ...message.sources[0], position, page_number: position }));
+    render(<Answer message={{ ...message, sources }} onOpen={vi.fn()} />);
+    expect(within(notes()).getAllByRole("listitem")).toHaveLength(2);
+    fireEvent.click(within(notes()).getByRole("button", { name: "Ver mais 2 fontes" }));
+    expect(within(notes()).getAllByRole("listitem")).toHaveLength(4);
+  });
 });

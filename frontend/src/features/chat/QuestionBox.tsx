@@ -1,7 +1,8 @@
 import { ChevronDown, SendHorizontal } from "lucide-react";
 import { useRef, type FormEvent, type KeyboardEvent } from "react";
-import { Alert, Button, Disclosure } from "../../components/ui";
+import { Alert, Button, Disclosure, FileName } from "../../components/ui";
 import { errorText } from "../../lib/api/client";
+import { plural } from "../../lib/format";
 import type { Ask } from "./useAsk";
 
 const SUGGESTIONS = [
@@ -35,7 +36,7 @@ export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
       <Alert>{error && errorText(error)}</Alert>
       <form
         onSubmit={submit}
-        className="rounded-2xl border border-line bg-surface p-2 shadow-lift transition-[border-color,box-shadow] duration-200 has-[textarea:focus-visible]:border-accent has-[textarea:focus-visible]:shadow-float has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-accent/20"
+        className="rounded-2xl border border-control bg-surface p-2 shadow-lift transition-[border-color,box-shadow] duration-200 has-[textarea:focus-visible]:border-accent has-[textarea:focus-visible]:shadow-float has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-accent/20"
       >
         <label htmlFor="question" className="sr-only">
           Sua pergunta
@@ -49,9 +50,9 @@ export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKey}
           placeholder="Ex.: Qual é o prazo de pagamento?"
-          className="field-sizing-content block max-h-48 w-full resize-none bg-transparent px-3 py-2.5 text-lg outline-none! placeholder:text-muted"
+          className="field-sizing-content block max-h-48 w-full resize-none bg-transparent px-3 py-2.5 outline-none! md:text-lg placeholder:text-muted"
         />
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-1 md:gap-3">
           <Disclosure
             className="max-w-full rounded-lg px-2 text-muted hover:text-ink md:px-3"
             // na conversa o campo fica no pé da tela, e a lista abre para cima
@@ -62,7 +63,9 @@ export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
                   {only
                     ? `Só ${only.filename}`
                     : chosen.length
-                      ? `${chosen.length} de ${ready.length} documentos`
+                      ? ready.length
+                        ? `${chosen.length} de ${ready.length} documentos`
+                        : plural(chosen.length, "documento", "documentos")
                       : "Todos os documentos"}
                 </span>
                 <ChevronDown
@@ -75,6 +78,7 @@ export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
           >
             <fieldset className="max-h-60">
               <legend className="px-3 pt-2 pb-1 text-sm font-semibold">Procurar somente em</legend>
+              {ready.length === 0 && <p className="px-3 py-2 text-sm text-muted">Os documentos ainda não carregaram.</p>}
               {ready.map((d) => (
                 <label
                   key={d.id}
@@ -91,12 +95,14 @@ export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
                       )
                     }
                   />
-                  {d.filename}
+                  <span>
+                    <FileName>{d.filename}</FileName>
+                  </span>
                 </label>
               ))}
             </fieldset>
           </Disclosure>
-          <Button type="submit" className="shrink-0" disabled={send.isPending || !draft.trim()}>
+          <Button type="submit" className="shrink-0 max-md:px-3" disabled={send.isPending || !draft.trim()}>
             <SendHorizontal size={16} aria-hidden /> Perguntar
           </Button>
         </div>

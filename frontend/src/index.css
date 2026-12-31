@@ -8,6 +8,8 @@
   --ink: #15163a;
   --muted: #595b7d;
   --line: #e2e2f3;
+  /* contorno de campo: 3:1 sobre branco, fundo e lilás */
+  --control: #7d7fa6;
   --action: #4b36d6;
   --action-ink: #ffffff;
   --action-hover: #3a27b8;
@@ -46,6 +48,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-control: var(--control);
   --color-action: var(--action);
   --color-action-ink: var(--action-ink);
   --color-action-hover: var(--action-hover);
@@ -76,12 +79,13 @@ body {
   background: var(--action);
   color: var(--action-ink);
 }
+/* só o estilo da quebra: o atalho text-wrap religaria a quebra em quem usa "truncate" */
 h1,
 h2 {
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 p {
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 input,
 textarea {
@@ -151,6 +155,39 @@ textarea {
   from {
     opacity: 0;
     scale: 0.96;
+  }
+}
+
+/* janela de confirmação: entra e sai pelo mesmo caminho */
+.ask {
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity 180ms var(--ease-out),
+    scale 180ms var(--ease-out),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.ask::backdrop {
+  background: rgb(15 18 54 / 0.45);
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.ask[open],
+.ask[open]::backdrop {
+  opacity: 1;
+  scale: 1;
+}
+@starting-style {
+  .ask[open] {
+    opacity: 0;
+    scale: 0.96;
+  }
+  .ask[open]::backdrop {
+    opacity: 0;
   }
 }
 

@@ -3,7 +3,7 @@ import { ChevronDown, History, MessageSquarePlus, Trash2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
-import { Alert, Button, buttonClass, Disclosure, Loading, PageTitle } from "../../components/ui";
+import { Alert, Block, buttonClass, ConfirmButton, Disclosure, Loading, PageTitle, Problem } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { Conversation, Page, Source, User } from "../../lib/api/types";
 import { period } from "../../lib/format";
@@ -58,7 +58,9 @@ export function ChatPage({ user }: { user?: User }) {
   const conversation = useQuery({ ...conversationQuery(id), enabled: Boolean(id) });
 
   const ready = (documents.data?.items ?? []).filter((d) => d.status === "ready");
-  const ask = useAsk(id, ready);
+  // vindo da página de um documento, a pergunta já começa limitada a ele
+  const from: string | undefined = location.state?.document;
+  const ask = useAsk(id, ready, from ? [from] : []);
   const { send, pending } = ask;
 
   const remove = useMutation({
@@ -88,6 +90,19 @@ export function ChatPage({ user }: { user?: User }) {
   const messages = id ? (conversation.data?.messages ?? []) : [];
   const lastQuestion = messages.findLastIndex((m) => m.role === "user");
   const past = conversations.data?.items ?? [];
+  const failed = conversation.error ?? (documents.data ? null : documents.error);
+  const reload = () => {
+    for (const query of [documents, conversations, conversation]) if (query.error) void query.refetch();
+  };
+  const lostList = conversations.error && !conversations.data && (
+    <button
+      type="button"
+      onClick={() => void conversations.refetch()}
+      className="min-h-11 text-left text-sm font-semibold text-accent underline underline-offset-4"
+    >
+      Carregar conversas anteriores
+    </button>
+  );
   // o marca-texto só se move na resposta que acabou de chegar
   const fresh = Boolean(id) && (send.data === id || Boolean(location.state?.fresh));
 
@@ -110,9 +125,10 @@ export function ChatPage({ user }: { user?: User }) {
             {past.length > 0 ? (
               <ConversationList items={past} current={id} />
             ) : (
-              conversations.data && (
+              lostList ||
+              (conversations.data && (
                 <p className="text-sm text-muted">Suas conversas ficam guardadas aqui.</p>
-              )
+              ))
             )}
           </div>
         </div>
@@ -125,8 +141,9 @@ export function ChatPage({ user }: { user?: User }) {
           </p>
         )}
 
-        {(past.length > 0 || id) && (
-          <div className="mb-6 flex items-center justify-between gap-3 lg:hidden">
+        {(past.length > 0 || id || conversations.isLoading || lostList) && (
+          <div className="mb-6 flex min-h-11 items-center justify-between gap-3 lg:hidden">
+            {lostList}
             {past.length > 0 && (
               <Disclosure
                 className="font-semibold"
@@ -159,16 +176,36 @@ export function ChatPage({ user }: { user?: User }) {
             <PageTitle>O que você quer conferir?</PageTitle>
             <p className="mx-auto mt-2 max-w-md text-muted">
               A resposta vem com o trecho e a página de onde saiu.
-              {ready.length > 1 && " Toque em uma folha para perguntar só a ela."}
+              {(documents.isLoading || ready.length > 1) && " Toque em uma folha para perguntar só a ela."}
             </p>
+            {documents.isLoading && <div className="h-38 md:h-42" />}
             {ready.length > 0 && (
               <DocumentFan documents={ready} chosen={ask.chosen} onChange={ask.setChosen} />
             )}
           </div>
         )}
         <div>
-          {conversation.isLoading && <Loading />}
-          <Alert>{conversation.error && errorText(conversation.error)}</Alert>
+          {conversation.isLoading && (
+            <Loading>
+              <div className="xl:pr-82">
+                <Block className="ml-auto h-12 w-3/5 rounded-2xl" />
+                <div className="mt-5 max-w-[65ch] space-y-4 rounded-2xl border border-line bg-surface p-6">
+                  <Block className="h-4" />
+                  <Block className="h-4 w-11/12" />
+                  <Block className="h-4 w-3/5" />
+                </div>
+              </div>
+            </Loading>
+          )}
+          {failed && (
+            <div className={talking ? "" : "mx-auto mt-6 max-w-2xl"}>
+              <Problem
+                error={failed}
+                busy={documents.isFetching || conversation.isFetching}
+                onRetry={reload}
+              />
+            </div>
+          )}
           {messages.map((m, index) =>
             m.role === "user" ? (
               <div
@@ -195,9 +232,9 @@ export function ChatPage({ user }: { user?: User }) {
           <Alert>{openError || (remove.error && errorText(remove.error))}</Alert>
         </div>
 
-        {documents.isLoading ? (
-          <Loading />
-        ) : ready.length === 0 ? (
+        {documents.error && !documents.data ? (
+          <div className="mb-auto" />
+        ) : documents.data && ready.length === 0 ? (
           <div className="mx-auto mt-6 mb-auto max-w-md text-center">
             <p className="mb-4">
               Para perguntar, é preciso ter pelo menos um documento pronto na biblioteca.
@@ -224,15 +261,17 @@ export function ChatPage({ user }: { user?: User }) {
             >
               <p>Confira sempre a página citada.</p>
               {id && !user?.is_demo && (
-                <Button
-                  variant="danger"
+                <ConfirmButton
                   className="border-transparent! bg-transparent! px-2! text-muted! hover:text-bad!"
                   aria-label="Excluir conversa"
                   disabled={remove.isPending}
-                  onClick={() => confirm("Excluir esta conversa?") && remove.mutate(id)}
+                  title="Excluir esta conversa?"
+                  about="As perguntas e as respostas são apagadas, e não dá para desfazer. Seus documentos continuam na biblioteca."
+                  action="Excluir conversa"
+                  onConfirm={() => remove.mutate(id)}
                 >
                   <Trash2 size={16} aria-hidden /> Excluir
-                </Button>
+                </ConfirmButton>
               )}
             </div>
           </motion.div>

@@ -5,14 +5,17 @@ import { Link, useSearchParams } from "react-router";
 import AgentGate, { type Decision, type Scope } from "../../components/AgentGate";
 import {
   Alert,
+  Block,
   Button,
+  FileName,
   Loading,
   PageTitle,
+  Problem,
   PRIVACY_NOTICE,
 } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { Document, Page, User } from "../../lib/api/types";
-import { formatDate, formatSize, plural } from "../../lib/format";
+import { formatSize, formatWhen, plural } from "../../lib/format";
 import { failureText, isPending, STATUS } from "./status";
 import { fileProblem } from "./upload";
 
@@ -152,7 +155,9 @@ export function LibraryPage({ user }: { user: User }) {
         </p>
       )}
       <Alert>{problem || (upload.error && errorText(upload.error))}</Alert>
-      <Alert>{list.error && errorText(list.error)}</Alert>
+      {list.error && (
+        <Problem error={list.error} busy={list.isFetching} onRetry={() => void list.refetch()} />
+      )}
       {asked && (
         <div ref={gate}>
           <AgentGate
@@ -192,11 +197,22 @@ export function LibraryPage({ user }: { user: User }) {
               placeholder="Procurar um documento"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-line bg-surface pr-3 pl-9 placeholder:text-muted"
+              className="min-h-11 w-full rounded-lg border border-control bg-surface pr-3 pl-9 placeholder:text-muted"
             />
           </div>
 
-          {list.isLoading && <Loading />}
+          {list.isLoading && (
+            <Loading>
+              <div className="divide-y divide-line rounded-2xl border border-line bg-surface">
+                {["w-1/2", "w-2/5", "w-3/5", "w-1/3"].map((width) => (
+                  <div key={width} className="flex h-29 items-center gap-3 px-5 md:h-18">
+                    <Block className="size-10 shrink-0 rounded-xl" />
+                    <Block className={`h-4 ${width}`} />
+                  </div>
+                ))}
+              </div>
+            </Loading>
+          )}
           {list.data && items.length === 0 && (
             <p className="text-muted">Nenhum documento com esse nome.</p>
           )}
@@ -207,7 +223,7 @@ export function LibraryPage({ user }: { user: User }) {
                   key={d.id}
                   className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 px-5 py-4 transition-colors hover:bg-sunken/60 has-[a:active]:bg-sunken md:grid-cols-[minmax(0,1fr)_12rem_11rem_7rem]"
                 >
-                  <div>
+                  <div className="max-md:col-span-2">
                     <Link
                       to={`/biblioteca/${d.id}`}
                       // a linha inteira abre o documento
@@ -219,19 +235,21 @@ export function LibraryPage({ user }: { user: User }) {
                       >
                         <FileText size={18} />
                       </span>
-                      {d.filename}
+                      <span title={d.filename} className="line-clamp-3">
+                        <FileName>{d.filename}</FileName>
+                      </span>
                     </Link>
                     {d.status === "failed" && (
                       <p className="mt-1 pl-13 text-sm text-bad">{failureText(d)}</p>
                     )}
                   </div>
-                  <p className="text-sm text-muted max-md:col-span-2 max-md:pl-13">
+                  <p className="text-sm text-muted max-md:col-start-1 max-md:pl-13">
                     {plural(d.page_count, "página", "páginas")}, {formatSize(d.size_bytes)}
                   </p>
-                  <p className="text-sm text-muted max-md:col-span-2 max-md:pl-13">
-                    {formatDate(d.created_at)}
+                  <p className="text-sm text-muted first-letter:uppercase max-md:col-start-1 max-md:pl-13">
+                    {formatWhen(d.created_at)}
                   </p>
-                  <span className="max-md:col-start-2 max-md:row-start-1 max-md:mt-2 max-md:self-start md:text-right">
+                  <span className="max-md:col-start-2 max-md:row-span-2 max-md:row-start-2 md:text-right">
                     <StatusBadge status={d.status} />
                   </span>
                 </li>

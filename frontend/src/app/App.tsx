@@ -2,13 +2,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Shell } from "../components/Shell";
-import { Alert, Button, Loading, Wordmark } from "../components/ui";
+import { Loading, Problem, Wordmark } from "../components/ui";
 import { ChatPage } from "../features/chat/ChatPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { DocumentPage } from "../features/library/DocumentPage";
 import { LibraryPage } from "../features/library/LibraryPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
-import { errorText } from "../lib/api/client";
 import { hasAccount, rememberAccount } from "../lib/known";
 import { BackendGate } from "./BackendGate";
 import { Door } from "./Door";
@@ -25,8 +24,7 @@ function Session() {
   if (me.isError) {
     return (
       <div className="max-w-md space-y-4 p-8">
-        <Alert>{errorText(me.error)}</Alert>
-        <Button onClick={() => me.refetch()}>Tentar novamente</Button>
+        <Problem error={me.error} busy={me.isFetching} onRetry={() => void me.refetch()} />
       </div>
     );
   }
