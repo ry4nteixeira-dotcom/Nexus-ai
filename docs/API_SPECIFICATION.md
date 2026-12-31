@@ -22,7 +22,8 @@ Base `/api/v1`. JSON em UTF-8, datas ISO 8601 em UTC, IDs UUID. O FastAPI public
 | 401 | `INVALID_CREDENTIALS` | Login ou senha atual incorretos |
 | 403 | `FORBIDDEN_ORIGIN` | `Origin` ou segredo do proxy inválido |
 | 403 | `REGISTRATION_CLOSED` | `MAX_USERS` atingido |
-| 403 | `DEMO_READ_ONLY` | Conta de demonstração tentando enviar ou excluir documento, ou trocar nome ou senha |
+| 403 | `DEMO_READ_ONLY` | Conta de demonstração tentando enviar, excluir ou reprocessar documento, excluir conversa, ou trocar nome ou senha |
+| 422 | `WEAK_PASSWORD` | Senha comum, sequência ou repetição, no cadastro ou na troca |
 | 422 | `PDF_TOO_COMPLEX` | Ler o PDF passaria da memória ou do tempo permitidos |
 | 422 | `ANSWER_TOO_LONG` | A resposta do modelo passou do limite de saída |
 | 503 | `SERVER_BUSY` | Muitos envios ao mesmo tempo; tentar de novo |

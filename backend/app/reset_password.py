@@ -12,6 +12,7 @@ from sqlalchemy.orm import sessionmaker
 from app.core import security
 from app.core.config import Settings
 from app.core.db import make_engine
+from app.core.passwords import is_common
 from app.models import Session as LoginSession
 from app.models import User
 
@@ -19,6 +20,8 @@ from app.models import User
 def reset(settings: Settings, email: str, password: str) -> None:
     if not 10 <= len(password) <= 128:
         raise SystemExit("A senha precisa ter de 10 a 128 caracteres.")
+    if is_common(password):
+        raise SystemExit("Essa senha é muito comum. Escolha outra.")
     engine = make_engine(settings.database_url)
     try:
         with sessionmaker(engine).begin() as db:

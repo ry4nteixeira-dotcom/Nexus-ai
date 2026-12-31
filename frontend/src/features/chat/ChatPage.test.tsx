@@ -56,4 +56,19 @@ describe("ChatPage", () => {
     expect(await screen.findByRole("link", { name: "Ir para a biblioteca" })).toBeTruthy();
     expect(screen.queryByLabelText("Sua pergunta")).toBeNull();
   });
+
+  it("na conta de demonstração não oferece excluir a conversa", async () => {
+    vi.stubGlobal(
+      "fetch",
+      fakeApi({
+        "GET /api/v1/documents": documents("ready"),
+        "GET /api/v1/conversations": list,
+        "GET /api/v1/conversations/c1": conversation,
+      }),
+    );
+    const demo = { id: "u", name: "Demo", email: "d@e.com", is_demo: true };
+    renderAt("/chat/c1", "/chat/:id", <ChatPage user={demo} />);
+    await screen.findByLabelText("Sua pergunta");
+    expect(screen.queryByRole("button", { name: "Excluir conversa" })).toBeNull();
+  });
 });

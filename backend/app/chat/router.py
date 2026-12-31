@@ -12,7 +12,7 @@ from app.chat.schemas import (
     Exchange,
     QuestionIn,
 )
-from app.core.deps import Db, Me, Sessions
+from app.core.deps import Db, Me, Sessions, forbid_demo
 from app.models import Conversation
 
 router = APIRouter(prefix="/conversations")
@@ -51,6 +51,7 @@ def detail(conversation_id: uuid.UUID, user: Me, db: Db) -> ConversationDetail:
 
 @router.delete("/{conversation_id}", status_code=204)
 def remove(conversation_id: uuid.UUID, user: Me, db: Db) -> None:
+    forbid_demo(user)  # as conversas da demonstração são de todos os visitantes
     service.remove(db, user.id, conversation_id)
 
 

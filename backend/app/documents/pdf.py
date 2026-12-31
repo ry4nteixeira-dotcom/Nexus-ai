@@ -1,6 +1,7 @@
 """Toda leitura de PDF passa por aqui e acontece em outro processo (ver pdf_child)."""
 
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -13,6 +14,11 @@ from app.documents.pdf_child import MAX_PAGES
 _ONE_AT_A_TIME = threading.Lock()
 COUNT_SECONDS = 30
 TEXT_SECONDS = 120
+
+
+def _child_env() -> dict[str, str]:
+    """O processo que abre arquivos de estranhos não herda as chaves do servidor."""
+    return {name: os.environ[name] for name in ("SYSTEMROOT",) if name in os.environ}
 
 
 class TooComplex(Exception):
@@ -32,6 +38,7 @@ def _read(mode: str, data: bytes, seconds: int) -> dict:
             input=data,
             capture_output=True,
             timeout=seconds,
+            env=_child_env(),
         )
     except subprocess.TimeoutExpired as error:
         raise TooComplex from error

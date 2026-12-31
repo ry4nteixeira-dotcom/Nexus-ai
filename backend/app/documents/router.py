@@ -71,6 +71,7 @@ def remove(
 
 @router.post("/{document_id}/retry", status_code=202)
 def retry(document_id: uuid.UUID, request: Request, user: Me, db: Db) -> DocumentOut:
+    forbid_demo(user)
     request.app.state.limiter.hit(("retry", user.id), 5, 3600)
     document = service.retry(db, user.id, document_id)
     request.app.state.wake.set()

@@ -41,8 +41,12 @@ def login(body: LoginIn, request: Request, response: Response, db: Db) -> UserOu
     ip = client_network(request.state.client_ip)
     limiter.hit(("login-ip", ip), 20, 900)  # contra testar muitos e-mails
     limiter.hit(("login", ip, body.email), 5, 900)
+    # contra tentar uma conta a partir de muitos endereços; a da demonstração é pública
+    if body.email != request.app.state.settings.demo_user_email:
+        limiter.hit(("login-email", body.email), 20, 900)
     user = service.authenticate(db, body.email, body.password)
     limiter.reset(("login", ip, body.email))
+    limiter.reset(("login-email", body.email))
     return _start_session(request, response, db, user)
 
 
@@ -68,8 +72,10 @@ def rename(body: NameIn, user: Me, db: Db) -> UserOut:
 
 
 @router.post("/account/password", status_code=204)
-def password(body: PasswordIn, user: Me, db: Db) -> None:
+def password(body: PasswordIn, request: Request, user: Me, db: Db) -> None:
     forbid_demo(user)
+    limiter = request.app.state.limiter
+    limiter.hit(("password", user.id), 5, 900)  # sessão roubada não adivinha a senha atual
     service.change_password(
         db, user.id, user.session_id, body.current_password, body.new_password
     )

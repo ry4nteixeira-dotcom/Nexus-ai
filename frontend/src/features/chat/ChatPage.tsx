@@ -112,7 +112,7 @@ export function ChatPage({ user }: { user?: User }) {
           <Link to="/chat" className={buttonClass("quiet")}>
             <MessageSquarePlus size={18} aria-hidden /> Nova conversa
           </Link>
-          {id && (
+          {id && !user?.is_demo && (
             <Button
               variant="quiet"
               aria-label="Excluir conversa"

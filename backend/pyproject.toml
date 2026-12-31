@@ -33,4 +33,5 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+# S608: SQL montado com texto
+select = ["E", "F", "I", "UP", "B", "S608"]

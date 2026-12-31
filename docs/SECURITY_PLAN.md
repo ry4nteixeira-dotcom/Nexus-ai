@@ -16,9 +16,10 @@ flowchart LR
 
 ## 2. Autenticação
 
-- **Senhas:** Argon2id via `pwdlib` ([FastAPI](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/)), no mínimo 19 MiB, 2 iterações, paralelismo 1 ([OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)). 10 a 128 caracteres, sem regras de composição.
+- **Senhas:** Argon2id via `pwdlib` ([FastAPI](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/)), no mínimo 19 MiB, 2 iterações, paralelismo 1 ([OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)). 10 a 128 caracteres, sem regras de composição, recusando senhas comuns, sequências e repetições ao criar ou trocar (`WEAK_PASSWORD`).
 - **Sessão:** token de 256 bits (`secrets.token_urlsafe(32)`), no banco só o SHA-256, validade de 7 dias, apagado no logout. Sessões expiradas são removidas no login.
-- **Troca de senha:** exige a atual e revoga as outras sessões.
+- **Troca de senha:** exige a atual e revoga as outras sessões. 5 tentativas por conta a cada 15 minutos.
+- **Tentativas de login:** 5 por IP e e-mail, 20 por IP e 20 por e-mail (de qualquer IP) a cada 15 minutos. A conta de demonstração, cuja senha é pública, fica fora do limite por e-mail.
 - **Login:** mesma mensagem e tempo semelhante para e-mail inexistente (verificar contra um hash fictício).
 - **Cadastro:** informa `EMAIL_TAKEN`. Isso permite descobrir se um e-mail existe; aceito por usabilidade e mitigado pelo limite de tentativas.
 - **Sem recuperação de senha:** não há serviço de e-mail. O dono do projeto redefine por script se necessário.
@@ -53,7 +54,7 @@ flowchart LR
 
 **Residual:** parsers de PDF podem ter falhas. Manter a biblioteca atualizada. Não há antivírus: o arquivo só volta para o próprio dono.
 
-**Leitura do PDF em processo separado.** Um arquivo de poucos KB pode exigir gigabytes. Por isso o PDFium roda em outro processo, com 256 MB de memória e tempo limitado, um de cada vez. O estouro derruba só esse processo. No servidor, no máximo 10 pedidos comuns e 6 perguntas são atendidos ao mesmo tempo; o restante espera sem ocupar conexão com o banco. Em IPv6, os limites por IP valem para a rede /64.
+**Leitura do PDF em processo separado.** Um arquivo de poucos KB pode exigir gigabytes. Por isso o PDFium roda em outro processo, com 256 MB de memória e tempo limitado, um de cada vez, sem herdar as variáveis de ambiente do servidor (chaves e banco). Isso reduz o que um parser comprometido recebe, mas não é um isolamento completo: o processo roda com o mesmo usuário. O estouro derruba só esse processo. No servidor, no máximo 10 pedidos comuns e 6 perguntas são atendidos ao mesmo tempo; o restante espera sem ocupar conexão com o banco. Em IPv6, os limites por IP valem para a rede /64.
 
 ## 6. Proteção dos documentos
 
@@ -108,3 +109,27 @@ Não cadastrar meio de pagamento nos provedores de IA mantém o gasto em zero: e
 | CSRF | Médio | `SameSite` e `Origin` | `POST` com origem estranha recebe 403 |
 | Acesso direto ao backend | Baixo | Segredo do proxy | Sem cabeçalho recebe 403 |
 | Dado sensível enviado à IA | Alto | Aviso e uso só de demonstração | Revisão visual |
+
+## 11. Verificação
+
+Conferido em 31/12/2026, usando os controles do ObraFlow como referência.
+
+| Verificação | Onde |
+|---|---|
+| Toda rota exige login, exceto saúde, cadastro e login | `tests/test_security.py` |
+| Nenhuma rota com id alcança dado de outra conta | `tests/test_security.py` (lê as rotas do OpenAPI: rota nova sem cobertura falha) |
+| Senha comum, limites de tentativa, conta de demonstração, ambiente do leitor de PDF | `tests/test_security.py` |
+| SQL montado com texto | ruff `S608` |
+| Segredos no histórico e dependências vulneráveis | CI |
+
+## 12. Lacunas conhecidas
+
+| Lacuna | O que falta |
+|---|---|
+| Sem Row-Level Security: o isolamento depende do filtro em cada consulta | Migração e um papel restrito no Neon |
+| Limites de tentativa em memória: zeram quando o servidor dorme | Tabela no banco |
+| Sem backup próprio nem aviso de site fora do ar | Workflows agendados e segredos no GitHub |
+| Sem exclusão de conta | Script operacional |
+| Sem checagem de tipos no backend | mypy (dependência nova) |
+| Sem revisão de segurança por terceiros | |
+

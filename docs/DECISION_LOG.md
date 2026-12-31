@@ -58,6 +58,7 @@ Surgiram ao detalhar a especificação. **Revise-os.**
 | D-33 | Limite de 20 logins por IP, além de 5 por IP e e-mail | Impede testar muitos e-mails | A revisar |
 | D-34 | Novo visual a partir de referência enviada: barra lateral escura, cartões tingidos, gráfico e anéis, só com dados reais. A serifada fica para marca, respostas e trechos. Substitui D-26 e a paleta anterior | Pedido do autor | Aceito |
 | D-35 | Cena 3D (Three.js, sem React Three Fiber) só na tela de entrada em telas largas, carregada à parte (~133 KB comprimidos) | Identidade de portfólio sem pesar no celular nem nas telas de trabalho | A revisar |
+| D-37 | Demonstração também não exclui conversas nem repete processamento; senha comum recusada; limite por e-mail | Revisão de segurança com o ObraFlow como referência | A revisar |
 
 ## 5. Questões pendentes
 
