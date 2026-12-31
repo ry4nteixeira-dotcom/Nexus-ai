@@ -44,6 +44,10 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
 
   await page.getByRole("link", { name: "Biblioteca", exact: true }).click();
   await page.locator('input[type="file"]').setInputFiles(pdf);
+  await expect(page.getByText("Ler este PDF?")).toBeVisible();
+  await noSidewaysScroll(page);
+  await shot("permissao");
+  await page.getByRole("button", { name: "Permitir" }).click();
   await expect(page.getByRole("main").getByText("Pronto", { exact: true })).toBeVisible({ timeout: 20_000 });
   await noSidewaysScroll(page);
   await shot("biblioteca");

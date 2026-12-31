@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileUp, Search } from "lucide-react";
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useSearchParams } from "react-router";
+import AgentGate, { type Decision, type Scope } from "../../components/AgentGate";
 import {
   Alert,
   Button,
@@ -25,6 +26,9 @@ export function StatusBadge({ status }: { status: Document["status"] }) {
   );
 }
 
+/** Quem já permitiu "nesta sessão". Vive só na memória: sair ou recarregar pede de novo. */
+let trusted: string | null = null;
+
 export function LibraryPage({ user }: { user: User }) {
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -33,6 +37,15 @@ export function LibraryPage({ user }: { user: User }) {
   const [problem, setProblem] = useState("");
   const [over, setOver] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  // o PDF escolhido só sai do navegador depois da permissão
+  const [asked, setAsked] = useState<{ file: File; decision: Decision } | null>(null);
+  const waiting = asked?.file;
+  const gate = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!waiting) return;
+    gate.current?.scrollIntoView?.({ block: "nearest" });
+    gate.current?.querySelector<HTMLElement>('[role="group"]')?.focus({ preventScroll: true });
+  }, [waiting]);
 
   const list = useQuery({
     queryKey: ["documents", "list", search],
@@ -55,7 +68,21 @@ export function LibraryPage({ user }: { user: User }) {
     const found = fileProblem(file);
     setProblem(found ?? "");
     upload.reset();
-    if (!found) upload.mutate(file);
+    if (!found && trusted === user.id) {
+      setAsked(null);
+      upload.mutate(file);
+    } else setAsked(found ? null : { file, decision: null });
+  }
+
+  function decide(decision: Decision, scope: Scope) {
+    if (!asked) return;
+    setAsked({ ...asked, decision });
+    if (decision !== "allow") return;
+    if (scope === "session") trusted = user.id;
+    upload.mutate(asked.file, {
+      // o recibo fica até o arquivo aparecer na lista
+      onSettled: () => setAsked((now) => (now?.file === asked.file ? null : now)),
+    });
   }
 
   function drop(event: DragEvent) {
@@ -126,6 +153,23 @@ export function LibraryPage({ user }: { user: User }) {
       )}
       <Alert>{problem || (upload.error && errorText(upload.error))}</Alert>
       <Alert>{list.error && errorText(list.error)}</Alert>
+      {asked && (
+        <div ref={gate}>
+          <AgentGate
+            key={`${asked.file.name}-${asked.file.lastModified}-${asked.file.size}`}
+            title="Ler este PDF?"
+            description={`O Nexus vai enviar o texto de “${asked.file.name}” à IA para responder às suas perguntas.`}
+            decision={asked.decision}
+            onDecision={decide}
+            // depois de permitido o envio já começou: não há o que desfazer aqui
+            reversible={asked.decision === "deny"}
+            width={400}
+            folderColor="var(--mark)"
+            surfaceColor="var(--sunken)"
+            color="var(--ink)"
+          />
+        </div>
+      )}
 
       {empty ? (
         <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-muted p-6 md:p-10">

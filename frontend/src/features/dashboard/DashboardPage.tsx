@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { FileUp } from "lucide-react";
-import { useId } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useId, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Alert, buttonClass, Loading, PageTitle, Panel } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
@@ -101,6 +102,15 @@ function Attention({ documents }: { documents: Document[] }) {
   );
 }
 
+/** Parallax: ao rolar, a saudação fica para trás e some enquanto a página passa por cima. */
+function Greeting({ children }: { children: ReactNode }) {
+  const { scrollY } = useScroll();
+  const reduce = useReducedMotion();
+  const y = useTransform(scrollY, [0, 240], [0, reduce ? 0 : 110]);
+  const opacity = useTransform(scrollY, [40, 200], [1, reduce ? 1 : 0]);
+  return <motion.div style={{ y, opacity }}>{children}</motion.div>;
+}
+
 export function DashboardPage({ user }: { user: User }) {
   const query = useQuery({
     queryKey: ["dashboard"],
@@ -124,14 +134,16 @@ export function DashboardPage({ user }: { user: User }) {
   return (
     <div className="space-y-12">
       <div className="max-w-3xl">
-        <PageTitle>Olá, {user.name}</PageTitle>
-        <p className="mt-1 text-muted">
-          {documents.ready > 0
-            ? `Você tem ${plural(documents.ready, "documento pronto", "documentos prontos")} para perguntas.`
-            : "Sua biblioteca ainda não tem documentos prontos."}
-        </p>
+        <Greeting>
+          <PageTitle>Olá, {user.name}</PageTitle>
+          <p className="mt-1 text-muted">
+            {documents.ready > 0
+              ? `Você tem ${plural(documents.ready, "documento pronto", "documentos prontos")} para perguntas.`
+              : "Sua biblioteca ainda não tem documentos prontos."}
+          </p>
+        </Greeting>
         {documents.ready > 0 && (
-          <div className="mt-6">
+          <div className="relative mt-6 bg-canvas">
             {ask.send.isPending ? (
               <Waiting question={ask.send.variables} />
             ) : (

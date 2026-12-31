@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Alert, Button, Field, PRIVACY_NOTICE, Wordmark } from "../../components/ui";
+import { Layer, usePointer } from "./parallax";
 import { FlowDiagram } from "./FlowDiagram";
 import { SceneSlot } from "./SceneSlot";
 import { api, errorText } from "../../lib/api/client";
@@ -9,6 +10,7 @@ import type { User } from "../../lib/api/types";
 
 export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const client = useQueryClient();
+  const pointer = usePointer();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const register = mode === "register";
   const submit = useMutation({
@@ -36,13 +38,17 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
       <div className="contents md:flex md:flex-col md:gap-6 md:px-14 md:py-10">
         <div className="order-1 px-5 pt-6 md:order-none md:p-0">
           <Wordmark className="text-2xl" />
-          <p className="mt-6 max-w-xl text-3xl leading-tight font-semibold tracking-tight text-balance md:mt-10 md:text-5xl">
-            Pergunte aos seus documentos e confira a página.
-          </p>
+          <Layer pointer={pointer} depth={-10}>
+            <p className="mt-6 max-w-xl text-3xl leading-tight font-semibold tracking-tight text-balance md:mt-10 md:text-5xl">
+              Pergunte aos seus documentos e confira a página.
+            </p>
+          </Layer>
         </div>
         <SceneSlot />
         <div className="order-3 px-5 pb-8 md:order-none md:p-0">
-          <FlowDiagram />
+          <Layer pointer={pointer} depth={14}>
+            <FlowDiagram />
+          </Layer>
         </div>
       </div>
       <main className="order-2 px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12 md:border-l md:border-line">

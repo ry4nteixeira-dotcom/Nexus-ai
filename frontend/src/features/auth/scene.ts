@@ -122,16 +122,34 @@ export function mountScene(host: HTMLElement): () => void {
   const timer = new THREE.Timer();
   timer.connect(document);
 
-  // um momento só: a folha assenta, é lida e o trecho é marcado; depois fica parado
+  // parallax: a câmera acompanha o mouse e as folhas, em profundidades diferentes, se separam
+  const aim = { x: 0, y: 0 };
+  const view = { x: 0, y: 0 };
+  const follow = !still && window.matchMedia("(hover: hover)").matches;
+  function onMove(e: PointerEvent) {
+    aim.x = (e.clientX / window.innerWidth) * 2 - 1;
+    aim.y = (e.clientY / window.innerHeight) * 2 - 1;
+    renderer.setAnimationLoop(frame);
+  }
+  if (follow) window.addEventListener("pointermove", onMove, { passive: true });
+
+  // a folha assenta, é lida e o trecho é marcado; depois a cena só redesenha se o mouse andar
   function frame() {
     timer.update();
     const t = still ? 10 : timer.getElapsed();
+    const pull = 1 - Math.exp(-6 * Math.min(timer.getDelta(), 0.05));
+    view.x += (aim.x - view.x) * pull;
+    view.y += (aim.y - view.y) * pull;
+    camera.position.x = view.x * 1.6;
+    camera.position.y = view.y * -0.9;
+    camera.lookAt(0, 0, 0);
     const arrive = ease(t / 0.7);
     page.position.set(0, (1 - arrive) * -0.5, 0.2);
     uniforms.scan.value = t < 1.9 ? 1 - ease((t - 0.3) / 1.6) * 0.62 : -1;
     uniforms.progress.value = THREE.MathUtils.clamp((t - 1.9) / 0.5, 0, 3);
     renderer.render(scene, camera);
-    if (t > 4) renderer.setAnimationLoop(null);
+    const settled = Math.abs(aim.x - view.x) + Math.abs(aim.y - view.y) < 0.002;
+    if (t > 4 && settled) renderer.setAnimationLoop(null);
   }
 
   const resize = new ResizeObserver(() => {
@@ -149,6 +167,7 @@ export function mountScene(host: HTMLElement): () => void {
 
   return () => {
     resize.disconnect();
+    window.removeEventListener("pointermove", onMove);
     renderer.setAnimationLoop(null);
     timer.dispose();
     geometry.dispose();
