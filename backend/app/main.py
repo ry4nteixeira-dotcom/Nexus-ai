@@ -22,8 +22,8 @@ from app.providers.llm import make_llm
 from app.providers.storage import LocalStorage, make_storage
 
 
-def _report_role(engine) -> None:
-    """Só avisa: recusar a subida viria antes de a conexão restrita estar configurada."""
+def _require_restricted_role(engine, env: str) -> None:
+    """Em produção, não sobe com um papel que ignore o RLS."""
     logger = logging.getLogger("nexus")
     try:
         restricted = check_role(engine)
@@ -32,15 +32,18 @@ def _report_role(engine) -> None:
         return
     if restricted:
         logger.warning("banco: papel restrito, RLS em vigor")
-    else:
-        logger.warning("banco: o papel conectado IGNORA o RLS (ver scripts/create_app_role.sql)")
+        return
+    problem = "banco: o papel conectado IGNORA o RLS (ver scripts/create_app_role.sql)"
+    if env != "development":
+        raise RuntimeError(problem)
+    logger.warning(problem)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     state = app.state
     if state.engine:
-        _report_role(state.engine)
+        _require_restricted_role(state.engine, state.settings.env)
     ready = state.sessions and state.storage and state.embeddings
     if not (state.settings.run_worker and ready):
         yield

@@ -1,10 +1,12 @@
 """O banco recusa o que o filtro da consulta deixaria passar."""
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from app.core.db import check_role, make_engine
+from app.main import create_app
 from tests.conftest import upload
 from tests.pdfs import make_pdf
 from tests.test_chat import add_document, ask, new_conversation
@@ -107,3 +109,22 @@ def test_role_check_tells_owner_and_app_apart(owner_url, database_url):
     assert check_role(restricted) is True
     owner.dispose()
     restricted.dispose()
+
+
+def start(settings, url, env):
+    changed = {"database_url": url, "env": env, "proxy_secret": "s" * 32}
+    app = create_app(settings.model_copy(update=changed))
+    with TestClient(app):  # o "with" executa a subida
+        pass
+
+
+def test_production_refuses_to_start_with_a_role_that_skips_rls(settings, owner_url):
+    with pytest.raises(RuntimeError, match="RLS"):
+        start(settings, owner_url, "production")
+
+
+def test_restricted_role_in_production_and_owner_in_development_start(
+    settings, owner_url, database_url
+):
+    start(settings, database_url, "production")
+    start(settings, owner_url, "development")

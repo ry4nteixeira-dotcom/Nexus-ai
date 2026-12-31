@@ -33,7 +33,7 @@ flowchart LR
 - **Row-Level Security** como segunda camada: `documents`, `chunks`, `conversations`, `messages`, `message_sources` e `usage_daily` só mostram as linhas do usuário da transação (`app.user_id`, definido a partir da sessão). Sem usuário definido, nada aparece. O filtro nas consultas continua.
 - `users` e `sessions` ficam fora: são consultadas antes de se saber quem pede.
 - O que precisa olhar todas as contas (fila, limpeza de excluídos, tetos globais) passa por funções `SECURITY DEFINER` que devolvem só totais e identificadores.
-- A proteção vale quando o site conecta como `nexus_app` ([script](../backend/scripts/create_app_role.sql)); o dono do banco a ignora. A API registra na subida qual é o caso.
+- A proteção vale quando o site conecta como `nexus_app` ([script](../backend/scripts/create_app_role.sql)); o dono do banco a ignora. Em produção a API não sobe com um papel que a ignore.
 
 ## 4. Navegador e rede
 
@@ -131,7 +131,6 @@ Conferido em 31/12/2026, usando os controles do ObraFlow como referência.
 
 | Lacuna | O que falta |
 |---|---|
-| A API só avisa quando conecta com um papel que ignora o RLS | Recusar a subida depois de a produção usar `nexus_app` |
 | Quem controlar o processo da API pode definir qualquer `app.user_id` | O RLS protege contra consulta esquecida, não contra a aplicação comprometida |
 | Limites de tentativa em memória: zeram quando o servidor dorme | Tabela no banco |
 | Sem backup próprio nem aviso de site fora do ar | Workflows agendados e segredos no GitHub |

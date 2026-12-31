@@ -115,4 +115,4 @@ Depois do primeiro deploy (as tabelas precisam existir):
 2. No Render, em **Environment**, troque em `DATABASE_URL` o usuário e a senha pelos de `nexus_app`, mantendo o endereço com pool. `DATABASE_URL_DIRECT` continua com o dono.
 3. Nos logs do Render deve aparecer `banco: papel restrito, RLS em vigor`.
 
-Para desfazer, volte a `DATABASE_URL` anterior.
+Em produção a API **não sobe** se a `DATABASE_URL` usar um papel que ignore o RLS (como o dono). Num projeto novo, o primeiro deploy cria as tabelas e falha na subida; faça os passos acima e publique de novo.
