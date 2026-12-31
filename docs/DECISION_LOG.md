@@ -62,6 +62,7 @@ Surgiram ao detalhar a especificação. **Revise-os.**
 | D-38 | Row-Level Security por usuário, com papel `nexus_app` e funções para o que é global | Uma consulta sem filtro deixa de vazar dados | Aceita |
 | D-39 | Manter `bge-m3`, chunks e modelo atuais: a avaliação de 31/12/2026 passou em todas as metas | Sem ganho que justifique experimentos agora | Aceita |
 | D-39 | Visual com foco na pergunta: caixa de pergunta abre o início, conversas em coluna lateral, fonte com aparência de página, uma busca só na biblioteca. Substitui D-34. Desenho em [specs](superpowers/specs/2026-12-31-visual-foco-na-pergunta-design.md) | Pedido do autor | Aceito |
+| D-40 | Parallax na entrada (mouse) e na saudação do Início (rolagem), desligado com movimento reduzido. AgentGate, do React Bits, pede permissão antes de enviar um PDF: só desta vez ou na sessão, guardada em memória e por conta. Traz os ícones Hugeicons só para esse componente | Pedido do autor | Aceito |
 
 ## 5. Questões pendentes
 
