@@ -14,9 +14,9 @@ As licenças originais estão em `_licenses/`.
 | Emil Kowalski (17 skills) | [emilkowalski/skills](https://github.com/emilkowalski/skills) | `3ee2f065beba5b627beba0217d79d17b9c2a8423` | MIT |
 | figma-designer, landing-page-design | [elayadesign/ai-design-skills](https://github.com/elayadesign/ai-design-skills) | `456d9e0d3e2d84c748bb143c6ca3d90c45e16213` | MIT |
 
-### Trazidas do ObraFlow
+### Trazidas de outro projeto
 
-Mesmas cópias usadas lá. A licença de cada uma está na própria pasta.
+Mesmas cópias usadas no outro projeto. A licença de cada uma está na própria pasta.
 
 | Skill | Origem | Commit |
 |---|---|---|
@@ -36,8 +36,8 @@ Mesmas cópias usadas lá. A licença de cada uma está na própria pasta.
 
 - Dez `threejs-*` e a `diagram-design` existem nos dois projetos com o mesmo nome e conteúdo diferente;
   ficou a versão que já estava aqui.
-- `.specify/memory/constitution.md` está no modelo em branco: a do ObraFlow é só dele.
-- `prospectar-empresas-locais` não veio: não tem licença e não está no Git do ObraFlow.
+- `.specify/memory/constitution.md` está no modelo em branco: a do outro projeto é só dele.
+- `prospectar-empresas-locais` não veio: não tem licença e não está no Git do outro projeto.
 - Skill não troca a pilha do projeto: as de GSAP não autorizam instalar GSAP aqui.
 
 ### Pedidas à parte

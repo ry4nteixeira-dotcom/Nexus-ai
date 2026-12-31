@@ -29,7 +29,10 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
     await page.screenshot({ path, fullPage: true });
   };
 
-  await page.goto("/");
+  const headers = (await page.goto("/"))!.headers();
+  expect(headers["content-security-policy"]).toContain("form-action 'self'");
+  expect(headers["permissions-policy"]).toContain("camera=()");
+  expect(headers["cross-origin-opener-policy"]).toBe("same-origin-allow-popups");
   await expect(page.getByRole("heading", { name: /Pergunte aos seus PDFs/ })).toBeVisible();
   await noSidewaysScroll(page);
   await page.getByRole("link", { name: "Criar conta grátis" }).first().click();

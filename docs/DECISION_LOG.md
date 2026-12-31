@@ -58,7 +58,7 @@ Surgiram ao detalhar a especificação. **Revise-os.**
 | D-33 | Limite de 20 logins por IP, além de 5 por IP e e-mail | Impede testar muitos e-mails | A revisar |
 | D-34 | Novo visual a partir de referência enviada: barra lateral escura, cartões tingidos, gráfico e anéis, só com dados reais. A serifada fica para marca, respostas e trechos. Substitui D-26 e a paleta anterior | Pedido do autor | Aceito |
 | D-35 | Cena 3D (Three.js, sem React Three Fiber) só na tela de entrada em telas largas, carregada à parte (~133 KB comprimidos) | Identidade de portfólio sem pesar no celular nem nas telas de trabalho | A revisar |
-| D-37 | Demonstração também não exclui conversas nem repete processamento; senha comum recusada; limite por e-mail | Revisão de segurança com o ObraFlow como referência | A revisar |
+| D-37 | Demonstração também não exclui conversas nem repete processamento; senha comum recusada; limite por e-mail | Revisão de segurança com outro projeto do autor como referência | A revisar |
 | D-38 | Row-Level Security por usuário, com papel `nexus_app` e funções para o que é global | Uma consulta sem filtro deixa de vazar dados | Aceita |
 | D-39 | Manter `bge-m3`, chunks e modelo atuais: a avaliação de 31/12/2026 passou em todas as metas | Sem ganho que justifique experimentos agora | Aceita |
 | D-39 | Visual com foco na pergunta: caixa de pergunta abre o início, conversas em coluna lateral, fonte com aparência de página, uma busca só na biblioteca. Substitui D-34. Desenho em [specs](superpowers/specs/2026-12-31-visual-foco-na-pergunta-design.md) | Pedido do autor | Aceito |
@@ -67,6 +67,7 @@ Surgiram ao detalhar a especificação. **Revise-os.**
 | D-42 | Redesenho completo pela referência do autor: menu lateral azul-noite, cartões sobre lavanda, violeta para ação, Plus Jakarta Sans; amarelo só no trecho citado. Substitui o visual de D-39. Página de apresentação em "/" para quem nunca entrou neste navegador, com parallax por GSAP ScrollTrigger e Three.js só em telas largas; sem movimento, tudo aparece no estado final. Exemplos da página são fixos e rotulados | Pedido do autor | Aceito |
 | D-43 | Movimento da apresentação mais calmo: molas sem quique, cerca de um terço do deslocamento anterior nas peças 3D, balanço no lugar do giro contínuo e entrada gradual. Peças em lilás acetinado, sem o cubo azul | Pedido do autor | Aceito |
 | D-44 | Cena da entrada refeita: folhas curvas com sombra sobem e abrem em leque, a leitura desce, o trecho é marcado linha a linha e a resposta sai dele; depois descansa e só segue o mouse. Ícone do Nexus na aba do navegador. Telas internas chegam em 280 ms e o gráfico se desenha | Pedido do autor | Aceito |
+| D-42 | Preparação para repositório público: a cópia do banco sai do GitHub e vai para um bucket próprio, com chave só de escrita; cabeçalhos das páginas reforçados; Dependabot mensal; política de segurança | Num repositório público, artefatos ficam à vista, e os minutos do Actions deixam de ser limitados | Aceito |
 
 ## 5. Questões pendentes
 

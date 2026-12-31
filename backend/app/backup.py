@@ -4,9 +4,11 @@ Uso, na pasta backend:
     python -m app.backup make ARQUIVO      copia BACKUP_DATABASE_URL (dono do banco)
     python -m app.backup check ARQUIVO     recupera em banco descartável de CHECK_DATABASE_URL
     python -m app.backup restore ARQUIVO   recupera no banco vazio de RESTORE_DATABASE_URL
+    python -m app.backup upload ARQUIVO    envia a cópia cifrada a BACKUP_STORAGE_*
 
-Os três leem BACKUP_PASSPHRASE. Precisam de gpg, pg_dump e pg_restore (versão do servidor ou mais
-nova). A conexão vai para eles por variáveis de ambiente, nunca pela linha de comando.
+make, check e restore leem BACKUP_PASSPHRASE e precisam de gpg, pg_dump e pg_restore (versão do
+servidor ou mais nova). A conexão vai para eles por variáveis de ambiente, nunca pela linha de
+comando.
 """
 
 import os
@@ -24,6 +26,7 @@ from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
 
 from app.core.db import sqlalchemy_url
+from app.providers.storage import R2Storage
 
 APP_ROLE = "nexus_app"  # o papel restrito do RLS (scripts/create_app_role.sql)
 MINIMUM_PASSPHRASE = 24
@@ -168,27 +171,55 @@ def check(source: Path, server: URL, passphrase: str) -> int:
     return int(tables[0])
 
 
-def _url(variable: str) -> URL:
-    value = os.environ.get(variable)
+def _setting(name: str) -> str:
+    # espaços e quebras de linha costumam vir junto ao colar
+    value = os.environ.get(name, "").strip()
     if not value:
-        raise BackupError(f"Variável ausente: {variable}.")
+        raise BackupError(f"Variável ausente: {name}.")
+    return value
+
+
+def upload(source: Path) -> str:
+    """Guarda a cópia em um bucket separado do dos PDFs. A idade é cuidada pelo bucket."""
+    if not source.name.endswith(".dump.gpg"):
+        raise BackupError("Só a cópia cifrada (.dump.gpg) pode ser enviada.")
+    storage = R2Storage(
+        "",
+        _setting("BACKUP_STORAGE_KEY_ID"),
+        _setting("BACKUP_STORAGE_KEY"),
+        _setting("BACKUP_STORAGE_BUCKET"),
+        endpoint=_setting("BACKUP_STORAGE_ENDPOINT"),
+    )
+    key = f"backups/{source.name}"
     try:
-        # espaços e quebras de linha costumam vir junto ao colar
-        return make_url(sqlalchemy_url(value.strip()))
+        storage.put(key, source.read_bytes())
+    except Exception as error:
+        # o nome do erro basta: a mensagem pode citar o bucket e o endereço
+        raise BackupError(f"Não deu para enviar a cópia: {type(error).__name__}.") from None
+    return key
+
+
+def _url(variable: str) -> URL:
+    value = _setting(variable)
+    try:
+        return make_url(sqlalchemy_url(value))
     except (ArgumentError, ValueError):
         # sem o valor nem o erro original: os dois carregam a senha
         raise BackupError(f"{variable} não é um endereço de banco válido.") from None
 
 
 def main(arguments: list[str]) -> None:
-    if len(arguments) != 2 or arguments[0] not in {"make", "check", "restore"}:
-        sys.exit("Uso: python -m app.backup make|check|restore ARQUIVO")
+    if len(arguments) != 2 or arguments[0] not in {"make", "check", "restore", "upload"}:
+        sys.exit("Uso: python -m app.backup make|check|restore|upload ARQUIVO")
     action, file = arguments[0], Path(arguments[1])
     passphrase = os.environ.get("BACKUP_PASSPHRASE", "")
     try:
         if action == "make":
             make(_url("BACKUP_DATABASE_URL"), file, passphrase)
             print(f"Cópia cifrada em {file} ({file.stat().st_size} bytes)")
+        elif action == "upload":
+            upload(file)
+            print("Cópia guardada no armazenamento privado")
         elif action == "check":
             tables = check(file, _url("CHECK_DATABASE_URL"), passphrase)
             print(f"Cópia conferida: {tables} tabelas recuperadas")

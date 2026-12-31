@@ -9,7 +9,7 @@ as conversas ficavam escondidas e havia ações repetidas.
 
 - **Refinar a versão atual (escolhida):** mantém marca-texto, fonte e cores; muda hierarquia e telas.
 - **Visual novo:** jogaria fora uma identidade que funciona.
-- **Copiar o visual do ObraFlow:** a trena é a identidade daquele produto. Só o método foi aproveitado.
+- **Copiar o visual de outro projeto do autor:** a trena é a identidade daquele produto. Só o método foi aproveitado.
 
 ## O que muda
 

@@ -3,7 +3,7 @@ name: Vigia do site
 
 on:
   schedule:
-    - cron: "41 */3 * * *" # a cada 3 horas: o repositório privado tem minutos contados
+    - cron: "41 */3 * * *" # a cada 3 horas: basta para um site de portfólio
   workflow_dispatch:
     inputs:
       testar_aviso:

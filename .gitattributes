@@ -1,0 +1,3 @@
+# ferramentas de terceiros não contam nas estatísticas de linguagem
+.claude/** linguist-vendored
+.specify/** linguist-vendored

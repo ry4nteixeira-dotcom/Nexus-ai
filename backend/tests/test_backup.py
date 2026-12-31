@@ -77,3 +77,54 @@ def test_a_malformed_address_is_reported_without_showing_it(tmp_path, monkeypatc
         backup.main(["make", str(tmp_path / "c.gpg")])
     assert "BACKUP_DATABASE_URL" in str(error.value)
     assert "segredo123" not in str(error.value)
+
+
+STORE = {
+    "BACKUP_STORAGE_KEY_ID": "id",
+    "BACKUP_STORAGE_KEY": "chave-ficticia",
+    "BACKUP_STORAGE_BUCKET": "copias",
+    "BACKUP_STORAGE_ENDPOINT": "s3.us-east-005.backblazeb2.com",
+}
+
+
+class Bucket:
+    sent: list = []
+
+    def __init__(self, account_id, key_id, key, bucket, endpoint):
+        self.where = (key_id, key, bucket, endpoint)
+
+    def put(self, key, data):
+        Bucket.sent.append((self.where, key, data))
+
+
+@pytest.fixture
+def bucket(monkeypatch):
+    Bucket.sent = []
+    monkeypatch.setattr(backup, "R2Storage", Bucket)
+    for name, value in STORE.items():
+        monkeypatch.setenv(name, f" {value}\n")  # colar costuma trazer a quebra de linha
+    return Bucket
+
+
+def test_the_encrypted_copy_goes_to_the_private_bucket(bucket, tmp_path, capsys):
+    file = tmp_path / "nexus-2026-12-31.dump.gpg"
+    file.write_bytes(b"cifrado")
+    backup.main(["upload", str(file)])
+    assert bucket.sent == [(tuple(STORE.values()), "backups/nexus-2026-12-31.dump.gpg", b"cifrado")]
+    assert "chave-ficticia" not in capsys.readouterr().out
+
+
+def test_only_an_encrypted_copy_is_uploaded(bucket, tmp_path):
+    file = tmp_path / "copia.dump"
+    file.write_bytes(b"PGDMP")
+    with pytest.raises(SystemExit, match="cifrada"):
+        backup.main(["upload", str(file)])
+    assert bucket.sent == []
+
+
+def test_upload_names_the_missing_setting(bucket, tmp_path, monkeypatch):
+    monkeypatch.delenv("BACKUP_STORAGE_BUCKET")
+    file = tmp_path / "c.dump.gpg"
+    file.write_bytes(b"x")
+    with pytest.raises(SystemExit, match="BACKUP_STORAGE_BUCKET"):
+        backup.main(["upload", str(file)])
