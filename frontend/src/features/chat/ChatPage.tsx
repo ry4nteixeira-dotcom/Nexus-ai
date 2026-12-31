@@ -149,7 +149,7 @@ export function ChatPage({ user }: { user?: User }) {
         <Alert>{conversation.error && errorText(conversation.error)}</Alert>
         {messages.map((m) =>
           m.role === "user" ? (
-            <h2 key={m.id} className="w-fit max-w-[85%] text-2xl font-semibold tracking-tight wrap-anywhere b:ml-auto b:rounded-xl b:bg-sunken b:px-4 b:py-3 b:text-base">
+            <h2 key={m.id} className="w-fit max-w-[85%] text-2xl font-semibold tracking-tight wrap-anywhere">
               {m.content}
             </h2>
           ) : (
@@ -158,7 +158,7 @@ export function ChatPage({ user }: { user?: User }) {
         )}
         {send.isPending && (
           <div role="status">
-            <p className="w-fit max-w-[85%] text-2xl font-semibold wrap-anywhere b:ml-auto b:text-base">
+            <p className="w-fit max-w-[85%] text-2xl font-semibold wrap-anywhere">
               {send.variables}
             </p>
             <p className="mt-3 animate-pulse text-muted">Procurando nos seus documentos…</p>
@@ -181,7 +181,7 @@ export function ChatPage({ user }: { user?: User }) {
       ) : (
         <form
           onSubmit={submit}
-          className="mt-8 space-y-3 a:border-t a:border-ink a:pt-4 b:rounded-xl b:bg-surface b:p-4"
+          className="mt-8 space-y-3 rounded-xl bg-sunken p-4"
         >
           {!id && (
             <ul aria-label="Sugestões" className="flex flex-wrap gap-2">
@@ -190,7 +190,7 @@ export function ChatPage({ user }: { user?: User }) {
                   <button
                     type="button"
                     onClick={() => setDraft(text)}
-                    className="min-h-9 border border-line px-3 text-sm transition-[border-color] hover:border-ink a:rounded-sm b:rounded-lg"
+                    className="min-h-9 border border-line px-3 text-sm transition-[border-color] hover:border-ink rounded-sm"
                   >
                     {text}
                   </button>
@@ -234,7 +234,7 @@ export function ChatPage({ user }: { user?: User }) {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKey}
             placeholder="Ex.: Qual é o prazo de pagamento?"
-            className="w-full resize-y border border-line bg-canvas p-3 a:rounded-sm b:rounded-lg"
+            className="w-full resize-y border border-line bg-canvas p-3 rounded-sm"
           />
           <Alert>{send.error && errorText(send.error)}</Alert>
           <div className="flex flex-wrap items-center gap-4">

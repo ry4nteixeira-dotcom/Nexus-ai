@@ -32,8 +32,8 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col pb-16 md:grid md:grid-cols-[1.2fr_1fr] md:pb-0">
-      <div className="contents md:flex md:flex-col md:gap-6 md:px-14 md:py-10 b:md:bg-canvas">
+    <div className="flex min-h-dvh flex-col md:grid md:grid-cols-[1.2fr_1fr] md:pb-0">
+      <div className="contents md:flex md:flex-col md:gap-6 md:px-14 md:py-10">
         <div className="order-1 px-5 pt-6 md:order-none md:p-0">
           <Wordmark className="text-2xl" />
           <p className="mt-6 max-w-xl text-3xl leading-tight font-semibold tracking-tight text-balance md:mt-10 md:text-5xl">
@@ -45,7 +45,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
           <FlowDiagram />
         </div>
       </div>
-      <main className="order-2 px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12 a:md:border-l a:md:border-line b:md:bg-surface">
+      <main className="order-2 px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12 md:border-l md:border-line">
         <div className="w-full max-w-sm">
         <form onSubmit={onSubmit} className="space-y-4">
           <h1 className="text-2xl font-semibold tracking-tight">{register ? "Criar conta" : "Entrar"}</h1>

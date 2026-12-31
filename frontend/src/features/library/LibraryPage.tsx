@@ -86,7 +86,7 @@ export function LibraryPage({ user }: { user: User }) {
           onDragLeave={() => setOver(false)}
           onDrop={drop}
           data-over={over}
-          className="flex flex-wrap items-center gap-x-6 gap-y-3 border border-dashed border-muted p-5 transition-[background-color,border-color] data-[over=true]:border-ink data-[over=true]:bg-sunken a:rounded-sm b:rounded-xl"
+          className="flex flex-wrap items-center gap-x-6 gap-y-3 border border-dashed border-muted p-5 transition-[background-color,border-color] data-[over=true]:border-ink data-[over=true]:bg-sunken rounded-sm"
         >
           <p className="flex-1 basis-60 font-semibold">Arraste um PDF até aqui ou escolha um arquivo</p>
           <label className={`${buttonClass()} cursor-pointer focus-within:outline-2`}>
@@ -117,7 +117,7 @@ export function LibraryPage({ user }: { user: User }) {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="mt-1.5 min-h-11 w-full border border-line bg-canvas px-3 font-normal a:rounded-sm b:rounded-lg"
+            className="mt-1.5 min-h-11 w-full border border-line bg-canvas px-3 font-normal rounded-sm"
           />
         </label>
 

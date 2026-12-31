@@ -1,11 +1,6 @@
 @import "tailwindcss";
 
-/* Duas direções visuais sobre a mesma marcação. A = arquivo (claro), B = leitura (escuro). */
-@custom-variant a (&:where([data-look="a"] *));
-@custom-variant b (&:where([data-look="b"] *));
-
-:root,
-[data-look="a"] {
+:root {
   color-scheme: light;
   --canvas: #ffffff;
   --surface: #ffffff;
@@ -24,26 +19,6 @@
   --bad: #a92a1f;
   --face: "Schibsted Grotesk Variable", system-ui, sans-serif;
 }
-[data-look="b"] {
-  color-scheme: dark;
-  --canvas: #181818;
-  --surface: #1f1f1f;
-  --sunken: #272727;
-  --ink: #f1f1ee;
-  --muted: #a8a8a3;
-  --line: #343434;
-  --action: #ff6b3d;
-  --action-ink: #170a04;
-  --action-hover: #ff8660;
-  --accent: #ff9270;
-  --mark: #ff6b3d;
-  --mark-ink: #170a04;
-  --ok: #7bd3a0;
-  --info: #9cc0fa;
-  --bad: #ff9b92;
-  --face: "Geist Variable", system-ui, sans-serif;
-}
-
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);

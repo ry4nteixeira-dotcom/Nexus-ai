@@ -25,11 +25,11 @@ type StatProps = { title: string; value: string | number; hint: string };
 function Stat({ title, value, hint }: StatProps) {
   const id = useId();
   return (
-    <div role="group" aria-labelledby={id} className="min-w-0 py-4 a:sm:px-5 a:sm:first:pl-0 b:px-5">
+    <div role="group" aria-labelledby={id} className="min-w-0 px-5 py-4">
       <p id={id} className="text-sm text-muted">
         {title}
       </p>
-      <p className="mt-1 text-4xl font-semibold tracking-tight a:text-5xl">{value}</p>
+      <p className="mt-1 text-4xl font-semibold tracking-tight md:text-5xl">{value}</p>
       <p className="mt-1 text-sm text-muted">{hint}</p>
     </div>
   );
@@ -125,7 +125,7 @@ export function DashboardPage({ user }: { user: User }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 a:border-y a:border-ink a:sm:divide-x a:sm:divide-line lg:grid-cols-4 b:rounded-xl b:bg-surface">
+      <div className="grid grid-cols-2 rounded-xl bg-sunken sm:divide-line lg:grid-cols-4 lg:divide-x">
         <Stat
           title="Documentos prontos"
           value={documents.ready}
@@ -146,7 +146,7 @@ export function DashboardPage({ user }: { user: User }) {
 
       {documents.total === 0 && <FirstSteps />}
 
-      <div className="grid gap-8 lg:grid-cols-3 b:gap-4">
+      <div className="grid gap-8 lg:grid-cols-3">
         <Panel title="Perguntas por dia" className="lg:col-span-2">
           <AreaChart days={data.usage} />
         </Panel>

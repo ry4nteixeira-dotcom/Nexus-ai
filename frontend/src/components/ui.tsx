@@ -7,7 +7,7 @@ const styles = {
 };
 
 export const buttonClass = (variant: keyof typeof styles = "primary") =>
-  `inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-45 disabled:active:scale-100 a:rounded-sm b:rounded-lg ${styles[variant]}`;
+  `inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-45 disabled:active:scale-100 rounded-sm ${styles[variant]}`;
 export function Button({
   variant = "primary",
   className = "",
@@ -30,7 +30,7 @@ export function Field({
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className={`mt-1.5 min-h-11 w-full border border-line bg-surface px-3 transition-[border-color] hover:border-muted read-only:bg-sunken read-only:text-muted a:rounded-sm b:rounded-lg`}
+        className={`mt-1.5 min-h-11 w-full border border-line bg-surface px-3 transition-[border-color] hover:border-muted read-only:bg-sunken read-only:text-muted rounded-sm`}
         {...props}
       />
       {hint && (
@@ -44,14 +44,14 @@ export function Field({
 
 export function Alert({ children }: { children: ReactNode }) {
   return children ? (
-    <p role="alert" className="border border-bad px-3 py-2 text-sm text-bad a:rounded-sm b:rounded-lg">
+    <p role="alert" className="border border-bad px-3 py-2 text-sm text-bad rounded-sm">
       {children}
     </p>
   ) : null;
 }
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-3xl leading-tight font-semibold tracking-tight a:md:text-5xl">{children}</h1>;
+  return <h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-5xl">{children}</h1>;
 }
 
 /** Seção com título. Na versão A é separada por um fio; na B é um bloco de fundo. */
@@ -68,7 +68,7 @@ export function Panel({
   return (
     <section
       aria-labelledby={title ? id : undefined}
-      className={`min-w-0 a:border-t a:border-ink a:pt-4 b:rounded-xl b:bg-surface b:p-5 ${className}`}
+      className={`min-w-0 border-t border-ink pt-4 ${className}`}
     >
       {title && (
         <h2 id={id} className="mb-4 font-semibold">

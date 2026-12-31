@@ -12,10 +12,8 @@ Crítica feita em uma passada só, sobre capturas das oito telas em computador e
 6. Cena 3D decorativa, sem relação clara com o que o produto faz.
 7. No celular, o título ocupava o topo antes do formulário e a cena não existia.
 
-## Versões
+## Versão escolhida
 
-- **A, arquivo:** clara, navegação no topo, seções separadas por fios, marca-texto amarelo no trecho citado. Fonte Schibsted Grotesk.
-- **B, leitura:** escura, trilho lateral, blocos de fundo, laranja como única cor de ação. Fonte Geist.
-
-As duas usam a mesma marcação e trocam por `data-look`. Escolha pelo botão "Visual" ou por `?v=a` / `?v=b`.
-Depois da escolha, remover `LookSwitch`, `lib/look.ts`, a fonte e os estilos da outra versão.
+Base na versão A (clara, navegação no topo, marca-texto no trecho citado, Schibsted Grotesk).
+Da versão B vieram a pilha de páginas com faixa de leitura na entrada e os blocos de fundo suave
+na faixa de números e na caixa de pergunta.

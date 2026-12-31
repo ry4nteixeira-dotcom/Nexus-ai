@@ -1,9 +1,8 @@
 import * as THREE from "three";
-import type { Look } from "../../lib/look";
 
 /**
  * Uma página de exemplo em que o trecho citado vai sendo marcado.
- * A: uma folha quase de frente. B: a folha sai de uma pilha, sob uma faixa de leitura.
+ * A folha sai de uma pilha e passa sob uma faixa de leitura antes da marca.
  */
 const W = 768;
 const H = 960;
@@ -80,13 +79,12 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-export function mountScene(host: HTMLElement, look: Look): () => void {
+export function mountScene(host: HTMLElement): () => void {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.domElement.className = "size-full";
   host.append(renderer.domElement);
 
-  const dark = look === "b";
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
@@ -97,7 +95,7 @@ export function mountScene(host: HTMLElement, look: Look): () => void {
   });
   const uniforms = {
     map: { value: texture },
-    mark: { value: new THREE.Color(dark ? "#ff9a6b" : "#ffe45c") },
+    mark: { value: new THREE.Color("#ffe45c") },
     rows: { value: rows },
     progress: { value: 0 },
     scan: { value: -1 },
@@ -109,16 +107,15 @@ export function mountScene(host: HTMLElement, look: Look): () => void {
   scene.add(page);
 
   // as folhas de trás: opacas, cada uma um pouco mais escura
-  const shade = dark ? ["#8d8d89", "#62625f", "#444442"] : ["#d5d8d3", "#c3c7c1"];
+  const shade = ["#e4e6e2", "#d0d3ce", "#bbbfb9"];
   const behind = shade.map((color, i) => {
     const sheet = new THREE.MeshBasicMaterial({ color });
     const mesh = new THREE.Mesh(geometry, sheet);
-    mesh.position.set((i + 1) * (dark ? 0.34 : 0.09), (i + 1) * (dark ? 0.2 : -0.09), -(i + 1) * (dark ? 0.7 : 0.05));
-    mesh.rotation.z = dark ? 0 : -(i + 1) * 0.012;
+    mesh.position.set((i + 1) * 0.3, (i + 1) * 0.17, -(i + 1) * 0.6);
     scene.add(mesh);
     return sheet;
   });
-  scene.rotation.set(dark ? -0.06 : 0, dark ? -0.3 : 0, dark ? 0 : 0.014);
+  scene.rotation.set(-0.05, -0.24, 0);
 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ease = (t: number) => 1 - Math.pow(1 - THREE.MathUtils.clamp(t, 0, 1), 3);
@@ -130,9 +127,9 @@ export function mountScene(host: HTMLElement, look: Look): () => void {
     timer.update();
     const t = still ? 10 : timer.getElapsed();
     const arrive = ease(t / 0.7);
-    page.position.set(0, (1 - arrive) * -0.5, dark ? 0.2 : 0);
-    uniforms.scan.value = dark && t < 1.9 ? 1 - ease((t - 0.3) / 1.6) * 0.62 : -1;
-    uniforms.progress.value = THREE.MathUtils.clamp((t - (dark ? 1.9 : 0.8)) / 0.5, 0, 3);
+    page.position.set(0, (1 - arrive) * -0.5, 0.2);
+    uniforms.scan.value = t < 1.9 ? 1 - ease((t - 0.3) / 1.6) * 0.62 : -1;
+    uniforms.progress.value = THREE.MathUtils.clamp((t - 1.9) / 0.5, 0, 3);
     renderer.render(scene, camera);
     if (t > 4) renderer.setAnimationLoop(null);
   }

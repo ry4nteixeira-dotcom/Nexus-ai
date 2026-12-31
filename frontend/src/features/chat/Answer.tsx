@@ -8,7 +8,7 @@ function Note({ source, active, onOpen }: { source: Source; active: boolean } & 
   return (
     <li
       data-active={active}
-      className="border border-line p-3 transition-[border-color,background-color] duration-150 data-[active=true]:border-ink data-[active=true]:bg-sunken a:rounded-sm b:rounded-lg"
+      className="border border-line p-3 transition-[border-color,background-color] duration-150 data-[active=true]:border-ink data-[active=true]:bg-sunken rounded-sm"
     >
       {source.deleted ? (
         <p className="text-muted">
@@ -21,7 +21,7 @@ function Note({ source, active, onOpen }: { source: Source; active: boolean } & 
             <span className="font-medium wrap-anywhere">{source.document_name}</span>
           </p>
           <blockquote className="mt-2 text-base leading-relaxed">
-            <mark className="box-decoration-clone bg-transparent text-ink a:bg-mark a:px-0.5 a:text-mark-ink">
+            <mark className="box-decoration-clone bg-mark px-0.5 text-mark-ink">
               {source.excerpt}
             </mark>
           </blockquote>
@@ -48,7 +48,7 @@ export function Answer({ message, onOpen }: Props) {
   const open = sheet === null ? undefined : byPosition.get(sheet);
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10 b:rounded-xl b:bg-surface b:p-5">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
       <p className="max-w-[65ch] text-lg leading-8 whitespace-pre-wrap wrap-anywhere">
         {parts.map((part, index) => {
           if (index % 2 === 0) return part;
