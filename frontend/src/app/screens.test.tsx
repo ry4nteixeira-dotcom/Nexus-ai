@@ -242,6 +242,18 @@ describe("sair", () => {
   });
 });
 
+describe("trocar de seção", () => {
+  it("abre a nova tela do topo", () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    api({});
+    renderAt("/chat", "*", <Shell user={user}>conteúdo</Shell>);
+    expect(scrollTo).not.toHaveBeenCalled();
+    fireEvent.click(screen.getAllByRole("link", { name: "Configurações" })[0]);
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    vi.restoreAllMocks();
+  });
+});
+
 describe("fontes da resposta", () => {
   const message = {
     id: "m", role: "assistant" as const, content: "Trinta dias [1]. Ver [9].", answerable: true,

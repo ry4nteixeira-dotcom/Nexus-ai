@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, LayoutDashboard, LogOut, MessagesSquare, Settings } from "lucide-react";
-import type { ReactNode } from "react";
-import { NavLink, useLocation } from "react-router";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { NavLink, useLocation, useNavigationType } from "react-router";
 import { api } from "../lib/api/client";
 import type { Dashboard, User } from "../lib/api/types";
 import { forgetAccount } from "../lib/known";
@@ -42,6 +42,13 @@ function Quota() {
 export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const client = useQueryClient();
   const section = useLocation().pathname.split("/")[1];
+  // seção nova começa do topo; ao voltar, o navegador recupera onde a pessoa estava
+  const back = useNavigationType() === "POP";
+  const shown = useRef(section);
+  useLayoutEffect(() => {
+    if (shown.current !== section && !back) window.scrollTo(0, 0);
+    shown.current = section;
+  }, [section, back]);
   const logout = useMutation({
     mutationFn: () => api("/auth/logout", { method: "POST" }),
     onSettled: () => {
