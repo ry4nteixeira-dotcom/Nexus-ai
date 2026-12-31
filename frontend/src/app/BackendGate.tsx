@@ -3,7 +3,9 @@ import { checkHealth, waitForBackend } from "../lib/api/health";
 
 type State = "connecting" | "waking" | "ready" | "unreachable";
 
-export function BackendGate({ children }: { children: ReactNode }) {
+type Props = { children: ReactNode; wrap?: (status: ReactNode) => ReactNode };
+
+export function BackendGate({ children, wrap = (status) => status }: Props) {
   const [state, setState] = useState<State>("connecting");
   const [round, setRound] = useState(0);
 
@@ -30,7 +32,7 @@ export function BackendGate({ children }: { children: ReactNode }) {
 
   if (state === "ready") return children;
 
-  return (
+  return wrap(
     <div role="status" className="max-w-md">
       {state === "connecting" && <p>Conectando ao servidor…</p>}
       {state === "waking" && (
@@ -48,6 +50,6 @@ export function BackendGate({ children }: { children: ReactNode }) {
           </button>
         </>
       )}
-    </div>
+    </div>,
   );
 }

@@ -1,24 +1,73 @@
+import { useQuery } from "@tanstack/react-query";
+import { Navigate, Route, Routes } from "react-router";
+import { Shell } from "../components/Shell";
+import { Alert, Button, Loading } from "../components/ui";
+import { AuthPage } from "../features/auth/AuthPage";
+import { ChatPage } from "../features/chat/ChatPage";
+import { DashboardPage } from "../features/dashboard/DashboardPage";
+import { DocumentPage } from "../features/library/DocumentPage";
+import { LibraryPage } from "../features/library/LibraryPage";
+import { SettingsPage } from "../features/settings/SettingsPage";
+import { api, ApiError, errorText } from "../lib/api/client";
+import type { User } from "../lib/api/types";
 import { BackendGate } from "./BackendGate";
+
+function Session() {
+  const me = useQuery({
+    queryKey: ["me"],
+    queryFn: () =>
+      api<User>("/auth/me").catch((error) => {
+        if (error instanceof ApiError && error.status === 401) return null;
+        throw error;
+      }),
+    staleTime: Infinity,
+  });
+
+  if (me.isLoading) return <div className="p-8"><Loading /></div>;
+  if (me.isError) {
+    return (
+      <div className="max-w-md space-y-4 p-8">
+        <Alert>{errorText(me.error)}</Alert>
+        <Button onClick={() => me.refetch()}>Tentar novamente</Button>
+      </div>
+    );
+  }
+  const user = me.data;
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/entrar" element={<AuthPage mode="login" />} />
+        <Route path="/cadastro" element={<AuthPage mode="register" />} />
+        <Route path="*" element={<Navigate to="/entrar" replace />} />
+      </Routes>
+    );
+  }
+  return (
+    <Shell>
+      <Routes>
+        <Route path="/" element={<DashboardPage user={user} />} />
+        <Route path="/biblioteca" element={<LibraryPage user={user} />} />
+        <Route path="/biblioteca/:id" element={<DocumentPage user={user} />} />
+        <Route path="/chat" element={<ChatPage />} />
+        <Route path="/chat/:id" element={<ChatPage />} />
+        <Route path="/configuracoes" element={<SettingsPage user={user} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Shell>
+  );
+}
 
 export function App() {
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[17rem_1fr]">
-      <aside className="bg-navy px-6 py-6 text-surface md:py-10">
-        <p className="font-display text-2xl">NEXUS AI</p>
-        <p className="mt-1 text-sm text-lavender">Knowledge, connected.</p>
-      </aside>
-      <main className="px-6 py-10 md:px-16 md:py-24">
-        <h1 className="max-w-xl font-display text-4xl leading-tight md:text-5xl">
-          Pergunte aos seus documentos e confira a página de onde veio a resposta.
-        </h1>
-        <div className="mt-10">
-          <BackendGate>
-            <p className="max-w-md">
-              Servidor conectado. Cadastro e biblioteca chegam na próxima etapa.
-            </p>
-          </BackendGate>
-        </div>
-      </main>
-    </div>
+    <BackendGate
+      wrap={(status) => (
+        <main className="min-h-dvh px-6 py-16 md:px-16">
+          <p className="font-display text-2xl">NEXUS AI</p>
+          <div className="mt-6">{status}</div>
+        </main>
+      )}
+    >
+      <Session />
+    </BackendGate>
   );
 }

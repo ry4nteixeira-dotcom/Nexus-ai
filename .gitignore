@@ -11,3 +11,5 @@ dist/
 .wrangler/
 .superpowers/
 .local-storage/
+test-results
+playwright-report

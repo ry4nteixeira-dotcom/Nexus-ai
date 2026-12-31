@@ -9,10 +9,20 @@
   --color-blue: #4c78c8;
   --color-blue-text: #3a63ae;
   --color-graphite: #2b2f38;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-display: "Newsreader Variable", Georgia, serif;
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-graphite);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
