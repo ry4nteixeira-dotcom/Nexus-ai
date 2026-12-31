@@ -124,7 +124,9 @@ def test_signed_url_downloads_the_file_and_rejects_tampering(marina, http):
     ok = http.get(body["url"])
     assert ok.status_code == 200 and ok.content == data
     assert ok.headers["content-type"] == "application/pdf"
-    assert http.get(body["url"][:-2] + "00").status_code == 404
+    # sempre diferente da assinatura original, qualquer que seja o final dela
+    other = "11" if body["url"].endswith("00") else "00"
+    assert http.get(body["url"][:-2] + other).status_code == 404
     assert http.get(body["url"].replace("exp=", "exp=1")).status_code == 404
 
 
