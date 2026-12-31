@@ -22,7 +22,7 @@ Base `/api/v1`. JSON em UTF-8, datas ISO 8601 em UTC, IDs UUID. O FastAPI public
 | 401 | `INVALID_CREDENTIALS` | Login ou senha atual incorretos |
 | 403 | `FORBIDDEN_ORIGIN` | `Origin` ou segredo do proxy inválido |
 | 403 | `REGISTRATION_CLOSED` | `MAX_USERS` atingido |
-| 403 | `DEMO_READ_ONLY` | Conta de demonstração tentando enviar, excluir ou reprocessar documento, excluir conversa, ou trocar nome ou senha |
+| 403 | `DEMO_READ_ONLY` | Conta de demonstração tentando enviar, excluir ou reprocessar documento, excluir conversa, trocar nome ou senha, ou excluir a conta |
 | 422 | `WEAK_PASSWORD` | Senha comum, sequência ou repetição, no cadastro ou na troca |
 | 422 | `PDF_TOO_COMPLEX` | Ler o PDF passaria da memória ou do tempo permitidos |
 | 422 | `ANSWER_TOO_LONG` | A resposta do modelo passou do limite de saída |
@@ -55,6 +55,7 @@ Base `/api/v1`. JSON em UTF-8, datas ISO 8601 em UTC, IDs UUID. O FastAPI public
 | POST | `/auth/register` | não | 201 | `EMAIL_TAKEN`, `REGISTRATION_CLOSED`, `RATE_LIMITED` |
 | POST | `/auth/login` | não | 200 | `INVALID_CREDENTIALS`, `RATE_LIMITED` |
 | POST | `/auth/logout` | sim | 204 | |
+| POST | `/account/delete` | sim | 204 | `INVALID_CREDENTIALS`, `DEMO_READ_ONLY`, `RATE_LIMITED`, `STORAGE_UNAVAILABLE` |
 | GET | `/auth/me` | sim | 200 | |
 | PATCH | `/account` | sim | 200 | |
 | POST | `/account/password` | sim | 204 | `INVALID_CREDENTIALS` |

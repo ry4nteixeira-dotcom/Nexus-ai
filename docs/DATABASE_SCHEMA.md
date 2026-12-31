@@ -170,6 +170,12 @@ CREATE TABLE usage_daily (
   uploads   integer NOT NULL DEFAULT 0,
   PRIMARY KEY (user_id, day)
 );
+
+-- perguntas do dia de contas excluídas: só o total, sem dado pessoal (migração 0004)
+CREATE TABLE closed_usage (
+  day       date PRIMARY KEY,
+  questions integer NOT NULL DEFAULT 0
+);
 ```
 
 `clock_timestamp()` em `messages` garante ordem entre pergunta e resposta gravadas na mesma transação (`now()` seria igual para as duas).

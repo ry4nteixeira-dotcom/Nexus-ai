@@ -13,7 +13,7 @@ from tests.test_chat import add_document, ask, new_conversation
 
 PRIVATE = ["documents", "chunks", "conversations", "messages", "message_sources", "usage_daily"]
 # consultadas antes de se saber quem pede
-WITHOUT_RLS = {"users", "sessions", "alembic_version"}
+WITHOUT_RLS = {"users", "sessions", "closed_usage", "alembic_version"}
 
 
 @pytest.fixture

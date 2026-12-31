@@ -14,7 +14,7 @@ Projeto de portfólio. Especificação em [`docs/`](docs/PRODUCT_REQUIREMENTS.md
 - Busca vetorial (pgvector) filtrada por dono dentro da própria consulta.
 - Respostas com citação **conferida pelo servidor**: se o trecho citado não existe no documento, ele é descartado.
 - Recusa quando não há evidência.
-- Cotas diárias, limite de tentativas e exclusão que apaga arquivo, vetores e trechos citados.
+- Cotas diárias, limite de tentativas e exclusão que apaga arquivo, vetores e trechos citados, inclusive da conta inteira.
 
 ## Como funciona
 

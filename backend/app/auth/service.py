@@ -2,13 +2,16 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, func, select, text, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
-from app.core import security
+from app.core import quotas, security
 from app.core.errors import AppError
+from app.documents import service as documents
+from app.models import ClosedUsage, Document, User
 from app.models import Session as LoginSession
-from app.models import User
+from app.providers.storage import Storage
 
 SESSION_TTL = timedelta(days=7)
 
@@ -77,3 +80,40 @@ def change_password(
         )
     )
     db.commit()
+
+
+def delete_account(
+    sessions: sessionmaker, storage: Storage | None, user_id: uuid.UUID, password: str
+) -> None:
+    """Os arquivos saem antes da conta: sem ela, ninguém mais saberia o que apagar."""
+    with sessions() as db:
+        if not security.verify_password(password, db.get_one(User, user_id).password_hash):
+            raise AppError(401, "INVALID_CREDENTIALS", "A senha está incorreta.")
+        owned = db.scalars(select(Document.id).where(Document.user_id == user_id)).all()
+    for document_id in owned:
+        documents.delete_document(sessions, storage, user_id, document_id)
+
+    with sessions.begin() as db:
+        # a mesma trava do upload: nenhum arquivo entra entre a conferência e a exclusão
+        db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key))"), {"key": str(user_id)})
+        if db.scalar(select(func.count()).select_from(Document).where(Document.user_id == user_id)):
+            raise AppError(
+                503,
+                "STORAGE_UNAVAILABLE",
+                "Não deu para apagar todos os arquivos, então a conta continua. "
+                "Tente de novo em instantes.",
+            )
+        _keep_today_total(db, user_id)
+        db.execute(delete(User).where(User.id == user_id))  # o resto sai em cascata
+
+
+def _keep_today_total(db: Session, user_id: uuid.UUID) -> None:
+    """Sem isto, excluir e recadastrar zeraria o limite diário de perguntas do site."""
+    day = quotas.today()
+    asked = quotas.used(db, user_id, "questions")
+    statement = insert(ClosedUsage).values(day=day, questions=asked)
+    db.execute(
+        statement.on_conflict_do_update(
+            index_elements=["day"], set_={"questions": ClosedUsage.questions + asked}
+        )
+    )

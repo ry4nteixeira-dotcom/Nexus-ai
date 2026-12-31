@@ -196,6 +196,31 @@ describe("configurações", () => {
     expect((screen.getByLabelText("Senha atual") as HTMLInputElement).value).toBe("");
   });
 
+  it("exclui a conta com a senha e volta para a entrada", async () => {
+    const assign = vi.fn();
+    vi.spyOn(window, "location", "get").mockReturnValue({ assign } as unknown as Location);
+    const sent = api({ "POST /api/v1/account/delete": () => new Response(null, { status: 204 }) });
+    settings();
+    type("Senha, para confirmar", "frase-longa-123");
+    fireEvent.click(screen.getByRole("button", { name: "Excluir minha conta" }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("/entrar"));
+    expect(sent[0].body).toBe('{"password":"frase-longa-123"}');
+    vi.restoreAllMocks();
+  });
+
+  it("mostra por que a conta não foi excluída", async () => {
+    api({ "POST /api/v1/account/delete": failure("A senha está incorreta.", 401) });
+    settings();
+    type("Senha, para confirmar", "errada");
+    fireEvent.click(screen.getByRole("button", { name: "Excluir minha conta" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("A senha está incorreta.");
+  });
+
+  it("na demonstração não exclui a conta", () => {
+    settings(demo);
+    expect(screen.queryByRole("button", { name: "Excluir minha conta" })).toBeNull();
+  });
+
   it("na demonstração não troca nome nem senha", () => {
     settings(demo);
     expect(screen.queryByRole("button", { name: "Salvar nome" })).toBeNull();
