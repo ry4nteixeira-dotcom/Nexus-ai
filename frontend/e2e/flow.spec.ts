@@ -36,7 +36,8 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
   await noSidewaysScroll(page);
   await shot("cadastro");
   await page.getByLabel("Nome").fill("Marina");
-  await page.getByLabel("E-mail").fill(`marina-${info.project.name}-${Date.now()}@example.com`);
+  const email = `marina-${info.project.name}-${Date.now()}@example.com`;
+  await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill("frase-longa-123");
   await page.getByRole("button", { name: "Criar conta" }).click();
   await expect(page.getByRole("heading", { name: "Olá, Marina" })).toBeVisible();
@@ -102,5 +103,20 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
 
   await page.getByRole("button", { name: "Sair" }).click();
   await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
+
+  // excluir a conta: depois disso o mesmo e-mail e senha não entram mais
+  const signIn = async () => {
+    await page.getByLabel("E-mail").fill(email);
+    await page.getByLabel("Senha").fill("frase-longa-123");
+    await page.getByRole("button", { name: "Entrar" }).click();
+  };
+  await signIn();
+  await page.getByRole("link", { name: "Configurações" }).click();
+  await page.getByLabel("Senha, para confirmar").fill("frase-longa-123");
+  await shot("excluir-conta");
+  await page.getByRole("button", { name: "Excluir minha conta" }).click();
+  await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
+  await signIn();
+  await expect(page.getByRole("alert")).toContainText("incorretos");
   expect(problems).toEqual([]);
 });

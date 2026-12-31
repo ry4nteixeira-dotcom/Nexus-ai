@@ -46,7 +46,7 @@ export function ChatPage({ user }: { user?: User }) {
 
   const ready = (documents.data?.items ?? []).filter((d) => d.status === "ready");
   const ask = useAsk(id, ready);
-  const { send } = ask;
+  const { send, pending } = ask;
 
   const remove = useMutation({
     mutationFn: (target: string) => api(`/conversations/${target}`, { method: "DELETE" }),
@@ -55,6 +55,13 @@ export function ChatPage({ user }: { user?: User }) {
       navigate("/chat");
     },
   });
+
+  // avisos de uma conversa não acompanham para a outra
+  const { reset } = remove;
+  useEffect(() => {
+    reset();
+    setOpenError("");
+  }, [id, reset]);
 
   async function open(source: Source) {
     setOpenError("");
@@ -72,10 +79,10 @@ export function ChatPage({ user }: { user?: User }) {
   const fresh = Boolean(id) && (send.data === id || Boolean(location.state?.fresh));
 
   // com mais de uma pergunta, a mais recente vem para o topo da tela
-  const several = send.isPending ? messages.length > 0 : lastQuestion > 0;
+  const several = pending ? messages.length > 0 : lastQuestion > 0;
   useEffect(() => {
     if (several) latest.current?.scrollIntoView?.({ block: "start" });
-  }, [several, send.isPending, id, messages.length]);
+  }, [several, pending, id, messages.length]);
 
   return (
     <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
@@ -124,7 +131,7 @@ export function ChatPage({ user }: { user?: User }) {
         {id ? (
           <h1 className="sr-only">{conversation.data?.title ?? "Conversa"}</h1>
         ) : (
-          !send.isPending && (
+          !pending && (
             <div className="mb-6">
               <PageTitle>O que você quer conferir?</PageTitle>
               <p className="mt-2 text-muted">
@@ -141,7 +148,7 @@ export function ChatPage({ user }: { user?: User }) {
             m.role === "user" ? (
               <div
                 key={m.id}
-                ref={index === lastQuestion && !send.isPending ? latest : undefined}
+                ref={index === lastQuestion && !pending ? latest : undefined}
                 className="mb-5 scroll-mt-20 not-first:mt-10 lg:scroll-mt-6"
               >
                 <h2 className="ml-auto w-fit max-w-[46ch] rounded-2xl rounded-br-sm bg-action px-5 py-3 text-lg leading-snug font-semibold text-action-ink wrap-anywhere">
@@ -157,12 +164,12 @@ export function ChatPage({ user }: { user?: User }) {
               />
             ),
           )}
-          {send.isPending && (
+          {pending && (
             <div ref={latest} className="min-h-40 scroll-mt-20 not-first:mt-10 lg:scroll-mt-6">
               <Waiting question={send.variables} />
             </div>
           )}
-          <Alert>{openError}</Alert>
+          <Alert>{openError || (remove.error && errorText(remove.error))}</Alert>
         </div>
 
         {documents.isLoading ? (

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../../lib/api/client";
 import type { Conversation, ConversationDetail, Document, Page } from "../../lib/api/types";
@@ -25,6 +25,16 @@ export function useAsk(id: string | undefined, ready: Document[]) {
   const client = useQueryClient();
   const [draft, setDraft] = useState("");
   const [chosen, setChosen] = useState<string[]>([]);
+  // de qual conversa saiu a pergunta em andamento (indefinido: uma conversa nova)
+  const [origin, setOrigin] = useState<string>();
+  // onde a pessoa está agora; null quando saiu da tela
+  const current = useRef<string | null | undefined>(id);
+  useEffect(() => {
+    current.current = id;
+    return () => {
+      current.current = null;
+    };
+  }, [id]);
 
   const send = useMutation({
     mutationFn: async (content: string) => {
@@ -36,19 +46,31 @@ export function useAsk(id: string | undefined, ready: Document[]) {
       });
       return target;
     },
-    onSuccess: async (target, content) => {
+    onMutate: () => {
+      setOrigin(id);
+      return { from: id };
+    },
+    onSuccess: async (target, content, { from }) => {
       void client.invalidateQueries({ queryKey: ["conversations"] });
       void client.invalidateQueries({ queryKey: ["dashboard"] });
       // a resposta já está na tela quando o aviso de espera some
-      if (id) await client.invalidateQueries({ queryKey: ["conversation", target] });
+      if (from) await client.invalidateQueries({ queryKey: ["conversation", target] });
       else await client.prefetchQuery(conversationQuery(target));
       // só limpa quando a resposta chegou, e não apaga o que foi digitado depois
       setDraft((current) => (current.trim() === content ? "" : current));
-      if (!id) navigate(`/chat/${target}`, { state: { fresh: true } });
+      // só leva à conversa criada quem continua esperando numa conversa nova
+      if (!from && current.current === undefined) {
+        navigate(`/chat/${target}`, { state: { fresh: true } });
+      }
     },
   });
 
-  return { draft, setDraft, chosen, setChosen, send, ready };
+  // a espera e o erro só aparecem na conversa de onde a pergunta saiu
+  const here = origin === id;
+  const pending = here && send.isPending;
+  const error = here ? send.error : null;
+
+  return { draft, setDraft, chosen, setChosen, send, pending, error, ready };
 }
 
 export type Ask = ReturnType<typeof useAsk>;

@@ -144,7 +144,7 @@ def test_other_users_ids_are_404(app, marina, carlos):
         ask(marina, conversation, "oi?", [str(uuid.uuid4())]),
     ):
         assert response.status_code == 404, response.text
-    assert carlos.get(CONVERSATIONS).json()["total"] == 1
+    assert carlos.get(CONVERSATIONS).json()["total"] == 0  # a dele está vazia
     assert scalar(app, "select count(*) from messages") == 0
 
 
@@ -258,3 +258,12 @@ def test_chat_without_ai_keys_in_production_is_503(settings):
     app = create_app(settings.model_copy(update={"env": "production", "proxy_secret": "s" * 32}))
     assert app.state.llm is None and app.state.embeddings is None
     app.state.engine.dispose()
+
+
+def test_failed_first_question_leaves_no_empty_conversation_in_the_list(app, marina):
+    add_document(app, marina, PAYMENT)
+    app.state.llm = Scripted(ProviderError("fora"), ProviderError("fora"))
+    conversation = new_conversation(marina)
+    assert ask(marina, conversation, "pagamento?").status_code == 503
+    assert marina.get(CONVERSATIONS).json() == {"items": [], "total": 0}
+    assert new_conversation(marina) == conversation

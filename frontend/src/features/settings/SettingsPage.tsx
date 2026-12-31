@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Alert, Button, Field, PageTitle, Panel } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { User } from "../../lib/api/types";
+import { forgetAccount } from "../../lib/known";
 
 export function SettingsPage({ user }: { user: User }) {
   const client = useQueryClient();
@@ -23,6 +24,15 @@ export function SettingsPage({ user }: { user: User }) {
     onSuccess: () => {
       setCurrent("");
       setNext("");
+    },
+  });
+  const [confirm, setConfirm] = useState("");
+  const remove = useMutation({
+    mutationFn: () => api("/account/delete", { method: "POST", json: { password: confirm } }),
+    // recarrega do zero: nada da conta fica na memória da aba
+    onSuccess: () => {
+      forgetAccount();
+      window.location.assign("/entrar");
     },
   });
   const onSubmit = (action: () => void) => (event: FormEvent) => {
@@ -89,6 +99,29 @@ export function SettingsPage({ user }: { user: User }) {
           </form>
         )}
       </Panel>
+
+      {!user.is_demo && (
+        <Panel title="Excluir conta">
+          <form onSubmit={onSubmit(() => remove.mutate())} className="space-y-4">
+            <p>
+              Apaga seus documentos, conversas e dados de acesso. Não dá para desfazer. Cópias de
+              segurança cifradas podem guardar os dados por até 30 dias.
+            </p>
+            <Field
+              label="Senha, para confirmar"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
+            <Alert>{remove.error && errorText(remove.error)}</Alert>
+            <Button type="submit" disabled={remove.isPending}>
+              {remove.isPending ? "Excluindo…" : "Excluir minha conta"}
+            </Button>
+          </form>
+        </Panel>
+      )}
     </div>
   );
 }

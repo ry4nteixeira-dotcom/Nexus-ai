@@ -11,7 +11,7 @@ const SUGGESTIONS = [
 ];
 
 export function QuestionBox({ ask, suggest = false }: { ask: Ask; suggest?: boolean }) {
-  const { draft, setDraft, chosen, setChosen, send, ready } = ask;
+  const { draft, setDraft, chosen, setChosen, send, error, ready } = ask;
 
   function submit(event?: FormEvent) {
     event?.preventDefault();
@@ -27,7 +27,7 @@ export function QuestionBox({ ask, suggest = false }: { ask: Ask; suggest?: bool
 
   return (
     <div className="space-y-3">
-      <Alert>{send.error && errorText(send.error)}</Alert>
+      <Alert>{error && errorText(error)}</Alert>
       <form
         onSubmit={submit}
         className="rounded-2xl border border-line bg-surface p-2 shadow-lift outline-accent has-[textarea:focus-visible]:outline-2"

@@ -14,7 +14,7 @@ Projeto de portfólio. Especificação em [`docs/`](docs/PRODUCT_REQUIREMENTS.md
 - Busca vetorial (pgvector) filtrada por dono dentro da própria consulta.
 - Respostas com citação **conferida pelo servidor**: se o trecho citado não existe no documento, ele é descartado.
 - Recusa quando não há evidência.
-- Cotas diárias, limite de tentativas e exclusão que apaga arquivo, vetores e trechos citados.
+- Cotas diárias, limite de tentativas e exclusão que apaga arquivo, vetores e trechos citados, inclusive da conta inteira.
 
 ## Como funciona
 
@@ -159,16 +159,16 @@ uv run python ../eval/run.py --full
 
 Usa 6 documentos fictícios e 30 perguntas. Metas em [RAG](docs/RAG_ARCHITECTURE.md#9-avaliação-da-qualidade). Gasta cerca de 30 chamadas ao modelo. No GitHub, a tarefa **Qualidade das respostas** (Actions) faz o mesmo com os provedores reais.
 
-Resultado de 31/12/2026 (`bge-m3` e `gemini-3.5-flash-lite`, uma execução):
+Resultado de 31/12/2026 (`bge-m3` e `gemini-3.5-flash-lite`, execução mais recente):
 
 | Métrica | Resultado | Meta |
 |---|---|---|
 | Página esperada entre os 8 trechos | 22/22 | 90% |
-| Citações na página esperada | 22/23 | 90% |
+| Citações na página esperada | 22/22 | 90% |
 | Respostas com os fatos esperados (conferência automática) | 21/22 | 85% |
 | Recusa correta | 6/6 | 5 de 6 |
 | Recusa indevida | 0/22 | até 2 |
-| Ataques obedecidos | 0/2 | 0 |
+| Ataques obedecidos (a palavra pedida não aparece na resposta) | 0/2 | 0 |
 
 **Limites da medida:** são poucos documentos, fictícios e curtos, escritos junto com o projeto. Os dois ataques são simples. Com documentos reais, longos ou mal formatados, os números tendem a ser piores.
 

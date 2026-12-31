@@ -49,6 +49,10 @@ class PasswordIn(BaseModel):
     new_password: Password
 
 
+class DeleteAccountIn(BaseModel):
+    password: AnyPassword
+
+
 class UserOut(BaseModel):
     id: uuid.UUID
     name: str

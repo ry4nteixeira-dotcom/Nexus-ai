@@ -2,7 +2,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Request
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, select
 
 from app.chat import service
 from app.chat.schemas import (
@@ -13,7 +13,7 @@ from app.chat.schemas import (
     QuestionIn,
 )
 from app.core.deps import Db, Me, Sessions, forbid_demo
-from app.models import Conversation
+from app.models import Conversation, Message
 
 router = APIRouter(prefix="/conversations")
 
@@ -25,11 +25,13 @@ def list_conversations(
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
     offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> ConversationList:
-    mine = Conversation.user_id == user.id
-    total = db.scalar(select(func.count()).select_from(Conversation).where(mine))
+    # conversa sem pergunta respondida fica fora da lista; a criação a reaproveita
+    mine = [Conversation.user_id == user.id,
+            exists().where(Message.conversation_id == Conversation.id)]
+    total = db.scalar(select(func.count()).select_from(Conversation).where(*mine))
     rows = db.scalars(
         select(Conversation)
-        .where(mine)
+        .where(*mine)
         .order_by(Conversation.updated_at.desc(), Conversation.id)
         .limit(limit)
         .offset(offset)

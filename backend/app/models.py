@@ -101,6 +101,15 @@ class MessageSource(Base):
     position: Mapped[int]
 
 
+class ClosedUsage(Base):
+    """Perguntas do dia feitas por contas que foram excluídas."""
+
+    __tablename__ = "closed_usage"
+
+    day: Mapped[date] = mapped_column(primary_key=True)
+    questions: Mapped[int]
+
+
 class UsageDaily(Base):
     __tablename__ = "usage_daily"
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), primary_key=True)

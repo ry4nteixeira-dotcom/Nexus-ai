@@ -65,7 +65,7 @@ def database_url(owner_url):
 def engine(owner_url):
     engine = make_engine(owner_url)
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE users CASCADE"))
+        conn.execute(text("TRUNCATE users, closed_usage CASCADE"))
     yield engine
     engine.dispose()
 

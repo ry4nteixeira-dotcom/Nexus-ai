@@ -40,7 +40,7 @@ def test_the_copy_opens_with_the_data_and_the_policies(saved, owner):
 
 
 def test_check_recovers_it_in_a_throwaway_database(saved, owner):
-    assert backup.check(saved, owner, PASSPHRASE) == 9
+    assert backup.check(saved, owner, PASSPHRASE) == 10
 
 
 def test_wrong_passphrase_does_not_open(saved, owner):

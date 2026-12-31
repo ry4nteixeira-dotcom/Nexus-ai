@@ -69,7 +69,7 @@ export function DocumentPage({ user }: { user: User }) {
         >
           Abrir o PDF
         </Button>
-        {d.status === "failed" && (
+        {d.status === "failed" && !user.is_demo && (
           <Button variant="quiet" disabled={retry.isPending} onClick={() => retry.mutate()}>
             Tentar novamente
           </Button>
