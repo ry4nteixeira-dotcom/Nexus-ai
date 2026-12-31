@@ -38,6 +38,7 @@ Base `/api/v1`. JSON em UTF-8, datas ISO 8601 em UTC, IDs UUID. O FastAPI public
 | 429 | `QUOTA_EXCEEDED` | Cota diária |
 | 503 | `AI_UNAVAILABLE` | Provedor de IA indisponível ou limitando, com `Retry-After` |
 | 503 | `STORAGE_UNAVAILABLE` | Falha no R2 |
+| 503 | `BACKEND_UNAVAILABLE` | Gerado pelo Worker quando o backend não responde |
 | 500 | `INTERNAL_ERROR` | Erro não previsto, sem detalhes internos |
 
 `documents.error_code` (falhas assíncronas, não são erros HTTP): `NO_EXTRACTABLE_TEXT`, `TEXT_TOO_LARGE`, `EMBEDDING_FAILED`, `PROCESSING_FAILED`.
