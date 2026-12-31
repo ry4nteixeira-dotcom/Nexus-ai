@@ -67,6 +67,10 @@ describe("DashboardPage", () => {
     renderAt("/", "/", <DashboardPage user={user} />);
     expect(await screen.findByRole("heading", { name: "Comece por aqui" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Enviar o primeiro PDF" })).toBeTruthy();
+    // sem nenhuma resposta ainda, não há porcentagem a mostrar
+    const card = within(screen.getByRole("group", { name: "Respostas com fonte" }));
+    expect(card.queryByText("0%")).toBeNull();
+    expect(card.getByText("Ainda sem respostas")).toBeTruthy();
   });
 });
 

@@ -124,7 +124,7 @@ export function DashboardPage({ user }: { user: User }) {
   const answered = answers.with_source + answers.refused;
 
   const statuses = [
-    { label: "Prontos", value: documents.ready, color: "#0c7d77" },
+    { label: "Prontos", value: documents.ready, color: "#008a7e" },
     { label: "Em processamento", value: documents.pending, color: "#3d7be0" },
     { label: "Com falha", value: documents.failed, color: "#c24f1c" },
   ];
@@ -179,8 +179,12 @@ export function DashboardPage({ user }: { user: User }) {
         />
         <StatCard
           title="Respostas com fonte"
-          value={answered ? `${Math.round((answers.with_source / answered) * 100)}%` : "0%"}
-          hint={`${plural(answers.refused, "recusa", "recusas")} por falta de evidência`}
+          value={answered ? `${Math.round((answers.with_source / answered) * 100)}%` : "–"}
+          hint={
+            answered
+              ? `${plural(answers.refused, "recusa", "recusas")} por falta de evidência`
+              : "Ainda sem respostas"
+          }
           icon={Quote}
           tint="bg-tint-coral"
           chip="bg-coral/15 text-coral"
