@@ -32,8 +32,8 @@ def reserve(db: Session, user_id: uuid.UUID, kind: str) -> date:
     """Conta um uso ou levanta QUOTA_EXCEEDED. Devolve o dia, para o estorno."""
     day = today()
     if kind == "questions":
-        total = db.scalar(select(func.sum(UsageDaily.questions)).where(UsageDaily.day == day))
-        if (total or 0) >= GLOBAL_QUESTIONS:
+        # soma de todas as contas: por função, porque o RLS só mostra as próprias linhas
+        if db.scalar(select(func.app_questions_today(day))) >= GLOBAL_QUESTIONS:
             raise exceeded()
     column = getattr(UsageDaily, kind)
     statement = (

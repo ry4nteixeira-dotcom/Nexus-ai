@@ -30,7 +30,10 @@ flowchart LR
 - Toda consulta de recurso filtra por `id` **e** `user_id`; alheio responde 404.
 - A busca vetorial filtra no SQL, e a FK composta impede chunk com dono errado.
 - Chave do R2 é montada pelo servidor (`users/{user_id}/{document_id}.pdf`), sem usar o nome do arquivo.
-- Row-Level Security do Postgres não será usada no MVP. É uma segunda camada possível no futuro.
+- **Row-Level Security** como segunda camada: `documents`, `chunks`, `conversations`, `messages`, `message_sources` e `usage_daily` só mostram as linhas do usuário da transação (`app.user_id`, definido a partir da sessão). Sem usuário definido, nada aparece. O filtro nas consultas continua.
+- `users` e `sessions` ficam fora: são consultadas antes de se saber quem pede.
+- O que precisa olhar todas as contas (fila, limpeza de excluídos, tetos globais) passa por funções `SECURITY DEFINER` que devolvem só totais e identificadores.
+- A proteção vale quando o site conecta como `nexus_app` ([script](../backend/scripts/create_app_role.sql)); o dono do banco a ignora. A API registra na subida qual é o caso.
 
 ## 4. Navegador e rede
 
@@ -118,6 +121,8 @@ Conferido em 31/12/2026, usando os controles do ObraFlow como referência.
 |---|---|
 | Toda rota exige login, exceto saúde, cadastro e login | `tests/test_security.py` |
 | Nenhuma rota com id alcança dado de outra conta | `tests/test_security.py` (lê as rotas do OpenAPI: rota nova sem cobertura falha) |
+| Sem usuário não há linhas; sem filtro, só as próprias; não se grava para outro | `tests/test_rls.py` |
+| Tabela nova sem política | `tests/test_rls.py` |
 | Senha comum, limites de tentativa, conta de demonstração, ambiente do leitor de PDF | `tests/test_security.py` |
 | SQL montado com texto | ruff `S608` |
 | Segredos no histórico e dependências vulneráveis | CI |
@@ -126,7 +131,8 @@ Conferido em 31/12/2026, usando os controles do ObraFlow como referência.
 
 | Lacuna | O que falta |
 |---|---|
-| Sem Row-Level Security: o isolamento depende do filtro em cada consulta | Migração e um papel restrito no Neon |
+| A API só avisa quando conecta com um papel que ignora o RLS | Recusar a subida depois de a produção usar `nexus_app` |
+| Quem controlar o processo da API pode definir qualquer `app.user_id` | O RLS protege contra consulta esquecida, não contra a aplicação comprometida |
 | Limites de tentativa em memória: zeram quando o servidor dorme | Tabela no banco |
 | Sem backup próprio nem aviso de site fora do ar | Workflows agendados e segredos no GitHub |
 | Sem exclusão de conta | Script operacional |

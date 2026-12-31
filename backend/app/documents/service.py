@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core import quotas
 from app.core.body_limit import MAX_FILE_BYTES
+from app.core.db import for_user
 from app.core.errors import HTTP_ERRORS, AppError, not_found
 from app.documents import pdf
 from app.models import Chunk, Document, MessageSource
@@ -50,7 +51,7 @@ def _check_limits(db: Session, user_id: uuid.UUID, digest: bytes, max_total_chun
         raise AppError(
             409, "DOCUMENT_LIMIT_REACHED", f"Limite de {MAX_DOCUMENTS} documentos atingido."
         )
-    if db.scalar(select(func.count()).select_from(Chunk)) >= max_total_chunks:
+    if db.scalar(select(func.app_total_chunks())) >= max_total_chunks:  # de todas as contas
         raise AppError(409, "STORAGE_LIMIT_REACHED", "A demonstração está sem espaço no momento.")
     if quotas.used(db, user_id, "uploads") >= quotas.LIMITS["uploads"]:
         raise quotas.exceeded()
@@ -204,6 +205,6 @@ def _purge(sessions: sessionmaker, storage: Storage | None, document_id) -> bool
 
 def purge_pending(sessions: sessionmaker, storage: Storage | None) -> None:
     with sessions() as db:
-        pending = db.scalars(select(Document.id).where(Document.status == "deleting")).all()
-    for document_id in pending:
-        _purge(sessions, storage, document_id)
+        pending = db.execute(text("select * from app_deleting_documents()")).all()
+    for document_id, user_id in pending:
+        _purge(for_user(sessions, user_id), storage, document_id)

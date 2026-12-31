@@ -40,7 +40,7 @@ def ask(user, conversation, content, document_ids=None):
 
 
 def scalar(app, sql):
-    with app.state.engine.connect() as conn:
+    with app.state.owner_engine.connect() as conn:
         return conn.execute(text(sql)).scalar()
 
 
@@ -175,7 +175,7 @@ def test_bad_shape_is_retried_once(app, marina):
 def test_twenty_first_question_of_the_day_is_refused(app, marina):
     add_document(app, marina, PAYMENT)
     conversation = new_conversation(marina)
-    with app.state.engine.begin() as conn:
+    with app.state.owner_engine.begin() as conn:
         conn.execute(text("update usage_daily set questions = 20"))
     response = ask(marina, conversation, "pagamento?")
     assert response.status_code == 429

@@ -110,7 +110,7 @@ npm run e2e
 Segredos vão **somente** nos painéis e no `wrangler secret`, nunca no Git nem em chats. Dá para publicar em duas partes: primeiro contas e login (passos 1 a 7), depois arquivos e IA (8 a 10).
 
 1. **Contas:** Neon, Cloudflare e Render.
-2. **Neon:** crie o projeto na região **AWS US East (N. Virginia)**, a mesma do `render.yaml` (a do Render não muda depois de criada), e copie as duas conexões, com pool (`DATABASE_URL`) e direta (`DATABASE_URL_DIRECT`).
+2. **Neon:** crie o projeto na região **AWS US East (N. Virginia)**, a mesma do `render.yaml` (a do Render não muda depois de criada), e copie as duas conexões, com pool (`DATABASE_URL`) e direta (`DATABASE_URL_DIRECT`). Depois do primeiro deploy, crie o usuário restrito ([passo a passo](docs/DEPLOYMENT_AND_COSTS.md#usuário-restrito-do-banco-rls)).
 3. **Segredo do proxy:** gere um valor e use o mesmo no Render e no Worker.
 
 ```bash

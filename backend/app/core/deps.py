@@ -7,6 +7,7 @@ from fastapi import Depends, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.core.db import session_factory
 from app.core.errors import AppError
 from app.core.security import token_hash
 from app.models import Session as LoginSession
@@ -27,10 +28,10 @@ def session_cookie(env: str) -> str:
 
 
 def get_sessions(request: Request) -> sessionmaker:
-    sessions = request.app.state.sessions
-    if sessions is None:
+    if request.app.state.sessions is None:
         raise AppError(503, "BACKEND_UNAVAILABLE", "Banco de dados não configurado.")
-    return sessions
+    # as transações deste pedido valem para quem current_user identificar
+    return session_factory(request.app.state.engine, request.state)
 
 
 Sessions = Annotated[sessionmaker, Depends(get_sessions)]
@@ -59,6 +60,7 @@ def current_user(request: Request, sessions: Sessions) -> CurrentUser:
     if row is None:
         raise AppError(401, "UNAUTHENTICATED", "Entre para continuar.")
     user, session_id = row
+    request.state.user_id = user.id
     is_demo = user.email == settings.demo_user_email
     return CurrentUser(user.id, user.name, user.email, is_demo, session_id)
 
