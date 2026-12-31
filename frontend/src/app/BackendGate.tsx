@@ -44,7 +44,7 @@ export function BackendGate({ children, wrap = (status) => status }: Props) {
           <button
             type="button"
             onClick={() => setRound((n) => n + 1)}
-            className="mt-4 rounded-md bg-violet px-4 py-2 text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
+            className="mt-4 rounded-md bg-action px-4 py-2 text-action-ink"
           >
             Tentar novamente
           </button>

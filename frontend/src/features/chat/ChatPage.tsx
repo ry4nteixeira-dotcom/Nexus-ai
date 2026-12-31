@@ -100,9 +100,9 @@ export function ChatPage({ user }: { user?: User }) {
   const messages = id ? (conversation.data?.messages ?? []) : [];
 
   return (
-    <div className="max-w-6xl">
+    <div>
       {user?.is_demo && (
-        <p className="mb-4 rounded-xl bg-lavender px-4 py-3 text-sm">
+        <p className="mb-4 bg-sunken px-4 py-3 text-sm">
           Conta compartilhada: outras pessoas veem as conversas feitas aqui.
         </p>
       )}
@@ -127,7 +127,7 @@ export function ChatPage({ user }: { user?: User }) {
 
       {(conversations.data?.items.length ?? 0) > 0 && (
         <details className="mt-4 text-sm">
-          <summary className="min-h-9 cursor-pointer text-blue-text">Conversas anteriores</summary>
+          <summary className="min-h-9 cursor-pointer text-accent">Conversas anteriores</summary>
           <ul className="mt-2 space-y-1">
             {conversations.data!.items.map((c) => (
               <li key={c.id}>
@@ -149,7 +149,7 @@ export function ChatPage({ user }: { user?: User }) {
         <Alert>{conversation.error && errorText(conversation.error)}</Alert>
         {messages.map((m) =>
           m.role === "user" ? (
-            <h2 key={m.id} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-navy px-4 py-3 text-base font-medium text-surface wrap-anywhere">
+            <h2 key={m.id} className="w-fit max-w-[85%] text-2xl font-semibold tracking-tight wrap-anywhere">
               {m.content}
             </h2>
           ) : (
@@ -158,7 +158,7 @@ export function ChatPage({ user }: { user?: User }) {
         )}
         {send.isPending && (
           <div role="status">
-            <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-navy px-4 py-3 font-medium text-surface wrap-anywhere">
+            <p className="w-fit max-w-[85%] text-2xl font-semibold wrap-anywhere">
               {send.variables}
             </p>
             <p className="mt-3 animate-pulse text-muted">Procurando nos seus documentos…</p>
@@ -181,7 +181,7 @@ export function ChatPage({ user }: { user?: User }) {
       ) : (
         <form
           onSubmit={submit}
-          className="mt-6 space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-sm"
+          className="mt-8 space-y-3 rounded-xl bg-sunken p-4"
         >
           {!id && (
             <ul aria-label="Sugestões" className="flex flex-wrap gap-2">
@@ -190,7 +190,7 @@ export function ChatPage({ user }: { user?: User }) {
                   <button
                     type="button"
                     onClick={() => setDraft(text)}
-                    className="min-h-9 rounded-full border border-line px-3 text-sm hover:border-violet hover:text-violet focus-visible:outline-2 focus-visible:outline-violet"
+                    className="min-h-9 border border-line px-3 text-sm transition-[border-color] hover:border-ink rounded-sm"
                   >
                     {text}
                   </button>
@@ -234,14 +234,14 @@ export function ChatPage({ user }: { user?: User }) {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKey}
             placeholder="Ex.: Qual é o prazo de pagamento?"
-            className="w-full resize-y rounded-xl border border-line bg-canvas p-3 focus-visible:outline-2 focus-visible:outline-violet"
+            className="w-full resize-y border border-line bg-canvas p-3 rounded-sm"
           />
           <Alert>{send.error && errorText(send.error)}</Alert>
           <div className="flex flex-wrap items-center gap-4">
             <Button type="submit" disabled={send.isPending || !draft.trim()}>
               <SendHorizontal size={16} aria-hidden /> Perguntar
             </Button>
-            <p className="text-sm text-graphite/75">Confira sempre a página citada.</p>
+            <p className="text-sm text-muted">Confira sempre a página citada.</p>
           </div>
         </form>
       )}

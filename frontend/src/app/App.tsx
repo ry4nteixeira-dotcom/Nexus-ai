@@ -62,7 +62,7 @@ export function App() {
     <BackendGate
       wrap={(status) => (
         <main className="min-h-dvh px-6 py-16 md:px-16">
-          <p className="font-display text-2xl">NEXUS AI</p>
+          <p className="text-2xl font-semibold">Nexus AI</p>
           <div className="mt-6">{status}</div>
         </main>
       )}

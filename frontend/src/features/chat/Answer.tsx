@@ -8,23 +8,27 @@ function Note({ source, active, onOpen }: { source: Source; active: boolean } & 
   return (
     <li
       data-active={active}
-      className="rounded-r-lg border-l-3 border-blue/40 bg-canvas py-2 pr-2 pl-3 transition-colors data-[active=true]:border-violet data-[active=true]:bg-lavender"
+      className="border border-line p-3 transition-[border-color,background-color] duration-150 data-[active=true]:border-ink data-[active=true]:bg-sunken rounded-sm"
     >
       {source.deleted ? (
-        <p className="text-graphite/75">
-          <span className="font-semibold text-violet">{source.position}</span> Documento excluído
+        <p className="text-muted">
+          <span className="mr-1 inline-block min-w-5 bg-mark text-center font-semibold text-mark-ink">{source.position}</span> Documento excluído
         </p>
       ) : (
         <>
           <p>
-            <span className="font-semibold text-violet">{source.position}</span>{" "}
+            <span className="mr-1 inline-block min-w-5 bg-mark text-center font-semibold text-mark-ink">{source.position}</span>{" "}
             <span className="font-medium wrap-anywhere">{source.document_name}</span>
           </p>
-          <blockquote className="mt-1 font-display text-base italic">{source.excerpt}</blockquote>
+          <blockquote className="mt-2 text-base leading-relaxed">
+            <mark className="box-decoration-clone bg-mark px-0.5 text-mark-ink">
+              {source.excerpt}
+            </mark>
+          </blockquote>
           <button
             type="button"
             onClick={() => onOpen(source)}
-            className="mt-1 min-h-9 text-blue-text underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-violet"
+            className="mt-1 min-h-9 font-semibold text-accent underline underline-offset-4"
           >
             Abrir na página {source.page_number}
           </button>
@@ -44,8 +48,8 @@ export function Answer({ message, onOpen }: Props) {
   const open = sheet === null ? undefined : byPosition.get(sheet);
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
-      <p className="font-display text-lg leading-relaxed whitespace-pre-wrap wrap-anywhere">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
+      <p className="max-w-[65ch] text-lg leading-8 whitespace-pre-wrap wrap-anywhere">
         {parts.map((part, index) => {
           if (index % 2 === 0) return part;
           const position = Number(part);
@@ -60,7 +64,7 @@ export function Answer({ message, onOpen }: Props) {
               onFocus={() => setActive(position)}
               onBlur={() => setActive(null)}
               onClick={() => setSheet(position)}
-              className="mx-0.5 inline-flex min-w-6 justify-center rounded bg-lavender px-1 align-super font-sans text-xs font-semibold text-violet focus-visible:outline-2 focus-visible:outline-violet"
+              className="mx-0.5 inline-flex min-w-6 justify-center bg-mark px-1 align-super text-xs font-semibold text-mark-ink"
             >
               {position}
             </button>
@@ -94,7 +98,7 @@ export function Answer({ message, onOpen }: Props) {
             exit={{ y: reduced ? 0 : 80, opacity: 0 }}
             transition={{ duration: 0.2 }}
             onKeyDown={(event) => event.key === "Escape" && setSheet(null)}
-            className="fixed inset-x-0 bottom-0 z-20 max-h-[70dvh] overflow-auto rounded-t-xl border-t border-graphite/15 bg-surface p-5 text-sm shadow-2xl lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-20 max-h-[70dvh] overflow-auto rounded-t-xl border-t border-line bg-surface p-5 text-sm shadow-2xl lg:hidden"
           >
             <ul>
               <Note source={open} active onOpen={onOpen} />
@@ -103,7 +107,7 @@ export function Answer({ message, onOpen }: Props) {
               type="button"
               autoFocus
               onClick={() => setSheet(null)}
-              className="mt-4 min-h-11 w-full rounded-md border border-graphite/25"
+              className="mt-4 min-h-11 w-full rounded-md border border-line"
             >
               Fechar
             </button>

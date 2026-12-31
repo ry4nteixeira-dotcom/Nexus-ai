@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * Carrega a cena 3D só em telas largas: o celular não baixa o Three.js.
- * É enfeite; se o WebGL falhar, a tela continua igual sem ela.
+ * Se o WebGL falhar, o exemplo em texto logo abaixo continua contando a mesma coisa.
  */
 export function SceneSlot() {
   const host = useRef<HTMLDivElement>(null);
@@ -13,7 +13,8 @@ export function SceneSlot() {
     let dispose: (() => void) | undefined;
     let gone = false;
     import("./scene")
-      .then(({ mountScene }) => {
+      .then(({ mountScene }) => document.fonts.ready.then(() => mountScene))
+      .then((mountScene) => {
         if (!gone) dispose = mountScene(element);
       })
       .catch(() => {});
@@ -23,5 +24,5 @@ export function SceneSlot() {
     };
   }, []);
 
-  return <div ref={host} aria-hidden className="pointer-events-none absolute inset-0 -z-10" />;
+  return <div ref={host} aria-hidden className="pointer-events-none hidden min-h-64 flex-1 md:block" />;
 }
