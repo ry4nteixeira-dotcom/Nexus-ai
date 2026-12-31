@@ -53,7 +53,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
           <Wordmark />
         </div>
         <nav aria-label="Principal" className="mt-3 md:mt-0">
-          <ul className="grid grid-cols-4 gap-1 md:flex">
+          <ul className="grid grid-cols-[repeat(4,auto)] justify-between gap-1 md:flex">
             {LINKS.map(({ to, label, icon: Icon }) => (
               <li key={to} className="min-w-0">
                 <NavLink
