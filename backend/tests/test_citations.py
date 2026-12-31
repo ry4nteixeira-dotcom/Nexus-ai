@@ -69,3 +69,16 @@ def test_valid_citation_without_marker_is_appended():
 
 def test_garbage_shapes_are_ignored():
     assert apply_citations("x", [None, "y", {"source_id": 1}, {}], SOURCES) is None
+
+
+def test_markers_grouped_with_e_are_renumbered():
+    result = apply_citations(
+        "Vale o prazo [S1 e S2].",
+        [cite("S1", "entregar relatórios mensais"), cite("S2", "em até 30 dias após")],
+        SOURCES,
+    )
+    assert result.content == "Vale o prazo [1][2]."
+
+
+def test_answer_made_only_of_markers_is_refused():
+    assert apply_citations(" [S2] ", [cite("S2", "em até 30 dias após")], SOURCES) is None

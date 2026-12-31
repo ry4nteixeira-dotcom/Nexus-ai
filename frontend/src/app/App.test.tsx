@@ -50,4 +50,29 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     expect(await screen.findByRole("heading", { name: "Olá, Marina" })).toBeTruthy();
   });
+
+  it("quando não consegue saber quem é, mostra o erro e tenta de novo", async () => {
+    let asked = 0;
+    vi.stubGlobal(
+      "fetch",
+      fakeApi({
+        "GET /api/v1/health": () => Response.json({ status: "ok" }),
+        "GET /api/v1/auth/me": () => {
+          asked += 1;
+          return asked === 1
+            ? Response.json({ error: { code: "X", message: "Banco fora." } }, { status: 503 })
+            : Response.json({}, { status: 401 });
+        },
+      }),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByRole("heading", { name: "Entrar" })).toBeTruthy();
+  });
 });

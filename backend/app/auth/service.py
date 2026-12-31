@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 
 from app.core import security
 from app.core.errors import AppError
-from app.core.passwords import refuse_common
 from app.models import Session as LoginSession
 from app.models import User
 
@@ -19,7 +18,6 @@ def email_taken() -> AppError:
 
 
 def register(db: Session, name: str, email: str, password: str, max_users: int) -> User:
-    refuse_common(password)
     password_hash = security.hash_password(password)
     db.execute(text("SELECT pg_advisory_xact_lock(hashtext('nexus:register'))"))
     if db.scalar(select(func.count()).select_from(User)) >= max_users:
@@ -72,7 +70,6 @@ def change_password(
     user = db.get_one(User, user_id)
     if not security.verify_password(current, user.password_hash):
         raise AppError(401, "INVALID_CREDENTIALS", "A senha atual está incorreta.")
-    refuse_common(new)
     user.password_hash = security.hash_password(new)
     db.execute(
         delete(LoginSession).where(

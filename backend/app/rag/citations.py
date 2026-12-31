@@ -5,7 +5,7 @@ import unicodedata
 from dataclasses import dataclass
 
 MIN_QUOTE = 15
-_MARKER = re.compile(r"\[\s*S\d+(?:\s*[,;]\s*S\d+)*\s*\]")
+_MARKER = re.compile(r"\[\s*S\d+(?:\s*(?:[,;]|\be\b)\s*S\d+)*\s*\]")
 _QUOTES = "\"'“”‘’«» \n\t"
 
 
@@ -63,8 +63,10 @@ def apply_citations(answer: str, citations: list, sources: dict[str, str]) -> Ci
             excerpt = _find(quote, sources[source_id])
             if excerpt:
                 valid[source_id] = excerpt
-    if not valid:
-        return None
+    # números que o modelo digitou se confundiriam com os nossos
+    answer = re.sub(r"\[\d+\]", "", answer)
+    if not valid or not re.search(r"\w", _MARKER.sub("", answer)):
+        return None  # sem citação ou sem texto além dos marcadores
 
     numbers: dict[str, int] = {}
 
@@ -75,8 +77,7 @@ def apply_citations(answer: str, citations: list, sources: dict[str, str]) -> Ci
         ids = re.findall(r"S\d+", match.group())
         return "".join(f"[{number(i)}]" for i in dict.fromkeys(ids) if i in valid)
 
-    # números que o modelo digitou se confundiriam com os nossos
-    content = _MARKER.sub(replace, re.sub(r"\[\d+\]", "", answer))
+    content = _MARKER.sub(replace, answer)
     content = re.sub(r"[ \t]+([.,;:!?])", r"\1", re.sub(r"[ \t]{2,}", " ", content)).strip()
     unmarked = [i for i in valid if i not in numbers]
     if unmarked:

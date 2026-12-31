@@ -3,6 +3,7 @@ from fastapi import APIRouter, Request, Response
 from app.auth import service
 from app.auth.schemas import LoginIn, NameIn, PasswordIn, RegisterIn, UserOut
 from app.core.deps import Db, Me, forbid_demo, session_cookie
+from app.core.passwords import refuse_common
 from app.core.ratelimit import client_network
 
 router = APIRouter()
@@ -27,6 +28,7 @@ def _start_session(request: Request, response: Response, db, user) -> UserOut:
 @router.post("/auth/register", status_code=201)
 def register(body: RegisterIn, request: Request, response: Response, db: Db) -> UserOut:
     settings = request.app.state.settings
+    refuse_common(body.password)  # antes da contagem: senha recusada não gasta tentativa
     request.app.state.limiter.hit(("register", client_network(request.state.client_ip)), 3, 3600)
     # O e-mail da demonstração é reservado: só o script de carga o cria.
     if settings.env != "development" and body.email == settings.demo_user_email:
@@ -74,6 +76,7 @@ def rename(body: NameIn, user: Me, db: Db) -> UserOut:
 @router.post("/account/password", status_code=204)
 def password(body: PasswordIn, request: Request, user: Me, db: Db) -> None:
     forbid_demo(user)
+    refuse_common(body.new_password)
     limiter = request.app.state.limiter
     limiter.hit(("password", user.id), 5, 900)  # sessão roubada não adivinha a senha atual
     service.change_password(

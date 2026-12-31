@@ -150,3 +150,17 @@ def test_no_route_with_an_id_reaches_another_user(app, marina, carlos, engine):
 def test_reset_script_refuses_a_common_password(settings, marina):
     with pytest.raises(SystemExit):
         reset(settings, "marina@example.com", "1234567890")
+
+
+def test_rejected_passwords_do_not_use_up_the_sign_ups(app):
+    for _ in range(3):
+        assert sign_up(app, "1234567890").status_code == 422
+    assert sign_up(app, PASSWORD).status_code == 201
+
+
+def test_rejected_passwords_do_not_use_up_the_password_changes(marina):
+    weak = {"current_password": PASSWORD, "new_password": "1234567890"}
+    for _ in range(5):
+        assert marina.post("/api/v1/account/password", json=weak).status_code == 422
+    good = {"current_password": PASSWORD, "new_password": "outra-frase-456"}
+    assert marina.post("/api/v1/account/password", json=good).status_code == 204

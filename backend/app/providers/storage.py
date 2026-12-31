@@ -21,9 +21,10 @@ class Storage(Protocol):
 
 def _endpoint(value: str) -> tuple[str, str]:
     """Endereço e região de um S3 alternativo. O B2 informa o endereço sem "https://"."""
-    url = value.strip().rstrip("/")
+    url = value.strip()
     if "://" not in url:
         url = f"https://{url}"
+    url = url.rstrip("/")  # depois do esquema, senão "https://" viraria o nome de um servidor
     parts = urlsplit(url)
     if parts.scheme != "https" or not parts.hostname:
         raise ValueError("STORAGE_ENDPOINT_URL precisa ser um endereço https")

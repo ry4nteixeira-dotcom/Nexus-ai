@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Alert, Button, Field, PRIVACY_NOTICE, Wordmark } from "../../components/ui";
 import { Layer, usePointer } from "./parallax";
@@ -25,6 +25,9 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
       client.setQueryData(["me"], user);
     },
   });
+  // trocar entre entrar e cadastrar não leva o erro junto; o que foi digitado fica
+  const { reset } = submit;
+  useEffect(() => reset(), [mode, reset]);
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm({ ...form, [key]: e.target.value });
 

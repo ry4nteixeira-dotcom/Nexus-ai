@@ -119,7 +119,7 @@ Não consulta o banco, para não acordar o Neon.
 
 ### Conversas e mensagens
 
-`POST /conversations` sem corpo reaproveita uma conversa ainda vazia, se houver, e devolve `{ id, title, created_at, updated_at }` com título "Nova conversa", trocado pelos primeiros 60 caracteres da primeira pergunta. `GET /conversations/{id}` acrescenta `messages`.
+`GET /conversations` lista só conversas com pelo menos uma pergunta respondida. `POST /conversations` sem corpo reaproveita uma conversa ainda vazia, se houver, e devolve `{ id, title, created_at, updated_at }` com título "Nova conversa", trocado pelos primeiros 60 caracteres da primeira pergunta. `GET /conversations/{id}` acrescenta `messages`.
 
 ```json
 POST /conversations/{id}/messages
