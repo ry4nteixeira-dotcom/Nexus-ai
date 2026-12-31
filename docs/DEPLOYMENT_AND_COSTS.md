@@ -50,7 +50,7 @@ Os preços pagos de IA estão em [RAG](RAG_ARCHITECTURE.md#8-llm-custo-e-cotas).
 Sem Docker e sem banco local:
 
 ```bash
-uvicorn app.main:app --reload --port 8000
+uvicorn --factory app.main:create_app --reload --port 8000
 ```
 
 ```bash
@@ -91,7 +91,7 @@ O Vite repassa `/api` para `localhost:8000`. Python e Node precisam estar instal
 4. Render: conectar o GitHub, raiz `backend/`, health check `/api/v1/health`, início:
 
 ```bash
-alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+alembic upgrade head && uvicorn --factory app.main:create_app --host 0.0.0.0 --port $PORT --workers 1
 ```
 
 5. Worker (`frontend/wrangler.jsonc`): assets em `./dist`, `not_found_handling: "single-page-application"` e `run_worker_first: ["/api/*"]`, para que `/api` nunca receba o `index.html` ([guia](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/)). Validar essa configuração na etapa 1.

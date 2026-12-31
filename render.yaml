@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: nexus-ai-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: uv sync --locked --no-dev
+    startCommand: >-
+      uv run --no-sync alembic upgrade head &&
+      uv run --no-sync uvicorn --factory app.main:create_app
+      --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: ENV
+        value: production
+      - key: APP_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_DIRECT
+        sync: false
+      - key: PROXY_SECRET
+        sync: false
