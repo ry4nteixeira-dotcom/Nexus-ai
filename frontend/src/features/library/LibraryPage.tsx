@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileUp, Search } from "lucide-react";
+import { FileText, FileUp, Search } from "lucide-react";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import AgentGate, { type Decision, type Scope } from "../../components/AgentGate";
@@ -19,7 +19,7 @@ import { fileProblem } from "./upload";
 export function StatusBadge({ status }: { status: Document["status"] }) {
   return (
     <span
-      className={`inline-block shrink-0 text-sm font-semibold ${STATUS[status].tone}`}
+      className={`inline-block shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[status].tone}`}
     >
       {STATUS[status].label}
     </span>
@@ -121,7 +121,7 @@ export function LibraryPage({ user }: { user: User }) {
   return (
     <div
       {...dropZone}
-      className={`min-h-[60dvh] space-y-6 outline-offset-8 ${over ? "outline-2 outline-ink outline-dashed" : ""}`}
+      className={`min-h-[60dvh] space-y-6 rounded-2xl outline-offset-8 ${over ? "outline-2 outline-accent outline-dashed" : ""}`}
     >
       {/* um campo só, sempre montado: trocar de lugar durante a escolha perderia o arquivo */}
       {canSend && (
@@ -147,7 +147,7 @@ export function LibraryPage({ user }: { user: User }) {
       </div>
 
       {!canSend && (
-        <p className="rounded-sm bg-sunken px-4 py-3">
+        <p className="rounded-xl bg-tint px-4 py-3">
           Conta de demonstração: os documentos já estão carregados e são somente leitura.
         </p>
       )}
@@ -164,15 +164,15 @@ export function LibraryPage({ user }: { user: User }) {
             // depois de permitido o envio já começou: não há o que desfazer aqui
             reversible={asked.decision === "deny"}
             width={400}
-            folderColor="var(--mark)"
-            surfaceColor="var(--sunken)"
+            folderColor="#8b7bff"
+            surfaceColor="var(--surface)"
             color="var(--ink)"
           />
         </div>
       )}
 
       {empty ? (
-        <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-muted p-6 md:p-10">
+        <div className="flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed border-accent/35 bg-surface p-6 md:p-12">
           <p className="text-xl font-semibold tracking-tight">Sua biblioteca está vazia</p>
           {canSend && (
             <>
@@ -192,7 +192,7 @@ export function LibraryPage({ user }: { user: User }) {
               placeholder="Procurar um documento"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="min-h-11 w-full rounded-sm bg-sunken pr-3 pl-9 placeholder:text-muted"
+              className="min-h-11 w-full rounded-lg border border-line bg-surface pr-3 pl-9 placeholder:text-muted"
             />
           </div>
 
@@ -201,17 +201,18 @@ export function LibraryPage({ user }: { user: User }) {
             <p className="text-muted">Nenhum documento com esse nome.</p>
           )}
           {items.length > 0 && (
-            <ul className="divide-y divide-line border-y border-line">
+            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
               {items.map((d) => (
                 <li
                   key={d.id}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 py-3 md:grid-cols-[minmax(0,1fr)_16rem_12rem_7rem]"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 px-5 py-4 transition-colors hover:bg-sunken/60 md:grid-cols-[minmax(0,1fr)_12rem_11rem_7rem]"
                 >
                   <div>
                     <Link
                       to={`/biblioteca/${d.id}`}
-                      className="font-medium wrap-anywhere underline-offset-4 hover:underline"
+                      className="flex items-center gap-3 font-semibold wrap-anywhere underline-offset-4 hover:underline"
                     >
+                      <FileText size={18} aria-hidden className="shrink-0 text-accent" />
                       {d.filename}
                     </Link>
                     {d.status === "failed" && (

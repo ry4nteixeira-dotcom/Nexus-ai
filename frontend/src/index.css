@@ -2,22 +2,41 @@
 
 :root {
   color-scheme: light;
-  --canvas: #ffffff;
+  --canvas: #f4f4fd;
   --surface: #ffffff;
-  --sunken: #f2f3f1;
-  --ink: #151716;
-  --muted: #575d59;
-  --line: #d9dcd8;
-  --action: #151716;
+  --sunken: #f0f0fb;
+  --ink: #15163a;
+  --muted: #595b7d;
+  --line: #e2e2f3;
+  --action: #4b36d6;
   --action-ink: #ffffff;
-  --action-hover: #33383a;
-  --accent: #17614a;
+  --action-hover: #3a27b8;
+  --accent: #4b36d6;
+  --tint: #eae8ff;
+  --night: #0f1236;
+  /* só o trecho citado usa o amarelo: é a prova, não enfeite */
   --mark: #ffe45c;
-  --mark-ink: #151716;
-  --ok: #1d6b43;
-  --info: #2456a6;
-  --bad: #a92a1f;
-  --face: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --mark-ink: #15163a;
+  --ok: #0c7048;
+  --ok-tint: #e0f6ec;
+  --info: #1d55c4;
+  --info-tint: #e4edff;
+  --bad: #b3223a;
+  --bad-tint: #ffe8ec;
+  --face: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --lift: 0 1px 2px rgb(28 25 90 / 0.05), 0 12px 32px -16px rgb(28 25 90 / 0.18);
+}
+/* painéis escuros trocam os mesmos papéis de cor */
+.night {
+  --canvas: #0f1236;
+  --surface: #1b1f4d;
+  --sunken: #1b1f4d;
+  --ink: #ffffff;
+  --muted: #b4b7de;
+  --line: #333872;
+  --accent: #b5abff;
+  --tint: #33307f;
+  color: var(--ink);
 }
 @theme inline {
   --color-canvas: var(--canvas);
@@ -30,6 +49,12 @@
   --color-action-ink: var(--action-ink);
   --color-action-hover: var(--action-hover);
   --color-accent: var(--accent);
+  --color-tint: var(--tint);
+  --color-night: var(--night);
+  --color-ok-tint: var(--ok-tint);
+  --color-info-tint: var(--info-tint);
+  --color-bad-tint: var(--bad-tint);
+  --shadow-lift: var(--lift);
   --color-mark: var(--mark);
   --color-mark-ink: var(--mark-ink);
   --color-ok: var(--ok);
@@ -46,8 +71,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
-  background: var(--mark);
-  color: var(--mark-ink);
+  background: var(--action);
+  color: var(--action-ink);
 }
 h1,
 h2 {

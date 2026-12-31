@@ -30,7 +30,7 @@ export function QuestionBox({ ask, suggest = false }: { ask: Ask; suggest?: bool
       <Alert>{send.error && errorText(send.error)}</Alert>
       <form
         onSubmit={submit}
-        className="rounded-xl bg-sunken p-2 outline-accent has-[textarea:focus-visible]:outline-2"
+        className="rounded-2xl border border-line bg-surface p-2 shadow-lift outline-accent has-[textarea:focus-visible]:outline-2"
       >
         <label htmlFor="question" className="sr-only">
           Sua pergunta
@@ -88,7 +88,7 @@ export function QuestionBox({ ask, suggest = false }: { ask: Ask; suggest?: bool
               <button
                 type="button"
                 onClick={() => setDraft(text)}
-                className="min-h-11 rounded-sm border border-line px-3 text-left text-sm transition-[border-color] hover:border-ink md:min-h-9"
+                className="min-h-11 rounded-3xl border border-line bg-surface px-4 py-2 text-left text-sm font-medium transition-[border-color] hover:border-accent md:min-h-9"
               >
                 {text}
               </button>
@@ -104,7 +104,7 @@ export function QuestionBox({ ask, suggest = false }: { ask: Ask; suggest?: bool
 export function Waiting({ question }: { question: string | undefined }) {
   return (
     <div role="status">
-      <p className="w-fit text-2xl font-semibold tracking-tight wrap-anywhere">{question}</p>
+      <p className="ml-auto w-fit max-w-[46ch] rounded-2xl rounded-br-sm bg-action px-5 py-3 text-lg leading-snug font-semibold text-action-ink wrap-anywhere">{question}</p>
       <p className="mt-3 animate-pulse text-muted">Procurando nos seus documentos…</p>
     </div>
   );

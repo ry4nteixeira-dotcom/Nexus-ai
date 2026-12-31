@@ -8,10 +8,26 @@ import { App } from "./App";
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.unstubAllGlobals();
 });
 
 describe("App", () => {
+  it("quem chega pela primeira vez vê a apresentação e experimenta o exemplo", async () => {
+    vi.stubGlobal("fetch", fakeApi({ "GET /api/v1/health": () => Response.json({ status: "ok" }) }));
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/"]}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByRole("heading", { level: 1 }, { timeout: 5000 });
+    fireEvent.click(screen.getByRole("button", { name: "Posso rescindir antes do prazo?" }));
+    expect(screen.getByText(/Não encontrei evidências/)).toBeTruthy();
+    expect(document.querySelector("mark")).toBeNull();
+  });
+
   it("depois de criar a conta, sai do formulário e mostra o início", async () => {
     vi.stubGlobal(
       "fetch",

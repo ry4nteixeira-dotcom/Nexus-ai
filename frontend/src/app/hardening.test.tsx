@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatPage } from "../features/chat/ChatPage";
 import { api } from "../lib/api/client";
+import { rememberAccount } from "../lib/known";
 import { fakeApi, renderAt } from "../test/render";
 import { App } from "./App";
 import { createQueryClient } from "./queryClient";
@@ -21,6 +22,7 @@ describe("achados da revisão", () => {
   });
 
   it("sessão expirada leva de volta à tela de entrada", async () => {
+    rememberAccount();
     vi.stubGlobal(
       "fetch",
       fakeApi({

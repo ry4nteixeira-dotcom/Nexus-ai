@@ -12,7 +12,7 @@ const short = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
 const describe = (d: Props["days"][number]) =>
   `${short(d.day)}: ${plural(d.questions, "pergunta", "perguntas")}`;
 
-/** Uma série só: uma barra por dia, com leitura por toque ou teclado. */
+/** Uma série só: um ponto por dia, com leitura por toque ou teclado. */
 export function AreaChart({ days }: Props) {
   const [active, setActive] = useState<number | null>(null);
   const last = days.length - 1;
@@ -20,6 +20,7 @@ export function AreaChart({ days }: Props) {
   const slot = W / days.length;
   const x = (i: number) => slot * i + slot / 2;
   const y = (v: number) => H - PAD - (v / top) * (H - 2 * PAD);
+  const line = days.map((d, i) => `${x(i)} ${y(d.questions)}`).join("L");
   function point(event: PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
     const ratio = (event.clientX - box.left) / box.width;
@@ -65,20 +66,34 @@ export function AreaChart({ days }: Props) {
                 vectorEffect="non-scaling-stroke"
               />
             ))}
-            {days.map((d, i) => (
-              <rect
-                key={d.day}
-                x={x(i) - slot * 0.32}
-                y={y(d.questions)}
-                width={slot * 0.64}
-                height={y(0) - y(d.questions)}
-                fill={i === active ? "var(--accent)" : "var(--ink)"}
-              />
-            ))}
+            <defs>
+              <linearGradient id="usage-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="var(--accent)" stopOpacity="0.32" />
+                <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={`M${x(0)} ${y(0)}L${line}L${x(last)} ${y(0)}Z`} fill="url(#usage-fill)" />
+            <path
+              d={`M${line}`}
+              fill="none"
+              stroke="var(--accent)"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
           </svg>
+          {days.map((d, i) => (
+            <span
+              key={d.day}
+              aria-hidden
+              className={`absolute size-2 -translate-1/2 rounded-full border-2 border-surface bg-accent transition-transform duration-150 ${i === active ? "scale-175" : ""}`}
+              style={{ left: `${(x(i) / W) * 100}%`, top: `${(y(d.questions) / H) * 100}%` }}
+            />
+          ))}
           <p
             role="status"
-            className={`pointer-events-none absolute -top-2 bg-ink px-2 py-1 text-xs whitespace-nowrap text-canvas ${active === null ? "sr-only" : ""}`}
+            className={`pointer-events-none absolute -top-3 z-10 rounded-md bg-night px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-white ${active === null ? "sr-only" : ""}`}
             style={{ left: `${left}%`, translate: `-${left}% 0` }}
           >
             {active === null ? "" : describe(days[active])}

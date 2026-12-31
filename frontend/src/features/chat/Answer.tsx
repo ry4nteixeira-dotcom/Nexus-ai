@@ -5,7 +5,7 @@ import type { Message, Source } from "../../lib/api/types";
 type Props = { message: Message; onOpen: (source: Source) => void; fresh?: boolean };
 
 const Mark = ({ children }: { children: number }) => (
-  <span className="mr-2 inline-block min-w-5 bg-mark text-center font-semibold text-mark-ink">
+  <span className="mr-2 inline-block min-w-5 rounded-sm bg-mark text-center font-bold text-mark-ink">
     {children}
   </span>
 );
@@ -25,7 +25,7 @@ function Note({ source, active, dimmed, fresh, onOpen }: NoteProps & Pick<Props,
   return (
     <li
       data-active={active}
-      className={`border border-line bg-surface shadow-[0_1px_2px_rgb(21_23_22/0.06),0_8px_20px_-12px_rgb(21_23_22/0.25)] transition-[border-color,opacity] duration-150 data-[active=true]:border-ink ${dimmed ? "opacity-45" : ""}`}
+      className={`rounded-xl border border-line bg-surface shadow-lift transition-[border-color,opacity] duration-150 data-[active=true]:border-accent ${dimmed ? "opacity-45" : ""}`}
     >
       {source.deleted ? (
         <p className="p-4 text-muted">
@@ -74,7 +74,7 @@ export function Answer({ message, onOpen, fresh }: Props) {
 
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-10">
-      <p className="max-w-[65ch] text-lg leading-8 whitespace-pre-wrap wrap-anywhere">
+      <p className="max-w-[65ch] self-start rounded-2xl rounded-tl-sm border border-line bg-surface p-5 text-base leading-7 whitespace-pre-wrap shadow-lift wrap-anywhere md:p-6 md:text-lg md:leading-8">
         {parts.map((part, index) => {
           if (index % 2 === 0) return part;
           const position = Number(part);
@@ -89,7 +89,7 @@ export function Answer({ message, onOpen, fresh }: Props) {
               onFocus={() => setActive(position)}
               onBlur={() => setActive(null)}
               onClick={() => setSheet(position)}
-              className="mx-0.5 inline-flex min-w-6 justify-center bg-mark px-1 align-super text-xs leading-5 font-semibold text-mark-ink"
+              className="mx-0.5 inline-flex min-w-6 justify-center rounded-sm bg-mark px-1 align-super text-xs leading-5 font-semibold text-mark-ink"
             >
               {position}
             </button>
@@ -125,7 +125,7 @@ export function Answer({ message, onOpen, fresh }: Props) {
             exit={{ y: reduced ? 0 : 80, opacity: 0 }}
             transition={{ duration: 0.2 }}
             onKeyDown={(event) => event.key === "Escape" && setSheet(null)}
-            className="fixed inset-x-0 bottom-0 z-20 max-h-[70dvh] overflow-auto rounded-t-xl border-t border-line bg-surface p-5 text-sm shadow-2xl xl:hidden"
+            className="fixed inset-x-0 bottom-0 z-20 max-h-[70dvh] overflow-auto rounded-t-2xl border-t border-line bg-surface p-5 text-sm shadow-2xl xl:hidden"
           >
             <ul>
               <Note source={open} active onOpen={onOpen} />
@@ -134,7 +134,7 @@ export function Answer({ message, onOpen, fresh }: Props) {
               type="button"
               autoFocus
               onClick={() => setSheet(null)}
-              className="mt-4 min-h-11 w-full rounded-sm border border-line"
+              className="mt-4 min-h-11 w-full rounded-lg border border-line"
             >
               Fechar
             </button>

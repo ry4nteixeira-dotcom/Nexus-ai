@@ -25,7 +25,7 @@ const LINES = [
 const CITED = [5, 6, 7];
 const TOP = 150;
 const LEADING = 52;
-const FONT = '30px "Schibsted Grotesk Variable", system-ui, sans-serif';
+const FONT = '30px "Plus Jakarta Sans Variable", system-ui, sans-serif';
 
 function pageTexture(anisotropy: number) {
   const canvas = document.createElement("canvas");
@@ -38,7 +38,7 @@ function pageTexture(anisotropy: number) {
   ctx.font = FONT;
   LINES.forEach((line, i) => ctx.fillText(line, 72, TOP + i * LEADING));
   ctx.fillStyle = "#6a6f6b";
-  ctx.font = '22px "Schibsted Grotesk Variable", system-ui, sans-serif';
+  ctx.font = '22px "Plus Jakarta Sans Variable", system-ui, sans-serif';
   ctx.fillText("contrato de exemplo", 72, 70);
   ctx.fillText("página 2", W - 170, H - 56);
   const texture = new THREE.CanvasTexture(canvas);
@@ -107,11 +107,11 @@ export function mountScene(host: HTMLElement): () => void {
   scene.add(page);
 
   // as folhas de trás: opacas, cada uma um pouco mais escura
-  const shade = ["#e4e6e2", "#d0d3ce", "#bbbfb9"];
+  const shade = ["#c9c2ff", "#9385f5", "#6a58e0"];
   const behind = shade.map((color, i) => {
     const sheet = new THREE.MeshBasicMaterial({ color });
     const mesh = new THREE.Mesh(geometry, sheet);
-    mesh.position.set((i + 1) * 0.3, (i + 1) * 0.17, -(i + 1) * 0.6);
+    mesh.position.set((i + 1) * 0.42, (i + 1) * 0.24, -(i + 1) * 1.1);
     scene.add(mesh);
     return sheet;
   });
@@ -140,8 +140,8 @@ export function mountScene(host: HTMLElement): () => void {
     const pull = 1 - Math.exp(-6 * Math.min(timer.getDelta(), 0.05));
     view.x += (aim.x - view.x) * pull;
     view.y += (aim.y - view.y) * pull;
-    camera.position.x = view.x * 1.6;
-    camera.position.y = view.y * -0.9;
+    camera.position.x = view.x * 4.2;
+    camera.position.y = view.y * -2.4;
     camera.lookAt(0, 0, 0);
     const arrive = ease(t / 0.7);
     page.position.set(0, (1 - arrive) * -0.5, 0.2);
@@ -158,7 +158,7 @@ export function mountScene(host: HTMLElement): () => void {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.z = Math.max(3.1 / half, 2.7 / (half * camera.aspect));
+    camera.position.z = Math.max(3.4 / half, 3.4 / (half * camera.aspect));
     camera.updateProjectionMatrix();
     frame();
   });

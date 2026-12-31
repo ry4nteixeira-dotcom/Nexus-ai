@@ -38,10 +38,10 @@ export function DocumentPage({ user }: { user: User }) {
 
   return (
     <div className="max-w-3xl space-y-4">
-      <Link to="/biblioteca" className="text-sm text-accent underline underline-offset-4">
+      <Link to="/biblioteca" className="mb-4 inline-block text-sm font-semibold text-accent underline underline-offset-4">
         Voltar à biblioteca
       </Link>
-      <Panel>
+      <Panel className="md:p-8!">
       <div className="wrap-anywhere">
         <PageTitle>{d.filename}</PageTitle>
       </div>
