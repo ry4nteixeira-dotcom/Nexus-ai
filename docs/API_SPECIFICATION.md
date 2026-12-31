@@ -160,10 +160,16 @@ POST /conversations/{id}/messages
 ```json
 {
   "documents": { "total": 6, "ready": 5, "failed": 1, "pending": 0 },
+  "pages": 42,
+  "answers": { "with_source": 12, "refused": 3 },
+  "usage": [ { "day": "2026-12-31", "questions": 4, "uploads": 1 } ],
+  "quota": { "questions": { "used": 4, "limit": 20 }, "uploads": { "used": 1, "limit": 5 } },
   "recent_conversations": [ { "id": "...", "title": "...", "updated_at": "..." } ],
   "recent_activity": [ { "type": "document_ready", "label": "contrato-servicos.pdf", "target_id": "...", "at": "..." } ]
 }
 ```
+
+`pages` soma as páginas dos documentos prontos. `usage` traz sempre os últimos 14 dias (UTC), do mais antigo ao atual.
 
 `type`: `document_uploaded`, `document_ready`, `document_failed`, `conversation_updated`. Derivado das tabelas, sem log de auditoria.
 

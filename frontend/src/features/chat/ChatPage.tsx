@@ -1,14 +1,28 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MessageSquarePlus, Trash2 } from "lucide-react";
+import { MessageSquarePlus, SendHorizontal, Trash2 } from "lucide-react";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Alert, Button, buttonClass, Loading, PageTitle } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
-import type { Conversation, ConversationDetail, Document, Page, Source } from "../../lib/api/types";
+import type {
+  Conversation,
+  ConversationDetail,
+  Document,
+  Page,
+  Source,
+  User,
+} from "../../lib/api/types";
 import { openDocument } from "../../lib/openSource";
+import { isPending } from "../library/status";
 import { Answer } from "./Answer";
 
-export function ChatPage() {
+const SUGGESTIONS = [
+  "Quais prazos são citados?",
+  "Há multas ou penalidades?",
+  "Quais são as obrigações de cada parte?",
+];
+
+export function ChatPage({ user }: { user?: User }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -17,8 +31,10 @@ export function ChatPage() {
   const [openError, setOpenError] = useState("");
 
   const documents = useQuery({
-    queryKey: ["documents", "ready"],
-    queryFn: () => api<Page<Document>>("/documents?status=ready&limit=50"),
+    queryKey: ["documents", "chat"],
+    queryFn: () => api<Page<Document>>("/documents?limit=50"),
+    // enquanto houver documento na fila, a tela descobre sozinha quando ficar pronto
+    refetchInterval: (q) => (q.state.data?.items.some(isPending) ? 3000 : false),
   });
   const conversations = useQuery({
     queryKey: ["conversations"],
@@ -85,6 +101,11 @@ export function ChatPage() {
 
   return (
     <div className="max-w-6xl">
+      {user?.is_demo && (
+        <p className="mb-4 rounded-xl bg-lavender px-4 py-3 text-sm">
+          Conta compartilhada: outras pessoas veem as conversas feitas aqui.
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageTitle>Perguntar</PageTitle>
         <div className="flex gap-2">
@@ -123,12 +144,12 @@ export function ChatPage() {
         </details>
       )}
 
-      <div className="mt-8 space-y-10">
+      <div className="mt-6 space-y-5">
         {conversation.isLoading && <Loading />}
         <Alert>{conversation.error && errorText(conversation.error)}</Alert>
         {messages.map((m) =>
           m.role === "user" ? (
-            <h2 key={m.id} className="border-t border-graphite/15 pt-6 font-semibold wrap-anywhere">
+            <h2 key={m.id} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-navy px-4 py-3 text-base font-medium text-surface wrap-anywhere">
               {m.content}
             </h2>
           ) : (
@@ -137,8 +158,10 @@ export function ChatPage() {
         )}
         {send.isPending && (
           <div role="status">
-            <p className="font-semibold wrap-anywhere">{send.variables}</p>
-            <p className="mt-2 text-graphite/75">Procurando nos seus documentos…</p>
+            <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-navy px-4 py-3 font-medium text-surface wrap-anywhere">
+              {send.variables}
+            </p>
+            <p className="mt-3 animate-pulse text-muted">Procurando nos seus documentos…</p>
           </div>
         )}
         <Alert>{openError}</Alert>
@@ -156,7 +179,25 @@ export function ChatPage() {
           </Link>
         </div>
       ) : (
-        <form onSubmit={submit} className="mt-10 max-w-3xl space-y-3">
+        <form
+          onSubmit={submit}
+          className="mt-6 space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-sm"
+        >
+          {!id && (
+            <ul aria-label="Sugestões" className="flex flex-wrap gap-2">
+              {SUGGESTIONS.map((text) => (
+                <li key={text}>
+                  <button
+                    type="button"
+                    onClick={() => setDraft(text)}
+                    className="min-h-9 rounded-full border border-line px-3 text-sm hover:border-violet hover:text-violet focus-visible:outline-2 focus-visible:outline-violet"
+                  >
+                    {text}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <details className="text-sm">
             <summary className="min-h-9 cursor-pointer">
               {chosen.length
@@ -193,12 +234,12 @@ export function ChatPage() {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKey}
             placeholder="Ex.: Qual é o prazo de pagamento?"
-            className="w-full rounded-md border border-graphite/25 bg-surface p-3 focus-visible:outline-2 focus-visible:outline-violet"
+            className="w-full resize-y rounded-xl border border-line bg-canvas p-3 focus-visible:outline-2 focus-visible:outline-violet"
           />
           <Alert>{send.error && errorText(send.error)}</Alert>
           <div className="flex flex-wrap items-center gap-4">
             <Button type="submit" disabled={send.isPending || !draft.trim()}>
-              Perguntar
+              <SendHorizontal size={16} aria-hidden /> Perguntar
             </Button>
             <p className="text-sm text-graphite/75">Confira sempre a página citada.</p>
           </div>

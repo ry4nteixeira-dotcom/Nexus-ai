@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { Alert, Button, Field, PRIVACY_NOTICE } from "../../components/ui";
+import { Alert, Button, Field, Logo, PRIVACY_NOTICE } from "../../components/ui";
+import { SceneSlot } from "./SceneSlot";
 import { api, errorText } from "../../lib/api/client";
 import type { User } from "../../lib/api/types";
 
@@ -30,17 +31,24 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[1fr_1fr]">
-      <div className="bg-navy px-6 py-10 text-surface md:flex md:flex-col md:justify-center md:px-16">
-        <p className="font-display text-2xl">NEXUS AI</p>
-        <p className="mt-1 text-sm text-lavender">Knowledge, connected.</p>
-        <p className="mt-10 max-w-md font-display text-3xl leading-tight md:text-4xl">
+    <div className="min-h-dvh md:grid md:grid-cols-[1.15fr_1fr]">
+      <div className="relative isolate overflow-hidden bg-navy px-6 py-8 text-surface md:flex md:flex-col md:justify-between md:px-14 md:py-12">
+        <SceneSlot />
+        <div className="flex items-center gap-3">
+          <Logo />
+          <div>
+            <p className="font-display text-2xl leading-none">NEXUS AI</p>
+            <p className="mt-1 text-sm text-surface/65">Knowledge, connected.</p>
+          </div>
+        </div>
+        <p className="mt-8 max-w-lg font-display text-3xl leading-tight md:mt-0 md:text-5xl">
           Pergunte aos seus documentos e confira a página de onde veio a resposta.
         </p>
       </div>
-      <main className="px-6 py-10 md:flex md:flex-col md:justify-center md:px-16">
-        <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4">
-          <h1 className="font-display text-3xl">{register ? "Criar conta" : "Entrar"}</h1>
+      <main className="px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12">
+        <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-sm">
+        <form onSubmit={onSubmit} className="space-y-4">
+          <h1 className="text-2xl font-bold tracking-tight">{register ? "Criar conta" : "Entrar"}</h1>
           {register && (
             <Field
               label="Nome"
@@ -85,6 +93,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
           </p>
           {register && <p className="text-sm text-graphite/75">{PRIVACY_NOTICE}</p>}
         </form>
+        </div>
       </main>
     </div>
   );

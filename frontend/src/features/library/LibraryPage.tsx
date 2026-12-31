@@ -1,8 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileUp } from "lucide-react";
+import { FileText, FileUp, UploadCloud } from "lucide-react";
 import { useState, type DragEvent } from "react";
-import { Link } from "react-router";
-import { Alert, buttonClass, Loading, PageTitle, PRIVACY_NOTICE } from "../../components/ui";
+import { Link, useSearchParams } from "react-router";
+import {
+  Alert,
+  buttonClass,
+  Loading,
+  PageTitle,
+  Panel,
+  PRIVACY_NOTICE,
+} from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { Document, Page, User } from "../../lib/api/types";
 import { formatDate, formatSize, plural } from "../../lib/format";
@@ -11,7 +18,9 @@ import { fileProblem } from "./upload";
 
 export function StatusBadge({ status }: { status: Document["status"] }) {
   return (
-    <span className={`rounded px-2 py-0.5 text-xs font-medium ${STATUS[status].tone}`}>
+    <span
+      className={`inline-block shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS[status].tone}`}
+    >
       {STATUS[status].label}
     </span>
   );
@@ -19,7 +28,9 @@ export function StatusBadge({ status }: { status: Document["status"] }) {
 
 export function LibraryPage({ user }: { user: User }) {
   const client = useQueryClient();
-  const [search, setSearch] = useState("");
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
+  const setSearch = (q: string) => setParams(q ? { q } : {}, { replace: true });
   const [problem, setProblem] = useState("");
   const [over, setOver] = useState(false);
 
@@ -56,11 +67,14 @@ export function LibraryPage({ user }: { user: User }) {
   const items = list.data?.items ?? [];
 
   return (
-    <div className="max-w-4xl">
-      <PageTitle>Biblioteca</PageTitle>
+    <div className="max-w-6xl space-y-6">
+      <div>
+        <PageTitle>Biblioteca</PageTitle>
+        <p className="mt-1 text-muted">Seus PDFs são privados. Só a sua conta consegue abri-los.</p>
+      </div>
 
       {user.is_demo ? (
-        <p className="mt-6 rounded-md bg-lavender px-4 py-3">
+        <p className="rounded-xl bg-lavender px-4 py-3">
           Conta de demonstração: os documentos já estão carregados e são somente leitura.
         </p>
       ) : (
@@ -72,8 +86,12 @@ export function LibraryPage({ user }: { user: User }) {
           onDragLeave={() => setOver(false)}
           onDrop={drop}
           data-over={over}
-          className="mt-6 rounded-lg border border-dashed border-graphite/35 bg-surface p-6 data-[over=true]:border-violet data-[over=true]:bg-lavender"
+          className="flex flex-col items-center rounded-2xl border-2 border-dashed border-violet/30 bg-tint-violet px-5 py-8 text-center transition-colors data-[over=true]:border-violet data-[over=true]:bg-lavender"
         >
+          <span className="mb-3 grid size-12 place-items-center rounded-full bg-surface text-violet shadow-sm">
+            <UploadCloud size={22} aria-hidden />
+          </span>
+          <p className="mb-4 font-semibold">Arraste um PDF até aqui ou escolha um arquivo</p>
           <label className={`${buttonClass()} cursor-pointer focus-within:outline-2`}>
             <FileUp size={18} aria-hidden />
             {upload.isPending ? "Enviando…" : "Enviar PDF"}
@@ -88,58 +106,61 @@ export function LibraryPage({ user }: { user: User }) {
               }}
             />
           </label>
-          <p className="mt-3 text-sm">
+          <p className="mt-3 max-w-md text-sm text-muted">
             Até 10 MB e 200 páginas, com texto selecionável. {PRIVACY_NOTICE}
           </p>
         </div>
       )}
-      <div className="mt-3">
-        <Alert>{problem || (upload.error && errorText(upload.error))}</Alert>
-      </div>
+      <Alert>{problem || (upload.error && errorText(upload.error))}</Alert>
 
-      <label className="mt-8 block max-w-sm text-sm font-medium">
-        Buscar por nome
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="mt-1 min-h-11 w-full rounded-md border border-graphite/25 bg-surface px-3 font-normal"
-        />
-      </label>
+      <Panel>
+        <label className="block max-w-sm text-sm font-medium">
+          Buscar por nome
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 font-normal"
+          />
+        </label>
 
-      <div className="mt-6">
-        {list.isLoading && <Loading />}
-        <Alert>{list.error && errorText(list.error)}</Alert>
-        {list.data && items.length === 0 && (
-          <p>
-            {search
-              ? "Nenhum documento com esse nome."
-              : "Sua biblioteca está vazia. Envie o primeiro PDF para começar."}
-          </p>
-        )}
-        <ul className="divide-y divide-graphite/15">
-          {items.map((d) => (
-            <li key={d.id} className="py-4">
-              <div className="flex items-start justify-between gap-4">
-                <Link
-                  to={`/biblioteca/${d.id}`}
-                  className="font-medium wrap-anywhere underline-offset-4 hover:underline"
-                >
-                  {d.filename}
-                </Link>
+        <div className="mt-4">
+          {list.isLoading && <Loading />}
+          <Alert>{list.error && errorText(list.error)}</Alert>
+          {list.data && items.length === 0 && (
+            <p className="py-4 text-muted">
+              {search
+                ? "Nenhum documento com esse nome."
+                : "Sua biblioteca está vazia. Envie o primeiro PDF para começar."}
+            </p>
+          )}
+          <ul className="divide-y divide-line">
+            {items.map((d) => (
+              <li key={d.id} className="flex items-start gap-3 py-4">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-tint-coral text-coral">
+                  <FileText size={18} aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <Link
+                    to={`/biblioteca/${d.id}`}
+                    className="font-semibold wrap-anywhere underline-offset-4 hover:underline"
+                  >
+                    {d.filename}
+                  </Link>
+                  <p className="mt-0.5 text-sm text-muted">
+                    {plural(d.page_count, "página", "páginas")}, {formatSize(d.size_bytes)},{" "}
+                    {formatDate(d.created_at)}
+                  </p>
+                  {d.status === "failed" && (
+                    <p className="mt-1 text-sm text-red-900">{failureText(d)}</p>
+                  )}
+                </div>
                 <StatusBadge status={d.status} />
-              </div>
-              <p className="mt-1 text-sm text-graphite/75">
-                {plural(d.page_count, "página", "páginas")}, {formatSize(d.size_bytes)},{" "}
-                {formatDate(d.created_at)}
-              </p>
-              {d.status === "failed" && (
-                <p className="mt-1 text-sm text-red-900">{failureText(d)}</p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Panel>
     </div>
   );
 }

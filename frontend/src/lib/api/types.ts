@@ -39,8 +39,14 @@ export type Message = {
 export type Conversation = { id: string; title: string; created_at: string; updated_at: string };
 export type ConversationDetail = Conversation & { messages: Message[] };
 
+export type Meter = { used: number; limit: number };
+
 export type Dashboard = {
   documents: { total: number; ready: number; failed: number; pending: number };
+  pages: number;
+  answers: { with_source: number; refused: number };
+  usage: { day: string; questions: number; uploads: number }[];
+  quota: { questions: Meter; uploads: Meter };
   recent_conversations: { id: string; title: string; updated_at: string }[];
   recent_activity: {
     type: "document_uploaded" | "document_ready" | "document_failed" | "conversation_updated";

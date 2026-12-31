@@ -20,9 +20,15 @@ describe("App", () => {
         "GET /api/v1/auth/me": () => Response.json({}, { status: 401 }),
         "POST /api/v1/auth/register": () =>
           Response.json({ id: "u", name: "Marina", email: "m@e.com", is_demo: false }),
+        "GET /api/v1/documents": () => Response.json({ items: [], total: 0 }),
+        "GET /api/v1/conversations": () => Response.json({ items: [], total: 0 }),
         "GET /api/v1/dashboard": () =>
           Response.json({
             documents: { total: 0, ready: 0, failed: 0, pending: 0 },
+            pages: 0,
+            answers: { with_source: 0, refused: 0 },
+            usage: [{ day: "2026-12-31", questions: 0, uploads: 0 }],
+            quota: { questions: { used: 0, limit: 20 }, uploads: { used: 0, limit: 5 } },
             recent_conversations: [],
             recent_activity: [],
           }),

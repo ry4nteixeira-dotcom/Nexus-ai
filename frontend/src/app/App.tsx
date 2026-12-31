@@ -43,13 +43,13 @@ function Session() {
     );
   }
   return (
-    <Shell>
+    <Shell user={user}>
       <Routes>
         <Route path="/" element={<DashboardPage user={user} />} />
         <Route path="/biblioteca" element={<LibraryPage user={user} />} />
         <Route path="/biblioteca/:id" element={<DocumentPage user={user} />} />
-        <Route path="/chat" element={<ChatPage />} />
-        <Route path="/chat/:id" element={<ChatPage />} />
+        <Route path="/chat" element={<ChatPage user={user} />} />
+        <Route path="/chat/:id" element={<ChatPage user={user} />} />
         <Route path="/configuracoes" element={<SettingsPage user={user} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

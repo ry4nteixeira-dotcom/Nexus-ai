@@ -1,14 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy: #101a33;
-  --color-canvas: #f8f7f4;
+  --color-navy: #1d1a2e; /* barra lateral */
+  --color-navy-soft: #2c2845;
+  --color-canvas: #f6f6fa;
   --color-surface: #ffffff;
-  --color-violet: #5b45c9;
-  --color-lavender: #e9e5fa;
-  --color-blue: #4c78c8;
-  --color-blue-text: #3a63ae;
-  --color-graphite: #2b2f38;
+  --color-line: #e7e5ef;
+  --color-violet: #5b3fd6;
+  --color-violet-deep: #4a30bd;
+  --color-lavender: #eeeafd;
+  --color-blue: #3d7be0;
+  --color-blue-text: #2f5fb5;
+  --color-graphite: #232130;
+  --color-muted: #625f76;
+  /* tintas dos cartões */
+  --color-tint-violet: #f5f2ff;
+  --color-tint-blue: #eef5ff;
+  --color-tint-teal: #ebf8f6;
+  --color-tint-coral: #fff2ec;
+  --color-teal: #0c7d77;
+  --color-coral: #c24f1c;
+  /* a serifada é a voz dos documentos: marca, respostas e trechos citados */
   --font-display: "Newsreader Variable", Georgia, serif;
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
 }
@@ -16,6 +28,17 @@
 body {
   background: var(--color-canvas);
   color: var(--color-graphite);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* anéis e medidores se desenham uma vez */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+.draw {
+  animation: draw 0.9s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

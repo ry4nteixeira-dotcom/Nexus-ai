@@ -23,8 +23,11 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
   });
   page.on("pageerror", (e) => problems.push(e.message));
   page.on("dialog", (dialog) => dialog.accept());
-  const shot = (name: string) =>
-    page.screenshot({ path: `test-results/shots/${info.project.name}-${name}.png`, fullPage: true });
+  const shot = async (name: string) => {
+    await page.waitForTimeout(1000); // fim das animações, para a captura
+    const path = `test-results/shots/${info.project.name}-${name}.png`;
+    await page.screenshot({ path, fullPage: true });
+  };
 
   await page.goto("/");
   await page.getByRole("link", { name: "Criar conta" }).click();
@@ -41,7 +44,7 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
 
   await page.getByRole("link", { name: "Biblioteca", exact: true }).click();
   await page.locator('input[type="file"]').setInputFiles(pdf);
-  await expect(page.getByText("Pronto", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("main").getByText("Pronto", { exact: true })).toBeVisible({ timeout: 20_000 });
   await noSidewaysScroll(page);
   await shot("biblioteca");
 
@@ -72,7 +75,7 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
   expect(file.headers()["content-type"]).toBe("application/pdf");
 
   await page.getByRole("link", { name: "Início", exact: true }).click();
-  await expect(page.getByText("documento pronto para perguntas")).toBeVisible();
+  await expect(page.getByText("Você tem 1 documento pronto para perguntas.")).toBeVisible();
   await noSidewaysScroll(page);
   await shot("inicio");
 
@@ -81,13 +84,13 @@ test("cadastro, upload, pergunta com fonte, abrir a página e excluir", async ({
   await shot("configuracoes");
 
   await page.getByRole("link", { name: "Biblioteca", exact: true }).click();
-  await page.getByRole("link", { name: "contrato.pdf" }).click();
+  await page.getByRole("main").getByRole("link", { name: "contrato.pdf" }).click();
   await page.getByRole("button", { name: "Excluir documento" }).click();
   await expect(page.getByText("Sua biblioteca está vazia")).toBeVisible();
 
   await page.getByRole("link", { name: "Perguntar", exact: true }).click();
   await page.getByText("Conversas anteriores").click();
-  await page.getByRole("link", { name: /Quando o pagamento/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /Quando o pagamento/ }).click();
   await expect(page.getByText("Documento excluído").first()).toBeAttached();
 
   await page.getByRole("button", { name: "Sair" }).click();

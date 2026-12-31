@@ -8,7 +8,7 @@ function Note({ source, active, onOpen }: { source: Source; active: boolean } & 
   return (
     <li
       data-active={active}
-      className="border-l-2 border-blue/40 py-1 pl-3 transition-colors data-[active=true]:border-violet data-[active=true]:bg-lavender"
+      className="rounded-r-lg border-l-3 border-blue/40 bg-canvas py-2 pr-2 pl-3 transition-colors data-[active=true]:border-violet data-[active=true]:bg-lavender"
     >
       {source.deleted ? (
         <p className="text-graphite/75">
@@ -44,7 +44,7 @@ export function Answer({ message, onOpen }: Props) {
   const open = sheet === null ? undefined : byPosition.get(sheet);
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
+    <div className="rounded-2xl border border-line bg-surface p-5 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
       <p className="font-display text-lg leading-relaxed whitespace-pre-wrap wrap-anywhere">
         {parts.map((part, index) => {
           if (index % 2 === 0) return part;

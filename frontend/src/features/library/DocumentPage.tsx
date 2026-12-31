@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { Alert, Button, Loading, PageTitle } from "../../components/ui";
+import { Alert, Button, Loading, PageTitle, Panel } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { DocumentDetail, User } from "../../lib/api/types";
 import { formatDate, formatSize, plural } from "../../lib/format";
@@ -37,17 +37,18 @@ export function DocumentPage({ user }: { user: User }) {
   if (!d) return <Alert>{errorText(query.error)}</Alert>;
 
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-3xl space-y-4">
       <Link to="/biblioteca" className="text-sm text-blue-text underline underline-offset-4">
         Voltar à biblioteca
       </Link>
-      <div className="mt-4 wrap-anywhere">
+      <Panel>
+      <div className="wrap-anywhere">
         <PageTitle>{d.filename}</PageTitle>
       </div>
       <p className="mt-3">
         <StatusBadge status={d.status} />
       </p>
-      <p className="mt-3 text-graphite/75">
+      <p className="mt-3 text-muted">
         {plural(d.page_count, "página", "páginas")}, {formatSize(d.size_bytes)}, enviado em{" "}
         {formatDate(d.created_at)}
       </p>
@@ -88,7 +89,8 @@ export function DocumentPage({ user }: { user: User }) {
           </Button>
         )}
       </div>
-      <div className="mt-3">
+      </Panel>
+      <div>
         <Alert>
           {openError ||
             (retry.error && errorText(retry.error)) ||

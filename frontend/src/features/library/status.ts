@@ -2,7 +2,7 @@ import type { Document } from "../../lib/api/types";
 
 export const STATUS = {
   queued: { label: "Na fila", tone: "bg-lavender text-graphite" },
-  processing: { label: "Processando", tone: "bg-lavender text-graphite" },
+  processing: { label: "Processando", tone: "bg-tint-blue text-blue-text" },
   ready: { label: "Pronto", tone: "bg-emerald-100 text-emerald-900" },
   failed: { label: "Falhou", tone: "bg-red-100 text-red-900" },
 } as const;

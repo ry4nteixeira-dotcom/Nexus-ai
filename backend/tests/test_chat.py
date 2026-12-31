@@ -235,6 +235,25 @@ def test_dashboard_summarizes_only_my_data(app, marina, carlos):
     assert carlos.get("/api/v1/dashboard").json()["documents"]["total"] == 0
 
 
+def test_dashboard_has_real_numbers_for_cards_and_charts(app, marina, carlos):
+    add_document(app, marina, PAYMENT, VACATION)
+    conversation = new_conversation(marina)
+    ask(marina, conversation, "Quando o pagamento da fatura mensal é efetuado?")
+    ask(marina, conversation, "Qual a cor do foguete?")
+    body = marina.get("/api/v1/dashboard").json()
+    assert body["pages"] == 2
+    assert body["answers"] == {"with_source": 1, "refused": 1}
+    assert len(body["usage"]) == 14
+    assert [d["questions"] for d in body["usage"]] == [0] * 13 + [2]
+    assert body["usage"][-1]["uploads"] == 1
+    assert body["usage"][0]["day"] < body["usage"][-1]["day"]
+    assert body["quota"] == {"questions": {"used": 2, "limit": 20},
+                             "uploads": {"used": 1, "limit": 5}}
+    other = carlos.get("/api/v1/dashboard").json()
+    assert other["pages"] == 0 and sum(d["questions"] for d in other["usage"]) == 0
+    assert other["answers"] == {"with_source": 0, "refused": 0}
+
+
 def test_chat_without_ai_keys_in_production_is_503(settings):
     app = create_app(settings.model_copy(update={"env": "production", "proxy_secret": "s" * 32}))
     assert app.state.llm is None and app.state.embeddings is None

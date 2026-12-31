@@ -14,6 +14,41 @@ Projeto de portfólio. Especificação em [`docs/`](docs/PRODUCT_REQUIREMENTS.md
 - Recusa quando não há evidência.
 - Cotas diárias, limite de tentativas e exclusão que apaga arquivo, vetores e trechos citados.
 
+## Como funciona
+
+```mermaid
+flowchart LR
+  U[Navegador] -->|mesma origem| W[Cloudflare Worker<br/>React + proxy /api]
+  W -->|segredo do proxy| A[FastAPI<br/>API + worker interno]
+  A --> N[(Neon<br/>Postgres + pgvector)]
+  A --> R[(R2 privado)]
+  A -.-> P[processo isolado<br/>lê o PDF]
+  A --> E[Workers AI<br/>embeddings]
+  A --> G[Gemini<br/>resposta]
+```
+
+O caminho de uma pergunta:
+
+```mermaid
+sequenceDiagram
+  participant U as Pessoa
+  participant A as API
+  participant B as Banco
+  participant I as IA
+  U->>A: pergunta
+  A->>B: reserva a cota do dia
+  A->>I: embedding da pergunta
+  A->>B: 8 trechos, filtrados por dono
+  A->>I: pergunta + trechos marcados S1..S8
+  I-->>A: resposta + citações literais
+  A->>A: confere cada citação no trecho real
+  alt citação confere
+    A-->>U: resposta, documento, página e trecho
+  else nada confere
+    A-->>U: "Não encontrei evidências"
+  end
+```
+
 ## Rodar localmente
 
 Precisa de Python 3.13 com [uv](https://docs.astral.sh/uv/), Node 22 e um banco Postgres com pgvector (uma branch gratuita do Neon serve). Sem Docker.
