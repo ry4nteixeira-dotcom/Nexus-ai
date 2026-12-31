@@ -4,15 +4,13 @@ import {
   LayoutDashboard,
   LogOut,
   MessagesSquare,
-  Plus,
-  Search,
   Settings,
 } from "lucide-react";
-import type { FormEvent, ReactNode } from "react";
-import { Link, NavLink, useNavigate } from "react-router";
+import type { ReactNode } from "react";
+import { NavLink } from "react-router";
 import { api } from "../lib/api/client";
 import type { User } from "../lib/api/types";
-import { buttonClass, Wordmark } from "./ui";
+import { Wordmark } from "./ui";
 
 const LINKS = [
   { to: "/", label: "Início", icon: LayoutDashboard },
@@ -26,7 +24,6 @@ const item =
 
 export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const client = useQueryClient();
-  const navigate = useNavigate();
   const logout = useMutation({
     mutationFn: () => api("/auth/logout", { method: "POST" }),
     onSettled: () => {
@@ -34,11 +31,6 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
       window.location.assign("/entrar");
     },
   });
-  function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
-    navigate(q ? `/biblioteca?q=${encodeURIComponent(q)}` : "/biblioteca");
-  }
 
   return (
     <div className="min-h-dvh">
@@ -48,8 +40,9 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
       >
         Pular para o conteúdo
       </a>
-      <header className="relative px-3 py-3 border-b border-ink md:flex md:items-center md:gap-8 md:px-10">
-        <div className="px-3">
+      <header className="border-b border-ink">
+        <div className="relative mx-auto max-w-7xl px-3 py-3 md:flex md:items-center md:gap-8 md:px-10">
+        <div className="px-1 md:px-0">
           <Wordmark />
         </div>
         <nav aria-label="Principal" className="mt-3 md:mt-0">
@@ -79,33 +72,17 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
             <p className="truncate text-sm font-semibold">{user.name}</p>
             <p className="truncate text-xs text-muted">{user.email}</p>
           </div>
-          <button type="button" onClick={() => logout.mutate()} className={`${item} text-muted hover:text-ink`}>
+          <button type="button" onClick={() => logout.mutate()} className={`${item} text-muted hover:text-ink md:-mr-3`}>
             <LogOut size={17} aria-hidden />
             <span className="md:sr-only">Sair</span>
           </button>
         </div>
+        </div>
       </header>
 
-      <div className="min-w-0">
-        <div className="mx-auto hidden max-w-6xl items-center justify-between gap-4 px-10 pt-5 md:flex">
-          <form role="search" onSubmit={search} className="relative w-full max-w-sm">
-            <Search size={16} aria-hidden className="absolute top-3.5 left-3 text-muted" />
-            <input
-              name="q"
-              type="search"
-              aria-label="Procurar um documento"
-              placeholder="Procurar um documento"
-              className="min-h-11 w-full bg-sunken pr-3 pl-9 text-sm rounded-sm"
-            />
-          </form>
-          <Link to="/chat" className={buttonClass()}>
-            <Plus size={18} aria-hidden /> Nova pergunta
-          </Link>
-        </div>
-        <main id="content" className="mx-auto max-w-6xl min-w-0 px-4 py-7 md:px-10 md:py-9">
-          {children}
-        </main>
-      </div>
+      <main id="content" className="mx-auto max-w-7xl min-w-0 px-4 pt-7 pb-6 md:px-10 md:pt-10">
+        {children}
+      </main>
     </div>
   );
 }

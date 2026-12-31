@@ -1,13 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, FileUp } from "lucide-react";
-import { useState, type DragEvent } from "react";
+import { FileUp, Search } from "lucide-react";
+import { useRef, useState, type DragEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
   Alert,
-  buttonClass,
+  Button,
   Loading,
   PageTitle,
-  Panel,
   PRIVACY_NOTICE,
 } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
@@ -33,6 +32,7 @@ export function LibraryPage({ user }: { user: User }) {
   const setSearch = (q: string) => setParams(q ? { q } : {}, { replace: true });
   const [problem, setProblem] = useState("");
   const [over, setOver] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
 
   const list = useQuery({
     queryKey: ["documents", "list", search],
@@ -65,97 +65,131 @@ export function LibraryPage({ user }: { user: User }) {
   }
 
   const items = list.data?.items ?? [];
+  const empty = Boolean(list.data) && items.length === 0 && !search;
+  const canSend = !user.is_demo;
+
+  const picker = (
+    <Button className="shrink-0" disabled={upload.isPending} onClick={() => file.current?.click()}>
+      <FileUp size={18} aria-hidden />
+      {upload.isPending ? "Enviando…" : "Enviar PDF"}
+    </Button>
+  );
+  const limits = (
+    <p className="text-sm text-muted">
+      Até 10 MB e 200 páginas, com texto selecionável. {PRIVACY_NOTICE}
+    </p>
+  );
+  // a página inteira aceita o arquivo solto
+  const dropZone = canSend && {
+    onDragOver: (e: DragEvent) => {
+      e.preventDefault();
+      setOver(true);
+    },
+    onDragLeave: (e: DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+    },
+    onDrop: drop,
+  };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <PageTitle>Biblioteca</PageTitle>
-        <p className="mt-1 text-muted">Seus PDFs são privados. Só a sua conta consegue abri-los.</p>
-      </div>
-
-      {user.is_demo ? (
-        <p className="bg-sunken px-4 py-3">
-          Conta de demonstração: os documentos já estão carregados e são somente leitura.
-        </p>
-      ) : (
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setOver(true);
+    <div
+      {...dropZone}
+      className={`min-h-[60dvh] space-y-6 outline-offset-8 ${over ? "outline-2 outline-ink outline-dashed" : ""}`}
+    >
+      {/* um campo só, sempre montado: trocar de lugar durante a escolha perderia o arquivo */}
+      {canSend && (
+        <input
+          ref={file}
+          type="file"
+          accept="application/pdf,.pdf"
+          hidden
+          onChange={(e) => {
+            send(e.target.files?.[0]);
+            e.target.value = "";
           }}
-          onDragLeave={() => setOver(false)}
-          onDrop={drop}
-          data-over={over}
-          className="flex flex-wrap items-center gap-x-6 gap-y-3 border border-dashed border-muted p-5 transition-[background-color,border-color] data-[over=true]:border-ink data-[over=true]:bg-sunken rounded-sm"
-        >
-          <p className="flex-1 basis-60 font-semibold">Arraste um PDF até aqui ou escolha um arquivo</p>
-          <label className={`${buttonClass()} cursor-pointer focus-within:outline-2`}>
-            <FileUp size={18} aria-hidden />
-            {upload.isPending ? "Enviando…" : "Enviar PDF"}
-            <input
-              type="file"
-              accept="application/pdf,.pdf"
-              className="sr-only"
-              disabled={upload.isPending}
-              onChange={(e) => {
-                send(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-          </label>
-          <p className="w-full text-sm text-muted">
-            Até 10 MB e 200 páginas, com texto selecionável. {PRIVACY_NOTICE}
+        />
+      )}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div>
+          <PageTitle>Biblioteca</PageTitle>
+          <p className="mt-1 text-muted">
+            {over ? "Solte o PDF para enviar." : "Seus PDFs são privados. Só a sua conta consegue abri-los."}
           </p>
         </div>
+        {canSend && !empty && picker}
+      </div>
+
+      {!canSend && (
+        <p className="rounded-sm bg-sunken px-4 py-3">
+          Conta de demonstração: os documentos já estão carregados e são somente leitura.
+        </p>
       )}
       <Alert>{problem || (upload.error && errorText(upload.error))}</Alert>
+      <Alert>{list.error && errorText(list.error)}</Alert>
 
-      <Panel>
-        <label className="block max-w-sm text-sm font-medium">
-          Buscar por nome
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="mt-1.5 min-h-11 w-full border border-line bg-canvas px-3 font-normal rounded-sm"
-          />
-        </label>
-
-        <div className="mt-4">
-          {list.isLoading && <Loading />}
-          <Alert>{list.error && errorText(list.error)}</Alert>
-          {list.data && items.length === 0 && (
-            <p className="py-4 text-muted">
-              {search
-                ? "Nenhum documento com esse nome."
-                : "Sua biblioteca está vazia. Envie o primeiro PDF para começar."}
-            </p>
+      {empty ? (
+        <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-muted p-6 md:p-10">
+          <p className="text-xl font-semibold tracking-tight">Sua biblioteca está vazia</p>
+          {canSend && (
+            <>
+              <p>Arraste um PDF até aqui ou escolha um arquivo para começar.</p>
+              {picker}
+              {limits}
+            </>
           )}
-          <ul className="divide-y divide-line">
-            {items.map((d) => (
-              <li key={d.id} className="flex items-start gap-3 py-4">
-                <FileText size={20} aria-hidden className="mt-0.5 shrink-0 text-muted" />
-                <div className="min-w-0 flex-1">
-                  <Link
-                    to={`/biblioteca/${d.id}`}
-                    className="font-semibold wrap-anywhere underline-offset-4 hover:underline"
-                  >
-                    {d.filename}
-                  </Link>
-                  <p className="mt-0.5 text-sm text-muted">
-                    {plural(d.page_count, "página", "páginas")}, {formatSize(d.size_bytes)},{" "}
+        </div>
+      ) : (
+        <>
+          <div className="relative max-w-md">
+            <Search size={16} aria-hidden className="absolute top-3.5 left-3 text-muted" />
+            <input
+              type="search"
+              aria-label="Procurar um documento"
+              placeholder="Procurar um documento"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="min-h-11 w-full rounded-sm bg-sunken pr-3 pl-9 placeholder:text-muted"
+            />
+          </div>
+
+          {list.isLoading && <Loading />}
+          {list.data && items.length === 0 && (
+            <p className="text-muted">Nenhum documento com esse nome.</p>
+          )}
+          {items.length > 0 && (
+            <ul className="divide-y divide-line border-y border-line">
+              {items.map((d) => (
+                <li
+                  key={d.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 py-3 md:grid-cols-[minmax(0,1fr)_16rem_12rem_7rem]"
+                >
+                  <div>
+                    <Link
+                      to={`/biblioteca/${d.id}`}
+                      className="font-medium wrap-anywhere underline-offset-4 hover:underline"
+                    >
+                      {d.filename}
+                    </Link>
+                    {d.status === "failed" && (
+                      <p className="mt-0.5 text-sm text-bad">{failureText(d)}</p>
+                    )}
+                  </div>
+                  <p className="text-sm text-muted max-md:col-start-1">
+                    {plural(d.page_count, "página", "páginas")}, {formatSize(d.size_bytes)}
+                  </p>
+                  <p className="text-sm text-muted max-md:col-start-1">
                     {formatDate(d.created_at)}
                   </p>
-                  {d.status === "failed" && (
-                    <p className="mt-1 text-sm text-bad">{failureText(d)}</p>
-                  )}
-                </div>
-                <StatusBadge status={d.status} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Panel>
+                  <span className="max-md:col-start-2 max-md:row-start-1 md:text-right">
+                    <StatusBadge status={d.status} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {canSend && limits}
+        </>
+      )}
     </div>
   );
 }

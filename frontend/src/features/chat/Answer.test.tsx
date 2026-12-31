@@ -61,4 +61,11 @@ describe("Answer", () => {
     fireEvent.click(within(notes()).getByRole("button", { name: "Abrir na página 4" }));
     expect(onOpen).toHaveBeenCalledWith(message.sources[0]);
   });
+
+  it("só anima o marca-texto quando a resposta acabou de chegar", () => {
+    const { container, rerender } = render(<Answer message={message} onOpen={vi.fn()} />);
+    expect(container.querySelector(".mark-sweep")).toBeNull();
+    rerender(<Answer message={message} onOpen={vi.fn()} fresh />);
+    expect(container.querySelector(".mark-sweep")?.textContent).toBe("em até 30 dias");
+  });
 });

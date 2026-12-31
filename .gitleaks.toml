@@ -2,5 +2,5 @@
 useDefault = true
 
 [allowlist]
-description = "Senha fictícia usada nos testes e nos exemplos da documentação"
-regexes = ['''frase-longa-123''']
+description = "Senha fictícia dos testes e soma SHA-256 de um arquivo da skill img2threejs"
+regexes = ['''frase-longa-123''', '''f7f3f725429d0fc4969514c3814e3c59e520ed6b4468555cc31a4d437eee04f8''']

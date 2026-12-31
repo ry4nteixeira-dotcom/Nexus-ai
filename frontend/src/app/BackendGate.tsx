@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Button } from "../components/ui";
 import { checkHealth, waitForBackend } from "../lib/api/health";
 
 type State = "connecting" | "waking" | "ready" | "unreachable";
@@ -41,13 +42,9 @@ export function BackendGate({ children, wrap = (status) => status }: Props) {
       {state === "unreachable" && (
         <>
           <p>O servidor não respondeu. Tente novamente em instantes.</p>
-          <button
-            type="button"
-            onClick={() => setRound((n) => n + 1)}
-            className="mt-4 rounded-md bg-action px-4 py-2 text-action-ink"
-          >
+          <Button className="mt-4" onClick={() => setRound((n) => n + 1)}>
             Tentar novamente
-          </button>
+          </Button>
         </>
       )}
     </div>,

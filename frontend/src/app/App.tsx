@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, Route, Routes } from "react-router";
 import { Shell } from "../components/Shell";
-import { Alert, Button, Loading } from "../components/ui";
+import { Alert, Button, Loading, Wordmark } from "../components/ui";
 import { AuthPage } from "../features/auth/AuthPage";
 import { ChatPage } from "../features/chat/ChatPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
@@ -62,7 +62,7 @@ export function App() {
     <BackendGate
       wrap={(status) => (
         <main className="min-h-dvh px-6 py-16 md:px-16">
-          <p className="text-2xl font-semibold">Nexus AI</p>
+          <Wordmark className="text-2xl" />
           <div className="mt-6">{status}</div>
         </main>
       )}

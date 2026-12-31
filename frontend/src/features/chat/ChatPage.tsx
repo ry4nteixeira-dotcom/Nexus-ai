@@ -1,72 +1,52 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MessageSquarePlus, SendHorizontal, Trash2 } from "lucide-react";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { MessageSquarePlus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { Alert, Button, buttonClass, Loading, PageTitle } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
-import type {
-  Conversation,
-  ConversationDetail,
-  Document,
-  Page,
-  Source,
-  User,
-} from "../../lib/api/types";
+import type { Conversation, Page, Source, User } from "../../lib/api/types";
 import { openDocument } from "../../lib/openSource";
-import { isPending } from "../library/status";
 import { Answer } from "./Answer";
+import { QuestionBox, Waiting } from "./QuestionBox";
+import { conversationQuery, useAsk, useDocuments } from "./useAsk";
 
-const SUGGESTIONS = [
-  "Quais prazos são citados?",
-  "Há multas ou penalidades?",
-  "Quais são as obrigações de cada parte?",
-];
+function ConversationList({ items, current }: { items: Conversation[]; current?: string }) {
+  return (
+    <ul className="-mx-2">
+      {items.map((c) => (
+        <li key={c.id}>
+          <Link
+            to={`/chat/${c.id}`}
+            aria-current={c.id === current ? "page" : undefined}
+            title={c.title}
+            className="flex min-h-11 items-center rounded-sm px-2 text-sm text-muted transition-colors hover:text-ink aria-[current=page]:bg-sunken aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+          >
+            <span className="truncate">{c.title}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function ChatPage({ user }: { user?: User }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const client = useQueryClient();
-  const [draft, setDraft] = useState("");
-  const [chosen, setChosen] = useState<string[]>([]);
   const [openError, setOpenError] = useState("");
+  const latest = useRef<HTMLDivElement>(null);
 
-  const documents = useQuery({
-    queryKey: ["documents", "chat"],
-    queryFn: () => api<Page<Document>>("/documents?limit=50"),
-    // enquanto houver documento na fila, a tela descobre sozinha quando ficar pronto
-    refetchInterval: (q) => (q.state.data?.items.some(isPending) ? 3000 : false),
-  });
+  const documents = useDocuments();
   const conversations = useQuery({
     queryKey: ["conversations"],
     queryFn: () => api<Page<Conversation>>("/conversations?limit=50"),
   });
-  const conversation = useQuery({
-    queryKey: ["conversation", id],
-    queryFn: () => api<ConversationDetail>(`/conversations/${id}`),
-    enabled: Boolean(id),
-  });
+  const conversation = useQuery({ ...conversationQuery(id), enabled: Boolean(id) });
 
   const ready = (documents.data?.items ?? []).filter((d) => d.status === "ready");
-
-  const send = useMutation({
-    mutationFn: async (content: string) => {
-      const target =
-        id ?? (await api<Conversation>("/conversations", { method: "POST" })).id;
-      const picked = chosen.filter((c) => ready.some((d) => d.id === c));
-      await api(`/conversations/${target}/messages`, {
-        method: "POST",
-        json: { content, document_ids: picked.length ? picked : null },
-      });
-      return target;
-    },
-    onSuccess: async (target, content) => {
-      await client.invalidateQueries({ queryKey: ["conversation", target] });
-      await client.invalidateQueries({ queryKey: ["conversations"] });
-      // só limpa quando a resposta chegou, e não apaga o que foi digitado depois
-      setDraft((current) => (current.trim() === content ? "" : current));
-      if (!id) navigate(`/chat/${target}`);
-    },
-  });
+  const ask = useAsk(id, ready);
+  const { send } = ask;
 
   const remove = useMutation({
     mutationFn: (target: string) => api(`/conversations/${target}`, { method: "DELETE" }),
@@ -75,18 +55,6 @@ export function ChatPage({ user }: { user?: User }) {
       navigate("/chat");
     },
   });
-
-  function submit(event?: FormEvent) {
-    event?.preventDefault();
-    if (draft.trim() && !send.isPending) send.mutate(draft.trim());
-  }
-
-  function onKey(event: KeyboardEvent) {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      submit();
-    }
-  }
 
   async function open(source: Source) {
     setOpenError("");
@@ -98,153 +66,136 @@ export function ChatPage({ user }: { user?: User }) {
   }
 
   const messages = id ? (conversation.data?.messages ?? []) : [];
+  const lastQuestion = messages.findLastIndex((m) => m.role === "user");
+  const past = conversations.data?.items ?? [];
+  // o marca-texto só se move na resposta que acabou de chegar
+  const fresh = Boolean(id) && (send.data === id || Boolean(location.state?.fresh));
+
+  // com mais de uma pergunta, a mais recente vem para o topo da tela
+  const several = send.isPending ? messages.length > 0 : lastQuestion > 0;
+  useEffect(() => {
+    if (several) latest.current?.scrollIntoView?.({ block: "start" });
+  }, [several, send.isPending, id, messages.length]);
 
   return (
-    <div>
-      {user?.is_demo && (
-        <p className="mb-4 bg-sunken px-4 py-3 text-sm">
-          Conta compartilhada: outras pessoas veem as conversas feitas aqui.
-        </p>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageTitle>Perguntar</PageTitle>
-        <div className="flex gap-2">
-          <Link to="/chat" className={buttonClass("quiet")}>
+    <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
+      <aside aria-label="Conversas" className="hidden lg:block">
+        <div className="sticky top-6">
+          <Link to="/chat" className={`${buttonClass("quiet")} w-full`}>
             <MessageSquarePlus size={18} aria-hidden /> Nova conversa
           </Link>
-          {id && !user?.is_demo && (
-            <Button
-              variant="quiet"
-              aria-label="Excluir conversa"
-              disabled={remove.isPending}
-              onClick={() => confirm("Excluir esta conversa?") && remove.mutate(id)}
-            >
-              <Trash2 size={18} aria-hidden />
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {(conversations.data?.items.length ?? 0) > 0 && (
-        <details className="mt-4 text-sm">
-          <summary className="min-h-9 cursor-pointer text-accent">Conversas anteriores</summary>
-          <ul className="mt-2 space-y-1">
-            {conversations.data!.items.map((c) => (
-              <li key={c.id}>
-                <Link
-                  to={`/chat/${c.id}`}
-                  aria-current={c.id === id ? "page" : undefined}
-                  className="inline-block min-h-9 py-1 underline-offset-4 hover:underline aria-[current=page]:font-semibold"
-                >
-                  {c.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      <div className="mt-6 space-y-5">
-        {conversation.isLoading && <Loading />}
-        <Alert>{conversation.error && errorText(conversation.error)}</Alert>
-        {messages.map((m) =>
-          m.role === "user" ? (
-            <h2 key={m.id} className="w-fit max-w-[85%] text-2xl font-semibold tracking-tight wrap-anywhere">
-              {m.content}
-            </h2>
-          ) : (
-            <Answer key={m.id} message={m} onOpen={open} />
-          ),
-        )}
-        {send.isPending && (
-          <div role="status">
-            <p className="w-fit max-w-[85%] text-2xl font-semibold wrap-anywhere">
-              {send.variables}
-            </p>
-            <p className="mt-3 animate-pulse text-muted">Procurando nos seus documentos…</p>
+          <div className="mt-4 max-h-[calc(100dvh-8rem)] overflow-x-hidden overflow-y-auto px-2">
+            {past.length > 0 ? (
+              <ConversationList items={past} current={id} />
+            ) : (
+              conversations.data && (
+                <p className="text-sm text-muted">Suas conversas ficam guardadas aqui.</p>
+              )
+            )}
           </div>
-        )}
-        <Alert>{openError}</Alert>
-      </div>
+        </div>
+      </aside>
 
-      {documents.isLoading ? (
-        <Loading />
-      ) : ready.length === 0 ? (
-        <div className="mt-10 max-w-md">
-          <p className="mb-4">
-            Para perguntar, é preciso ter pelo menos um documento pronto na biblioteca.
+      <div className="flex min-h-[calc(100dvh-10.5rem)] min-w-0 flex-col md:min-h-[calc(100dvh-8.5rem)]">
+        {user?.is_demo && (
+          <p className="mb-4 rounded-sm bg-sunken px-4 py-3 text-sm">
+            Conta compartilhada: outras pessoas veem as conversas feitas aqui.
           </p>
-          <Link to="/biblioteca" className={buttonClass()}>
-            Ir para a biblioteca
-          </Link>
-        </div>
-      ) : (
-        <form
-          onSubmit={submit}
-          className="mt-8 space-y-3 rounded-xl bg-sunken p-4"
-        >
-          {!id && (
-            <ul aria-label="Sugestões" className="flex flex-wrap gap-2">
-              {SUGGESTIONS.map((text) => (
-                <li key={text}>
-                  <button
-                    type="button"
-                    onClick={() => setDraft(text)}
-                    className="min-h-9 border border-line px-3 text-sm transition-[border-color] hover:border-ink rounded-sm"
-                  >
-                    {text}
-                  </button>
-                </li>
-              ))}
-            </ul>
+        )}
+
+        <div className="mb-6 flex flex-wrap items-start gap-x-4 lg:hidden">
+          {past.length > 0 && (
+            <details className="min-w-0 flex-1 basis-36 text-sm">
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4">
+                Conversas anteriores
+              </summary>
+              <div className="max-h-64 overflow-x-hidden overflow-y-auto px-2">
+                <ConversationList items={past} current={id} />
+              </div>
+            </details>
           )}
-          <details className="text-sm">
-            <summary className="min-h-9 cursor-pointer">
-              {chosen.length
-                ? `Perguntando em ${chosen.length} de ${ready.length} documentos`
-                : "Perguntando em todos os documentos"}
-            </summary>
-            <fieldset className="mt-2 space-y-1">
-              <legend className="sr-only">Limitar a estes documentos</legend>
-              {ready.map((d) => (
-                <label key={d.id} className="flex min-h-9 items-center gap-2 wrap-anywhere">
-                  <input
-                    type="checkbox"
-                    checked={chosen.includes(d.id)}
-                    disabled={!chosen.includes(d.id) && chosen.length >= 20}
-                    onChange={(e) =>
-                      setChosen(
-                        e.target.checked ? [...chosen, d.id] : chosen.filter((c) => c !== d.id),
-                      )
-                    }
-                  />
-                  {d.filename}
-                </label>
-              ))}
-            </fieldset>
-          </details>
-          <label htmlFor="question" className="sr-only">
-            Sua pergunta
-          </label>
-          <textarea
-            id="question"
-            rows={3}
-            maxLength={1000}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={onKey}
-            placeholder="Ex.: Qual é o prazo de pagamento?"
-            className="w-full resize-y border border-line bg-canvas p-3 rounded-sm"
-          />
-          <Alert>{send.error && errorText(send.error)}</Alert>
-          <div className="flex flex-wrap items-center gap-4">
-            <Button type="submit" disabled={send.isPending || !draft.trim()}>
-              <SendHorizontal size={16} aria-hidden /> Perguntar
-            </Button>
-            <p className="text-sm text-muted">Confira sempre a página citada.</p>
+          {id && (
+            <Link to="/chat" className={buttonClass("quiet")}>
+              <MessageSquarePlus size={18} aria-hidden /> Nova conversa
+            </Link>
+          )}
+        </div>
+
+        {id ? (
+          <h1 className="sr-only">{conversation.data?.title ?? "Conversa"}</h1>
+        ) : (
+          !send.isPending && (
+            <div className="mb-6">
+              <PageTitle>O que você quer conferir?</PageTitle>
+              <p className="mt-2 text-muted">
+                A resposta vem com o trecho e a página de onde saiu.
+              </p>
+            </div>
+          )
+        )}
+
+        <div>
+          {conversation.isLoading && <Loading />}
+          <Alert>{conversation.error && errorText(conversation.error)}</Alert>
+          {messages.map((m, index) =>
+            m.role === "user" ? (
+              <div
+                key={m.id}
+                ref={index === lastQuestion && !send.isPending ? latest : undefined}
+                className="mb-5 scroll-mt-6 not-first:mt-10 not-first:border-t not-first:border-line not-first:pt-8"
+              >
+                <h2 className="max-w-[40ch] text-2xl font-semibold tracking-tight wrap-anywhere">
+                  {m.content}
+                </h2>
+              </div>
+            ) : (
+              <Answer
+                key={m.id}
+                message={m}
+                onOpen={open}
+                fresh={fresh && index === messages.length - 1}
+              />
+            ),
+          )}
+          {send.isPending && (
+            <div ref={latest} className="min-h-40 scroll-mt-6 not-first:mt-10 not-first:border-t not-first:border-line not-first:pt-8">
+              <Waiting question={send.variables} />
+            </div>
+          )}
+          <Alert>{openError}</Alert>
+        </div>
+
+        {documents.isLoading ? (
+          <Loading />
+        ) : ready.length === 0 ? (
+          <div className="mt-6 max-w-md">
+            <p className="mb-4">
+              Para perguntar, é preciso ter pelo menos um documento pronto na biblioteca.
+            </p>
+            <Link to="/biblioteca" className={buttonClass()}>
+              Ir para a biblioteca
+            </Link>
           </div>
-        </form>
-      )}
+        ) : (
+          <div className={id ? "sticky bottom-0 z-10 -mx-4 mt-auto bg-canvas px-4 pt-4 pb-2 md:-mx-6 md:px-6" : ""}>
+            <QuestionBox ask={ask} suggest={!id} />
+            <div className="mt-2 flex min-h-6 items-center justify-between gap-4 px-1 text-sm text-muted">
+              <p>Confira sempre a página citada.</p>
+              {id && !user?.is_demo && (
+                <Button
+                  variant="danger"
+                  className="border-transparent px-2! text-muted! hover:text-bad!"
+                  aria-label="Excluir conversa"
+                  disabled={remove.isPending}
+                  onClick={() => confirm("Excluir esta conversa?") && remove.mutate(id)}
+                >
+                  <Trash2 size={16} aria-hidden /> Excluir
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
