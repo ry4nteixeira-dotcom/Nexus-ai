@@ -9,7 +9,7 @@ SECRET = "s" * 32
 
 
 def make(env="production"):
-    app = create_app(Settings(_env_file=None, env=env, proxy_secret=SECRET))
+    app = create_app(Settings(_env_file=None, env=env, proxy_secret=SECRET, app_origin="https://app.example"))
 
     @app.get("/api/v1/ip")
     def ip(request: Request):

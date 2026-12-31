@@ -1,8 +1,13 @@
 from fastapi import FastAPI
+from sqlalchemy.orm import sessionmaker
 
+from app.auth.router import router as auth_router
+from app.core.body_limit import BodyLimit
 from app.core.config import Settings
+from app.core.db import make_engine
 from app.core.errors import install_error_handling, install_request_id
-from app.core.proxy import install_proxy_guard
+from app.core.proxy import install_origin_check, install_proxy_guard
+from app.core.ratelimit import RateLimiter
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -17,7 +22,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/api/v1/openapi.json" if dev else None,
     )
     app.state.settings = settings
+    app.state.engine = make_engine(settings.database_url) if settings.database_url else None
+    app.state.sessions = (
+        sessionmaker(app.state.engine, expire_on_commit=False) if app.state.engine else None
+    )
+    app.state.limiter = RateLimiter()
+
     install_error_handling(app)
+    # O último middleware adicionado é o primeiro a ver o pedido.
+    app.add_middleware(BodyLimit)
+    install_origin_check(app, settings)
     install_proxy_guard(app, settings)
     install_request_id(app)
 
@@ -25,4 +39,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health():
         return {"status": "ok"}
 
+    app.include_router(auth_router, prefix="/api/v1")
     return app

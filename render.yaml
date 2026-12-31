@@ -13,6 +13,8 @@ services:
     healthCheckPath: /api/v1/health
     autoDeployTrigger: checksPass
     envVars:
+      - key: UV_VERSION
+        value: 0.11.32
       - key: ENV
         value: production
       - key: APP_ORIGIN

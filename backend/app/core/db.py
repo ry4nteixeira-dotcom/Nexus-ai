@@ -1,9 +1,11 @@
-from sqlalchemy import Engine, create_engine
+from datetime import datetime
+
+from sqlalchemy import DateTime, Engine, create_engine
 from sqlalchemy.orm import DeclarativeBase
 
 
 class Base(DeclarativeBase):
-    pass
+    type_annotation_map = {datetime: DateTime(timezone=True)}
 
 
 def sqlalchemy_url(url: str) -> str:

@@ -97,3 +97,23 @@ describe("proxy /api", () => {
     expect(upstream).not.toHaveBeenCalled();
   });
 });
+
+describe("cabeçalhos das respostas da API", () => {
+  it("protege a resposta repassada e não deixa guardar em cache", async () => {
+    const env = {
+      BACKEND_URL: "https://api.example",
+      PROXY_SECRET: "s",
+      ASSETS: { fetch: async () => new Response() },
+    };
+    const response = await handleRequest(
+      new Request("https://app.example/api/v1/auth/me"),
+      env,
+      async () => new Response("{}", { status: 200, headers: { "set-cookie": "a=1" } }),
+    );
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(response.headers.get("strict-transport-security")).toContain("max-age=");
+    expect(response.headers.get("set-cookie")).toBe("a=1");
+  });
+});

@@ -2,7 +2,20 @@
 name = "nexus-api"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = ["fastapi", "uvicorn[standard]", "pydantic-settings", "sqlalchemy", "psycopg[binary]", "alembic"]
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic-settings",
+    "sqlalchemy",
+    "psycopg[binary]",
+    "alembic",
+    "pwdlib[argon2]>=0.4.2",
+    "python-multipart>=0.0.37",
+    "pypdfium2>=5.16.1",
+    "pgvector>=0.5.1",
+    "httpx>=0.29.0",
+    "boto3>=1.45.11",
+]
 
 [dependency-groups]
 dev = [
@@ -10,6 +23,7 @@ dev = [
     "ruff",
     "pip-audit",
     "httpx2>=2.18.4",
+    "reportlab>=5.2.0",
 ]
 
 [tool.pytest.ini_options]

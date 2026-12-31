@@ -6,6 +6,14 @@ export interface Env {
 
 type Fetch = (request: Request) => Promise<Response>;
 
+// O arquivo _headers só vale para os arquivos estáticos; a API precisa dos seus.
+const API_HEADERS = {
+  "cache-control": "no-store",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+};
+
 export async function handleRequest(
   request: Request,
   env: Env,
@@ -23,7 +31,7 @@ export async function handleRequest(
   if (clientIp) headers.set("x-client-ip", clientIp);
 
   try {
-    return await fetchFn(
+    const upstream = await fetchFn(
       new Request(new URL(url.pathname + url.search, env.BACKEND_URL), {
         method: request.method,
         headers,
@@ -32,6 +40,9 @@ export async function handleRequest(
         duplex: "half", // exigido para repassar o corpo em streaming
       } as RequestInit),
     );
+    const response = new Response(upstream.body, upstream);
+    for (const [name, value] of Object.entries(API_HEADERS)) response.headers.set(name, value);
+    return response;
   } catch (error) {
     // Sem cabeçalhos no log: eles carregam o segredo do proxy.
     console.error("falha ao repassar para o backend:", String(error));
@@ -43,7 +54,7 @@ export async function handleRequest(
           request_id: crypto.randomUUID().slice(0, 12),
         },
       },
-      { status: 503 },
+      { status: 503, headers: API_HEADERS },
     );
   }
 }

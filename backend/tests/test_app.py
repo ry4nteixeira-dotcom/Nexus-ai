@@ -56,7 +56,7 @@ def test_production_requires_strong_proxy_secret(secret):
 
 
 def test_docs_disabled_in_production():
-    app = create_app(settings(env="production", proxy_secret="x" * 32))
+    app = create_app(settings(env="production", proxy_secret="x" * 32, app_origin="https://a.example"))
     assert app.docs_url is None and app.openapi_url is None
 
 
@@ -77,3 +77,8 @@ def test_startup_error_does_not_print_secrets():
     with pytest.raises(ValidationError) as error:
         settings(env="production", database_url="postgresql://u:SENHA@h/db")
     assert "SENHA" not in str(error.value)
+
+
+def test_production_requires_app_origin():
+    with pytest.raises(ValueError, match="APP_ORIGIN"):
+        settings(env="production", proxy_secret="x" * 32)

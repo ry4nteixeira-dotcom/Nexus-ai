@@ -1,0 +1,73 @@
+from fastapi import APIRouter, Request, Response
+
+from app.auth import service
+from app.auth.schemas import LoginIn, NameIn, PasswordIn, RegisterIn, UserOut
+from app.core.deps import Db, Me, forbid_demo, session_cookie
+
+router = APIRouter()
+
+
+def _start_session(request: Request, response: Response, db, user) -> UserOut:
+    settings = request.app.state.settings
+    token = service.open_session(db, user.id)
+    response.set_cookie(
+        session_cookie(settings.env),
+        token,
+        max_age=int(service.SESSION_TTL.total_seconds()),
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=settings.env != "development",
+    )
+    is_demo = user.email == settings.demo_user_email
+    return UserOut(id=user.id, name=user.name, email=user.email, is_demo=is_demo)
+
+
+@router.post("/auth/register", status_code=201)
+def register(body: RegisterIn, request: Request, response: Response, db: Db) -> UserOut:
+    settings = request.app.state.settings
+    request.app.state.limiter.hit(("register", request.state.client_ip), 3, 3600)
+    # O e-mail da demonstração é reservado: só o script de carga o cria.
+    if settings.env != "development" and body.email == settings.demo_user_email:
+        raise service.email_taken()
+    user = service.register(db, body.name, body.email, body.password, settings.max_users)
+    return _start_session(request, response, db, user)
+
+
+@router.post("/auth/login")
+def login(body: LoginIn, request: Request, response: Response, db: Db) -> UserOut:
+    limiter = request.app.state.limiter
+    ip = request.state.client_ip
+    limiter.hit(("login-ip", ip), 20, 900)  # contra testar muitos e-mails
+    limiter.hit(("login", ip, body.email), 5, 900)
+    user = service.authenticate(db, body.email, body.password)
+    limiter.reset(("login", ip, body.email))
+    return _start_session(request, response, db, user)
+
+
+@router.post("/auth/logout", status_code=204)
+def logout(request: Request, response: Response, user: Me, db: Db) -> None:
+    env = request.app.state.settings.env
+    service.close_session(db, user.session_id)
+    response.delete_cookie(
+        session_cookie(env), path="/", httponly=True, samesite="lax", secure=env != "development"
+    )
+
+
+@router.get("/auth/me")
+def me(user: Me) -> UserOut:
+    return UserOut(id=user.id, name=user.name, email=user.email, is_demo=user.is_demo)
+
+
+@router.patch("/account")
+def rename(body: NameIn, user: Me, db: Db) -> UserOut:
+    service.change_name(db, user.id, body.name)
+    return UserOut(id=user.id, name=body.name, email=user.email, is_demo=user.is_demo)
+
+
+@router.post("/account/password", status_code=204)
+def password(body: PasswordIn, user: Me, db: Db) -> None:
+    forbid_demo(user)
+    service.change_password(
+        db, user.id, user.session_id, body.current_password, body.new_password
+    )

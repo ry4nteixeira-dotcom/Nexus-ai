@@ -11,13 +11,20 @@ logger = logging.getLogger("nexus")
 HTTP_ERRORS = {
     404: ("NOT_FOUND", "Recurso não encontrado."),
     405: ("METHOD_NOT_ALLOWED", "Método não permitido."),
+    413: ("FILE_TOO_LARGE", "O arquivo excede 10 MB."),
 }
 
 
 class AppError(Exception):
-    def __init__(self, status: int, code: str, message: str):
+    def __init__(self, status: int, code: str, message: str, retry_after: int | None = None):
         super().__init__(message)
         self.status, self.code, self.message = status, code, message
+        self.retry_after = retry_after
+
+
+def not_found() -> AppError:
+    """A mesma resposta para recurso ausente e alheio."""
+    return AppError(404, "NOT_FOUND", "Recurso não encontrado.")
 
 
 def error_response(request: Request, status: int, code: str, message: str) -> JSONResponse:
@@ -28,7 +35,10 @@ def error_response(request: Request, status: int, code: str, message: str) -> JS
 def install_error_handling(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def app_error(request: Request, exc: AppError):
-        return error_response(request, exc.status, exc.code, exc.message)
+        response = error_response(request, exc.status, exc.code, exc.message)
+        if exc.retry_after:
+            response.headers["Retry-After"] = str(exc.retry_after)
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
