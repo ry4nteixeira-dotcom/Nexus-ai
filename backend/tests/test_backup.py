@@ -56,3 +56,24 @@ def test_short_passphrase_is_refused(owner, tmp_path):
 def test_restore_refuses_a_database_that_is_not_empty(saved, owner):
     with pytest.raises(backup.BackupError, match="vazio"):
         backup.restore(saved, owner, PASSPHRASE)
+
+
+def test_the_command_reads_the_addresses_as_the_providers_give_them(
+    owner_url, marina, tmp_path, monkeypatch
+):
+    """O caminho que o GitHub executa: endereço em texto, com postgresql://."""
+    target = str(tmp_path / "copia.dump.gpg")
+    monkeypatch.setenv("BACKUP_PASSPHRASE", PASSPHRASE)
+    monkeypatch.setenv("BACKUP_DATABASE_URL", owner_url)
+    monkeypatch.setenv("CHECK_DATABASE_URL", owner_url)
+    backup.main(["make", target])
+    backup.main(["check", target])
+
+
+def test_a_malformed_address_is_reported_without_showing_it(tmp_path, monkeypatch):
+    monkeypatch.setenv("BACKUP_PASSPHRASE", PASSPHRASE)
+    monkeypatch.setenv("BACKUP_DATABASE_URL", "isto-nao-e-um-endereco-segredo123")
+    with pytest.raises(SystemExit) as error:
+        backup.main(["make", str(tmp_path / "c.gpg")])
+    assert "BACKUP_DATABASE_URL" in str(error.value)
+    assert "segredo123" not in str(error.value)

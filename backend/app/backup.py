@@ -20,7 +20,8 @@ from pathlib import Path
 
 import psycopg
 from psycopg import sql
-from sqlalchemy.engine import URL
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.exc import ArgumentError
 
 from app.core.db import sqlalchemy_url
 
@@ -171,7 +172,12 @@ def _url(variable: str) -> URL:
     value = os.environ.get(variable)
     if not value:
         raise BackupError(f"Variável ausente: {variable}.")
-    return sqlalchemy_url(value)
+    try:
+        # espaços e quebras de linha costumam vir junto ao colar
+        return make_url(sqlalchemy_url(value.strip()))
+    except (ArgumentError, ValueError):
+        # sem o valor nem o erro original: os dois carregam a senha
+        raise BackupError(f"{variable} não é um endereço de banco válido.") from None
 
 
 def main(arguments: list[str]) -> None:
