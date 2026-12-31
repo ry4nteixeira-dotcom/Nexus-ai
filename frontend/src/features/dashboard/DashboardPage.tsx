@@ -1,16 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  BookOpenCheck,
   CircleAlert,
   CircleCheck,
   FileUp,
-  Files,
   MessageSquare,
-  MessagesSquare,
-  Quote,
-  type LucideIcon,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 import { useId } from "react";
 import { Link } from "react-router";
 import { Alert, buttonClass, Loading, PageTitle, Panel } from "../../components/ui";
@@ -18,47 +12,26 @@ import { api, errorText } from "../../lib/api/client";
 import type { Dashboard, Meter, User } from "../../lib/api/types";
 import { formatDate, plural } from "../../lib/format";
 import { AreaChart } from "./AreaChart";
-import { Ring } from "./Ring";
 
 const ACTIVITY = {
-  document_uploaded: { label: "Enviado", icon: FileUp, tone: "text-blue" },
-  document_ready: { label: "Pronto para perguntas", icon: CircleCheck, tone: "text-teal" },
-  document_failed: { label: "Falhou no processamento", icon: CircleAlert, tone: "text-coral" },
-  conversation_updated: { label: "Conversa", icon: MessageSquare, tone: "text-violet" },
+  document_uploaded: { label: "Enviado", icon: FileUp, tone: "text-info" },
+  document_ready: { label: "Pronto para perguntas", icon: CircleCheck, tone: "text-ok" },
+  document_failed: { label: "Falhou no processamento", icon: CircleAlert, tone: "text-bad" },
+  conversation_updated: { label: "Conversa", icon: MessageSquare, tone: "text-muted" },
 };
 
-type CardProps = {
-  title: string;
-  value: string | number;
-  hint: string;
-  icon: LucideIcon;
-  tint: string;
-  chip: string;
-};
+type StatProps = { title: string; value: string | number; hint: string };
 
-function StatCard({ title, value, hint, icon: Icon, tint, chip }: CardProps) {
+function Stat({ title, value, hint }: StatProps) {
   const id = useId();
-  const reduced = useReducedMotion();
   return (
-    <motion.div
-      role="group"
-      aria-labelledby={id}
-      initial={reduced ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className={`rounded-2xl border border-line p-4 ${tint}`}
-    >
-      <div className="flex items-center gap-2">
-        <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${chip}`}>
-          <Icon size={16} aria-hidden />
-        </span>
-        <p id={id} className="text-sm font-semibold">
-          {title}
-        </p>
-      </div>
-      <p className="mt-3 text-3xl font-bold tracking-tight">{value}</p>
-      <p className="mt-1 text-xs text-muted">{hint}</p>
-    </motion.div>
+    <div role="group" aria-labelledby={id} className="min-w-0 py-4 a:sm:px-5 a:sm:first:pl-0 b:px-5">
+      <p id={id} className="text-sm text-muted">
+        {title}
+      </p>
+      <p className="mt-1 text-4xl font-semibold tracking-tight a:text-5xl">{value}</p>
+      <p className="mt-1 text-sm text-muted">{hint}</p>
+    </div>
   );
 }
 
@@ -75,7 +48,7 @@ function QuotaBar({ label, meter }: { label: string; meter: Meter }) {
         aria-label={label}
         value={meter.used}
         max={meter.limit}
-        className="mt-1.5 block h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-violet [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-violet"
+        className="mt-1.5 block h-1.5 w-full overflow-hidden [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-accent"
       />
     </div>
   );
@@ -93,7 +66,7 @@ function FirstSteps() {
       <ol className="grid gap-5 md:grid-cols-3">
         {STEPS.map(([title, text], index) => (
           <li key={title} className="flex gap-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lavender text-sm font-bold text-violet">
+            <span className="grid size-8 shrink-0 place-items-center bg-mark text-sm font-semibold text-mark-ink">
               {index + 1}
             </span>
             <div>
@@ -124,13 +97,13 @@ export function DashboardPage({ user }: { user: User }) {
   const answered = answers.with_source + answers.refused;
 
   const statuses = [
-    { label: "Prontos", value: documents.ready, color: "#008a7e" },
-    { label: "Em processamento", value: documents.pending, color: "#3d7be0" },
-    { label: "Com falha", value: documents.failed, color: "#c24f1c" },
+    { label: "Prontos", value: documents.ready, color: "var(--ok)" },
+    { label: "Em processamento", value: documents.pending, color: "var(--info)" },
+    { label: "Com falha", value: documents.failed, color: "var(--bad)" },
   ];
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <PageTitle>Olá, {user.name}</PageTitle>
@@ -152,32 +125,15 @@ export function DashboardPage({ user }: { user: User }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+      <div className="grid grid-cols-2 a:border-y a:border-ink a:sm:divide-x a:sm:divide-line lg:grid-cols-4 b:rounded-xl b:bg-surface">
+        <Stat
           title="Documentos prontos"
           value={documents.ready}
           hint={`${plural(documents.total, "documento", "documentos")} no total`}
-          icon={Files}
-          tint="bg-tint-violet"
-          chip="bg-lavender text-violet"
         />
-        <StatCard
-          title="Páginas indexadas"
-          value={data.pages}
-          hint="Disponíveis para busca"
-          icon={BookOpenCheck}
-          tint="bg-tint-blue"
-          chip="bg-blue/15 text-blue-text"
-        />
-        <StatCard
-          title="Perguntas em 14 dias"
-          value={asked}
-          hint={`${data.quota.questions.used} hoje`}
-          icon={MessagesSquare}
-          tint="bg-tint-teal"
-          chip="bg-teal/15 text-teal"
-        />
-        <StatCard
+        <Stat title="Páginas indexadas" value={data.pages} hint="Disponíveis para busca" />
+        <Stat title="Perguntas em 14 dias" value={asked} hint={`${data.quota.questions.used} hoje`} />
+        <Stat
           title="Respostas com fonte"
           value={answered ? `${Math.round((answers.with_source / answered) * 100)}%` : "–"}
           hint={
@@ -185,28 +141,27 @@ export function DashboardPage({ user }: { user: User }) {
               ? `${plural(answers.refused, "recusa", "recusas")} por falta de evidência`
               : "Ainda sem respostas"
           }
-          icon={Quote}
-          tint="bg-tint-coral"
-          chip="bg-coral/15 text-coral"
         />
       </div>
 
       {documents.total === 0 && <FirstSteps />}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-8 lg:grid-cols-3 b:gap-4">
         <Panel title="Perguntas por dia" className="lg:col-span-2">
           <AreaChart days={data.usage} />
         </Panel>
         <Panel title="Situação dos documentos">
-          <ul className="space-y-3">
+          <div aria-hidden className="flex h-3 gap-0.5 bg-sunken">
+            {statuses.map((s) =>
+              s.value ? <span key={s.label} style={{ flex: s.value, background: s.color }} /> : null,
+            )}
+          </div>
+          <ul className="mt-3 divide-y divide-line">
             {statuses.map((s) => (
-              <li key={s.label} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2">
-                <span aria-hidden className="size-3 rounded-sm" style={{ background: s.color }} />
-                <span className="flex-1 text-sm">
-                  <span className="font-semibold">{s.label}</span>{" "}
-                  <span className="text-muted">{s.value}</span>
-                </span>
-                <Ring value={s.value} total={documents.total} color={s.color} />
+              <li key={s.label} className="flex items-center gap-3 py-2.5 text-sm">
+                <span aria-hidden className="size-2.5" style={{ background: s.color }} />
+                <span className="flex-1">{s.label}</span>
+                <span className="font-semibold">{s.value}</span>
               </li>
             ))}
           </ul>

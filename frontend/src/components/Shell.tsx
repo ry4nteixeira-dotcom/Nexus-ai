@@ -12,7 +12,7 @@ import type { FormEvent, ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
 import { api } from "../lib/api/client";
 import type { Conversation, Document, Page, User } from "../lib/api/types";
-import { buttonClass, Logo } from "./ui";
+import { buttonClass, Wordmark } from "./ui";
 
 const LINKS = [
   { to: "/", label: "Início", icon: LayoutDashboard },
@@ -22,24 +22,18 @@ const LINKS = [
 ];
 
 const item =
-  "flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-lavender";
-const DOTS = ["#4fd1c5", "#8b7bff", "#ff8a5b", "#6aa8ff"];
+  "flex min-h-11 items-center gap-2 px-3 text-sm whitespace-nowrap transition-colors duration-150";
 
 function Recent({ title, items }: { title: string; items: { id: string; to: string; label: string }[] }) {
   if (items.length === 0) return null;
   return (
-    <div className="mt-7 hidden md:block">
-      <p className="px-3 text-xs text-surface/60">{title}</p>
+    <div className="mt-8 hidden a:hidden md:block">
+      <p className="px-3 text-xs text-muted">{title}</p>
       <ul className="mt-1">
-        {items.map((entry, index) => (
+        {items.map((entry) => (
           <li key={entry.id}>
-            <Link to={entry.to} className={`${item} text-surface/85 hover:bg-navy-soft`}>
-              <span
-                aria-hidden
-                className="size-2 shrink-0 rounded-full"
-                style={{ background: DOTS[index % DOTS.length] }}
-              />
-              <span className="truncate">{entry.label}</span>
+            <Link to={entry.to} className="block truncate rounded-md px-3 py-1.5 text-sm text-muted hover:bg-sunken hover:text-ink">
+              {entry.label}
             </Link>
           </li>
         ))}
@@ -74,33 +68,33 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="min-h-dvh pb-16 b:md:grid b:md:grid-cols-[15rem_minmax(0,1fr)]">
       <a
         href="#content"
-        className="sr-only z-30 rounded bg-surface px-3 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+        className="sr-only z-30 bg-surface px-3 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
       >
         Pular para o conteúdo
       </a>
-      <header className="relative bg-navy px-3 py-4 text-surface md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:overflow-y-auto md:py-6">
-        <div className="flex items-center gap-3 px-2">
-          <Logo />
-          <div>
-            <p className="font-display text-xl leading-none">NEXUS AI</p>
-            <p className="mt-1 text-xs text-surface/65">Knowledge, connected.</p>
-          </div>
+      <header className="relative px-3 py-3 a:border-b a:border-ink a:md:flex a:md:items-center a:md:gap-8 a:md:px-10 b:bg-surface b:md:sticky b:md:top-0 b:md:flex b:md:h-dvh b:md:flex-col b:md:overflow-y-auto b:md:py-6">
+        <div className="px-3">
+          <Wordmark />
         </div>
-        <nav aria-label="Principal" className="mt-4 md:mt-8">
-          <ul className="grid grid-cols-4 gap-1 md:flex md:flex-col">
+        <nav aria-label="Principal" className="mt-3 a:md:mt-0 b:md:mt-8">
+          <ul className="grid grid-cols-4 gap-1 md:flex b:md:flex-col">
             {LINKS.map(({ to, label, icon: Icon }) => (
               <li key={to} className="min-w-0">
                 <NavLink
                   to={to}
                   end={to === "/"}
                   className={({ isActive }) =>
-                    `${item} min-h-11 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:px-0 max-md:py-1.5 max-md:text-[0.7rem] ${isActive ? "bg-navy-soft font-semibold md:shadow-[inset_3px_0_0_#8b7bff]" : "text-surface/80 hover:bg-navy-soft"}`
+                    `${item} max-md:flex-col max-md:justify-center max-md:gap-1 max-md:px-0 max-md:py-1.5 max-md:text-xs b:rounded-lg ${
+                      isActive
+                        ? "font-semibold a:underline a:decoration-mark a:decoration-4 a:underline-offset-8 b:bg-sunken"
+                        : "text-muted hover:text-ink"
+                    }`
                   }
                 >
-                  <Icon size={18} aria-hidden />
+                  <Icon size={17} aria-hidden className="a:md:hidden" />
                   {label}
                 </NavLink>
               </li>
@@ -123,26 +117,20 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
             label: c.title,
           }))}
         />
-        <div className="flex items-center gap-3 border-surface/10 px-2 max-md:absolute max-md:top-4 max-md:right-2 md:mt-auto md:border-t md:pt-4">
-          <span
-            aria-hidden
-            className="hidden size-9 shrink-0 place-items-center rounded-full bg-violet text-sm font-semibold md:grid"
-          >
-            {user.name.slice(0, 1).toUpperCase()}
-          </span>
-          <div className="hidden min-w-0 flex-1 md:block">
+        <div className="flex items-center gap-3 max-md:absolute max-md:top-2 max-md:right-2 a:md:ml-auto b:md:mt-auto b:md:border-t b:md:border-line b:md:pt-4">
+          <div className="hidden min-w-0 flex-1 px-3 md:block a:text-right">
             <p className="truncate text-sm font-semibold">{user.name}</p>
-            <p className="truncate text-xs text-surface/60">{user.email}</p>
+            <p className="truncate text-xs text-muted">{user.email}</p>
           </div>
-          <button type="button" onClick={() => logout.mutate()} className={`${item} hover:bg-navy-soft`}>
-            <LogOut size={18} aria-hidden />
+          <button type="button" onClick={() => logout.mutate()} className={`${item} text-muted hover:text-ink`}>
+            <LogOut size={17} aria-hidden />
             <span className="md:sr-only">Sair</span>
           </button>
         </div>
       </header>
 
       <div className="min-w-0">
-        <div className="hidden items-center justify-between gap-4 border-b border-line bg-surface px-10 py-3 md:flex">
+        <div className="mx-auto hidden max-w-6xl items-center justify-between gap-4 px-10 pt-5 md:flex">
           <form role="search" onSubmit={search} className="relative w-full max-w-sm">
             <Search size={16} aria-hidden className="absolute top-3.5 left-3 text-muted" />
             <input
@@ -150,14 +138,14 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
               type="search"
               aria-label="Procurar um documento"
               placeholder="Procurar um documento"
-              className="min-h-11 w-full rounded-lg border border-line bg-canvas pr-3 pl-9 text-sm focus-visible:outline-2 focus-visible:outline-violet"
+              className="min-h-11 w-full bg-sunken pr-3 pl-9 text-sm a:rounded-sm b:rounded-lg"
             />
           </form>
           <Link to="/chat" className={buttonClass()}>
             <Plus size={18} aria-hidden /> Nova pergunta
           </Link>
         </div>
-        <main id="content" className="min-w-0 px-4 py-7 md:px-10 md:py-9">
+        <main id="content" className="mx-auto max-w-6xl min-w-0 px-4 py-7 md:px-10 md:py-9">
           {children}
         </main>
       </div>

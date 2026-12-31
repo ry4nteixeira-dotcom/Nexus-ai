@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, FileUp, UploadCloud } from "lucide-react";
+import { FileText, FileUp } from "lucide-react";
 import { useState, type DragEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
@@ -19,7 +19,7 @@ import { fileProblem } from "./upload";
 export function StatusBadge({ status }: { status: Document["status"] }) {
   return (
     <span
-      className={`inline-block shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS[status].tone}`}
+      className={`inline-block shrink-0 text-sm font-semibold ${STATUS[status].tone}`}
     >
       {STATUS[status].label}
     </span>
@@ -67,14 +67,14 @@ export function LibraryPage({ user }: { user: User }) {
   const items = list.data?.items ?? [];
 
   return (
-    <div className="max-w-6xl space-y-6">
+    <div className="space-y-6">
       <div>
         <PageTitle>Biblioteca</PageTitle>
         <p className="mt-1 text-muted">Seus PDFs são privados. Só a sua conta consegue abri-los.</p>
       </div>
 
       {user.is_demo ? (
-        <p className="rounded-xl bg-lavender px-4 py-3">
+        <p className="bg-sunken px-4 py-3">
           Conta de demonstração: os documentos já estão carregados e são somente leitura.
         </p>
       ) : (
@@ -86,12 +86,9 @@ export function LibraryPage({ user }: { user: User }) {
           onDragLeave={() => setOver(false)}
           onDrop={drop}
           data-over={over}
-          className="flex flex-col items-center rounded-2xl border-2 border-dashed border-violet/30 bg-tint-violet px-5 py-8 text-center transition-colors data-[over=true]:border-violet data-[over=true]:bg-lavender"
+          className="flex flex-wrap items-center gap-x-6 gap-y-3 border border-dashed border-muted p-5 transition-[background-color,border-color] data-[over=true]:border-ink data-[over=true]:bg-sunken a:rounded-sm b:rounded-xl"
         >
-          <span className="mb-3 grid size-12 place-items-center rounded-full bg-surface text-violet shadow-sm">
-            <UploadCloud size={22} aria-hidden />
-          </span>
-          <p className="mb-4 font-semibold">Arraste um PDF até aqui ou escolha um arquivo</p>
+          <p className="flex-1 basis-60 font-semibold">Arraste um PDF até aqui ou escolha um arquivo</p>
           <label className={`${buttonClass()} cursor-pointer focus-within:outline-2`}>
             <FileUp size={18} aria-hidden />
             {upload.isPending ? "Enviando…" : "Enviar PDF"}
@@ -106,7 +103,7 @@ export function LibraryPage({ user }: { user: User }) {
               }}
             />
           </label>
-          <p className="mt-3 max-w-md text-sm text-muted">
+          <p className="w-full text-sm text-muted">
             Até 10 MB e 200 páginas, com texto selecionável. {PRIVACY_NOTICE}
           </p>
         </div>
@@ -120,7 +117,7 @@ export function LibraryPage({ user }: { user: User }) {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="mt-1.5 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 font-normal"
+            className="mt-1.5 min-h-11 w-full border border-line bg-canvas px-3 font-normal a:rounded-sm b:rounded-lg"
           />
         </label>
 
@@ -137,9 +134,7 @@ export function LibraryPage({ user }: { user: User }) {
           <ul className="divide-y divide-line">
             {items.map((d) => (
               <li key={d.id} className="flex items-start gap-3 py-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-tint-coral text-coral">
-                  <FileText size={18} aria-hidden />
-                </span>
+                <FileText size={20} aria-hidden className="mt-0.5 shrink-0 text-muted" />
                 <div className="min-w-0 flex-1">
                   <Link
                     to={`/biblioteca/${d.id}`}
@@ -152,7 +147,7 @@ export function LibraryPage({ user }: { user: User }) {
                     {formatDate(d.created_at)}
                   </p>
                   {d.status === "failed" && (
-                    <p className="mt-1 text-sm text-red-900">{failureText(d)}</p>
+                    <p className="mt-1 text-sm text-bad">{failureText(d)}</p>
                   )}
                 </div>
                 <StatusBadge status={d.status} />

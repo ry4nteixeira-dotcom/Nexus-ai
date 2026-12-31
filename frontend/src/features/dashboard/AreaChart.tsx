@@ -12,19 +12,18 @@ const short = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
 const describe = (d: Props["days"][number]) =>
   `${short(d.day)}: ${plural(d.questions, "pergunta", "perguntas")}`;
 
-/** Uma série só: perguntas por dia. Linha de 2px, área suave e leitura por toque ou teclado. */
+/** Uma série só: uma barra por dia, com leitura por toque ou teclado. */
 export function AreaChart({ days }: Props) {
   const [active, setActive] = useState<number | null>(null);
   const last = days.length - 1;
   const top = Math.max(4, ...days.map((d) => d.questions));
-  const x = (i: number) => (last ? PAD + (i * (W - 2 * PAD)) / last : W / 2);
+  const slot = W / days.length;
+  const x = (i: number) => slot * i + slot / 2;
   const y = (v: number) => H - PAD - (v / top) * (H - 2 * PAD);
-  const line = days.map((d, i) => `${i ? "L" : "M"}${x(i)},${y(d.questions)}`).join("");
-
   function point(event: PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
     const ratio = (event.clientX - box.left) / box.width;
-    setActive(Math.min(last, Math.max(0, Math.round(ratio * last))));
+    setActive(Math.min(last, Math.max(0, Math.floor(ratio * days.length))));
   }
 
   function key(event: KeyboardEvent) {
@@ -52,7 +51,7 @@ export function AreaChart({ days }: Props) {
           onKeyDown={key}
           onPointerMove={point}
           onPointerLeave={() => setActive(null)}
-          className="relative h-44 min-w-0 flex-1 touch-pan-y rounded focus-visible:outline-2 focus-visible:outline-violet"
+          className="relative h-44 min-w-0 flex-1 touch-pan-y "
         >
           <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="size-full" aria-hidden>
             {[0, 0.5, 1].map((f) => (
@@ -62,37 +61,24 @@ export function AreaChart({ days }: Props) {
                 x2={W}
                 y1={y(top * f)}
                 y2={y(top * f)}
-                stroke="#e7e5ef"
+                stroke="var(--line)"
                 vectorEffect="non-scaling-stroke"
               />
             ))}
-            <path d={`${line}L${x(last)},${y(0)}L${x(0)},${y(0)}Z`} fill="#5b3fd6" fillOpacity=".1" />
-            <path
-              d={line}
-              fill="none"
-              stroke="#5b3fd6"
-              strokeWidth="2"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
+            {days.map((d, i) => (
+              <rect
+                key={d.day}
+                x={x(i) - slot * 0.32}
+                y={y(d.questions)}
+                width={slot * 0.64}
+                height={y(0) - y(d.questions)}
+                fill={i === active ? "var(--accent)" : "var(--ink)"}
+              />
+            ))}
           </svg>
-          {active !== null && (
-            <>
-              <span
-                aria-hidden
-                className="absolute inset-y-0 w-px bg-violet/40"
-                style={{ left: `${left}%` }}
-              />
-              <span
-                aria-hidden
-                className="absolute size-2.5 -translate-1/2 rounded-full bg-violet ring-2 ring-surface"
-                style={{ left: `${left}%`, top: `${(y(days[active].questions) / H) * 100}%` }}
-              />
-            </>
-          )}
           <p
             role="status"
-            className={`pointer-events-none absolute -top-2 rounded-md bg-navy px-2 py-1 text-xs whitespace-nowrap text-surface ${active === null ? "sr-only" : ""}`}
+            className={`pointer-events-none absolute -top-2 bg-ink px-2 py-1 text-xs whitespace-nowrap text-canvas ${active === null ? "sr-only" : ""}`}
             style={{ left: `${left}%`, translate: `-${left}% 0` }}
           >
             {active === null ? "" : describe(days[active])}

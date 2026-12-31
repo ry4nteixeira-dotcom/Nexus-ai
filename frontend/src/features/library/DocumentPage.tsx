@@ -38,7 +38,7 @@ export function DocumentPage({ user }: { user: User }) {
 
   return (
     <div className="max-w-3xl space-y-4">
-      <Link to="/biblioteca" className="text-sm text-blue-text underline underline-offset-4">
+      <Link to="/biblioteca" className="text-sm text-accent underline underline-offset-4">
         Voltar à biblioteca
       </Link>
       <Panel>
@@ -52,7 +52,7 @@ export function DocumentPage({ user }: { user: User }) {
         {plural(d.page_count, "página", "páginas")}, {formatSize(d.size_bytes)}, enviado em{" "}
         {formatDate(d.created_at)}
       </p>
-      {d.status === "failed" && <p className="mt-4 text-red-900">{failureText(d)}</p>}
+      {d.status === "failed" && <p className="mt-4 text-bad">{failureText(d)}</p>}
       {!!d.pages_without_text && (
         <p className="mt-4">
           {plural(d.pages_without_text, "página ficou", "páginas ficaram")} de fora por não ter

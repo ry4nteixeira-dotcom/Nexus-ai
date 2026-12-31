@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { Alert, Button, Field, Logo, PRIVACY_NOTICE } from "../../components/ui";
+import { Alert, Button, Field, PRIVACY_NOTICE, Wordmark } from "../../components/ui";
+import { FlowDiagram } from "./FlowDiagram";
 import { SceneSlot } from "./SceneSlot";
 import { api, errorText } from "../../lib/api/client";
 import type { User } from "../../lib/api/types";
@@ -31,24 +32,23 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[1.15fr_1fr]">
-      <div className="relative isolate overflow-hidden bg-navy px-6 py-8 text-surface md:flex md:flex-col md:justify-between md:px-14 md:py-12">
-        <SceneSlot />
-        <div className="flex items-center gap-3">
-          <Logo />
-          <div>
-            <p className="font-display text-2xl leading-none">NEXUS AI</p>
-            <p className="mt-1 text-sm text-surface/65">Knowledge, connected.</p>
-          </div>
+    <div className="flex min-h-dvh flex-col pb-16 md:grid md:grid-cols-[1.2fr_1fr] md:pb-0">
+      <div className="contents md:flex md:flex-col md:gap-6 md:px-14 md:py-10 b:md:bg-canvas">
+        <div className="order-1 px-5 pt-6 md:order-none md:p-0">
+          <Wordmark className="text-2xl" />
+          <p className="mt-6 max-w-xl text-3xl leading-tight font-semibold tracking-tight text-balance md:mt-10 md:text-5xl">
+            Pergunte aos seus documentos e confira a página.
+          </p>
         </div>
-        <p className="mt-8 max-w-lg font-display text-3xl leading-tight md:mt-0 md:text-5xl">
-          Pergunte aos seus documentos e confira a página de onde veio a resposta.
-        </p>
+        <SceneSlot />
+        <div className="order-3 px-5 pb-8 md:order-none md:p-0">
+          <FlowDiagram />
+        </div>
       </div>
-      <main className="px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12">
-        <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-sm">
+      <main className="order-2 px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12 a:md:border-l a:md:border-line b:md:bg-surface">
+        <div className="w-full max-w-sm">
         <form onSubmit={onSubmit} className="space-y-4">
-          <h1 className="text-2xl font-bold tracking-tight">{register ? "Criar conta" : "Entrar"}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{register ? "Criar conta" : "Entrar"}</h1>
           {register && (
             <Field
               label="Nome"
@@ -86,12 +86,12 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
             {register ? "Já tem conta? " : "Ainda não tem conta? "}
             <Link
               to={register ? "/entrar" : "/cadastro"}
-              className="text-blue-text underline underline-offset-4"
+              className="font-semibold text-accent underline underline-offset-4"
             >
               {register ? "Entrar" : "Criar conta"}
             </Link>
           </p>
-          {register && <p className="text-sm text-graphite/75">{PRIVACY_NOTICE}</p>}
+          {register && <p className="text-sm text-muted">{PRIVACY_NOTICE}</p>}
         </form>
         </div>
       </main>
