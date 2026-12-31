@@ -3,31 +3,23 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Shell } from "../components/Shell";
 import { Alert, Button, Loading, Wordmark } from "../components/ui";
-import { AuthPage } from "../features/auth/AuthPage";
 import { ChatPage } from "../features/chat/ChatPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { DocumentPage } from "../features/library/DocumentPage";
 import { LibraryPage } from "../features/library/LibraryPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
-import { api, ApiError, errorText } from "../lib/api/client";
+import { errorText } from "../lib/api/client";
 import { hasAccount, rememberAccount } from "../lib/known";
-import type { User } from "../lib/api/types";
 import { BackendGate } from "./BackendGate";
+import { Door } from "./Door";
+import { meQuery } from "./me";
 
 const LandingPage = lazy(() =>
   import("../features/landing/LandingPage").then((m) => ({ default: m.LandingPage })),
 );
 
 function Session() {
-  const me = useQuery({
-    queryKey: ["me"],
-    queryFn: () =>
-      api<User>("/auth/me").catch((error) => {
-        if (error instanceof ApiError && error.status === 401) return null;
-        throw error;
-      }),
-    staleTime: Infinity,
-  });
+  const me = useQuery(meQuery);
 
   if (me.isLoading) return <div className="p-8"><Loading /></div>;
   if (me.isError) {
@@ -40,15 +32,7 @@ function Session() {
   }
   const user = me.data;
   if (user) rememberAccount();
-  if (!user) {
-    return (
-      <Routes>
-        <Route path="/entrar" element={<AuthPage mode="login" />} />
-        <Route path="/cadastro" element={<AuthPage mode="register" />} />
-        <Route path="*" element={<Navigate to="/entrar" replace />} />
-      </Routes>
-    );
-  }
+  if (!user) return <Navigate to="/entrar" replace />;
   return (
     <Shell user={user}>
       <Routes>
@@ -67,8 +51,11 @@ function Session() {
 export function App() {
   const { pathname } = useLocation();
   const client = useQueryClient();
+  const known = Boolean(client.getQueryData(meQuery.queryKey));
+  if (pathname === "/entrar") return <Door mode="login" />;
+  if (pathname === "/cadastro") return <Door mode="register" />;
   // quem nunca entrou vê a apresentação na hora, sem esperar o servidor acordar
-  if (pathname === "/" && !client.getQueryData(["me"]) && !hasAccount()) {
+  if (pathname === "/" && !known && !hasAccount()) {
     return (
       <Suspense fallback={null}>
         <LandingPage />
@@ -77,6 +64,7 @@ export function App() {
   }
   return (
     <BackendGate
+      awake={known}
       wrap={(status) => (
         <main className="min-h-dvh px-6 py-16 md:px-16">
           <Wordmark className="text-2xl" />

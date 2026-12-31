@@ -17,7 +17,7 @@ export function renderAt(path: string, pattern: string, element: ReactNode) {
 }
 
 /** Responde por método e caminho; o que não estiver na tabela falha o teste. */
-export function fakeApi(table: Record<string, () => Response>) {
+export function fakeApi(table: Record<string, () => Response | Promise<Response>>) {
   return (input: string, init?: RequestInit) => {
     const key = `${init?.method ?? "GET"} ${input.split("?")[0]}`;
     const reply = table[key];
