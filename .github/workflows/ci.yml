@@ -70,7 +70,8 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
     env:
-      E2E_DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+      E2E_DATABASE_URL: postgresql://nexus_app:senha-do-ci@localhost:5432/postgres
+      E2E_DATABASE_URL_DIRECT: postgresql://postgres@localhost:5432/postgres
     defaults:
       run:
         working-directory: frontend
@@ -89,6 +90,12 @@ jobs:
       - run: npm ci
       - run: uv sync --locked
         working-directory: backend
+      - name: Migrar e criar o papel restrito
+        working-directory: backend
+        run: |
+          DATABASE_URL_DIRECT="$E2E_DATABASE_URL_DIRECT" uv run alembic upgrade head
+          sed 's/TROQUE_ESTA_SENHA/senha-do-ci/' scripts/create_app_role.sql |
+            psql "$E2E_DATABASE_URL_DIRECT" -v ON_ERROR_STOP=1
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
   secrets:

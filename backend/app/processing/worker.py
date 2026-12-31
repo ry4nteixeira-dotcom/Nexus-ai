@@ -6,9 +6,10 @@ import uuid
 from dataclasses import dataclass
 from datetime import timedelta
 
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.orm import sessionmaker
 
+from app.core.db import for_user
 from app.documents import pdf, service
 from app.models import Chunk, Document
 from app.processing.chunking import chunk_page, clean_text
@@ -24,7 +25,6 @@ MAX_ATTEMPTS = 3
 MIN_CHARS_PER_PAGE = 50  # abaixo disso o PDF é tratado como digitalizado (hipótese)
 MAX_CHUNKS_PER_DOCUMENT = 1000
 BATCH = 32
-PENDING = ("queued", "processing")
 
 
 @dataclass(frozen=True)
@@ -70,11 +70,8 @@ class Worker:
     def next_wait(self) -> float | None:
         """Segundos até a próxima reserva vencer; None quando não há nada a esperar."""
         with self.sessions() as db:
-            seconds = db.scalar(
-                select(func.extract("epoch", func.min(Document.lease_until) - func.now()))
-                .where(Document.status.in_(PENDING), Document.lease_until > func.now())
-            )
-        return None if seconds is None else max(float(seconds), 1.0)
+            seconds = db.scalar(text("select app_next_lease_seconds()"))
+        return None if seconds is None else max(seconds, 1.0)
 
     def run_once(self) -> bool:
         claim = self._claim()
@@ -100,27 +97,16 @@ class Worker:
         return True
 
     def _claim(self) -> Claim | None:
+        """A fila é de todas as contas; o resto do trabalho vale só para a dona do documento."""
         with self.sessions.begin() as db:
-            document = db.scalar(
-                select(Document)
-                .where(
-                    Document.status.in_(PENDING),
-                    or_(Document.lease_until.is_(None), Document.lease_until <= func.now()),
-                )
-                .order_by(Document.created_at)
-                .limit(1)
-                .with_for_update(skip_locked=True)
-            )
-            if document is None:
-                return None
-            document.attempts += 1
-            document.status = "processing"
-            document.lease_until = func.now() + LEASE
-            return Claim(document.id, document.user_id, document.storage_key, document.attempts)
+            row = db.execute(
+                text("select * from app_claim_document(:lease)"), {"lease": LEASE}
+            ).first()
+        return Claim(*row) if row else None
 
     def _update(self, claim: Claim, **values) -> None:
         """Só altera o documento se esta ainda for a tentativa em andamento."""
-        with self.sessions.begin() as db:
+        with for_user(self.sessions, claim.user_id).begin() as db:
             result = db.execute(
                 update(Document)
                 .where(
@@ -166,7 +152,7 @@ class Worker:
             self._update(claim, lease_until=func.now() + LEASE)
             vectors += self.embeddings.embed([text for _, text in chunks[start : start + BATCH]])
 
-        with self.sessions.begin() as db:
+        with for_user(self.sessions, claim.user_id).begin() as db:
             document = db.scalar(
                 select(Document).where(Document.id == claim.document_id).with_for_update()
             )

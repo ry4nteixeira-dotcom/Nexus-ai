@@ -67,7 +67,7 @@ O Vite repassa `/api` para `localhost:8000`. Python e Node precisam estar instal
 |---|---|---|
 | `ENV` | `production` | não |
 | `APP_ORIGIN` | URL pública do Worker (obrigatória em produção) | não |
-| `DATABASE_URL` | conexão com pool | sim |
+| `DATABASE_URL` | conexão com pool, com o usuário `nexus_app` (RLS) | sim |
 | `DATABASE_URL_DIRECT` | conexão direta, para migrações | sim |
 | `PROXY_SECRET` | 32+ bytes aleatórios (obrigatória em produção) | sim |
 | `R2_ACCOUNT_ID`, `R2_BUCKET` | | não |
@@ -106,3 +106,13 @@ Migrações devem ser compatíveis com a versão anterior do código, porque o d
 - **README:** vídeo curto, para o caso de cota esgotada ou servidor lento.
 - **Recuperação:** Neon tem janela de restauração curta no plano gratuito; para o portfólio, os dados de demonstração são recriáveis por script.
 - **Reversão:** redeploy do commit anterior no Render e no Worker.
+
+## Usuário restrito do banco (RLS)
+
+Depois do primeiro deploy (as tabelas precisam existir):
+
+1. No Neon, abra o **SQL Editor**, cole [`create_app_role.sql`](../backend/scripts/create_app_role.sql), troque `TROQUE_ESTA_SENHA` por uma senha longa (só letras e números, para não precisar codificar na URL) e rode.
+2. No Render, em **Environment**, troque em `DATABASE_URL` o usuário e a senha pelos de `nexus_app`, mantendo o endereço com pool. `DATABASE_URL_DIRECT` continua com o dono.
+3. Nos logs do Render deve aparecer `banco: papel restrito, RLS em vigor`.
+
+Para desfazer, volte a `DATABASE_URL` anterior.

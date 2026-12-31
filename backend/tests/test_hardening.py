@@ -187,7 +187,7 @@ def test_a_bomb_on_a_later_page_fails_the_document_not_the_server(app, marina, m
 
     monkeypatch.setattr(pdf, "page_texts", explode)
     assert Worker(app.state.sessions, app.state.storage, app.state.embeddings).run_once()
-    with app.state.engine.connect() as conn:
+    with app.state.owner_engine.connect() as conn:
         row = conn.execute(text("select status, error_code, attempts from documents")).one()
     assert tuple(row) == ("failed", "PROCESSING_FAILED", 1)
 

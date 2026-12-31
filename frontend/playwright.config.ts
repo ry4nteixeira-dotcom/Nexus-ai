@@ -29,7 +29,9 @@ export default defineConfig({
         APP_ORIGIN: origin,
         PROXY_SECRET: secret,
         DATABASE_URL: process.env.E2E_DATABASE_URL ?? "",
-        DATABASE_URL_DIRECT: process.env.E2E_DATABASE_URL ?? "",
+        // no CI as migrações usam o dono, e o site, o papel restrito (RLS)
+        DATABASE_URL_DIRECT:
+          process.env.E2E_DATABASE_URL_DIRECT ?? process.env.E2E_DATABASE_URL ?? "",
         LOCAL_STORAGE_DIR: "../frontend/test-results/storage",
       },
     },

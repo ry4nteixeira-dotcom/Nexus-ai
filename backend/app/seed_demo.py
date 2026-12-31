@@ -9,11 +9,10 @@ import os
 from pathlib import Path
 
 from sqlalchemy import select
-from sqlalchemy.orm import sessionmaker
 
 from app.core import security
 from app.core.config import Settings
-from app.core.db import make_engine
+from app.core.db import for_user, make_engine, session_factory
 from app.core.errors import AppError
 from app.documents import service
 from app.models import User
@@ -39,7 +38,7 @@ def seed(settings: Settings, password: str, allow_local: bool = False) -> None:
         raise SystemExit("Faltam as chaves do R2 ou do Workers AI. Para teste local, use --local.")
 
     engine = make_engine(settings.database_url)
-    sessions = sessionmaker(engine, expire_on_commit=False)
+    sessions = session_factory(engine)
     with sessions.begin() as db:
         user = db.scalar(select(User).where(User.email == settings.demo_user_email))
         if user is None:
@@ -49,11 +48,12 @@ def seed(settings: Settings, password: str, allow_local: bool = False) -> None:
         user.password_hash = security.hash_password(password)
         db.flush()
         user_id = user.id
+    mine = for_user(sessions, user_id)
 
     for name in DOCUMENTS:
         try:
             service.create(
-                sessions, storage, user_id, name, (PDFS / name).read_bytes(),
+                mine, storage, user_id, name, (PDFS / name).read_bytes(),
                 settings.max_total_chunks,
             )
             print(f"enviado: {name}")

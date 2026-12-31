@@ -4,15 +4,16 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import text
+from sqlalchemy import make_url, text
 
 from app.core.config import Settings
-from app.core.db import make_engine
+from app.core.db import make_engine, sqlalchemy_url
 from app.main import create_app
 from tests.pdfs import make_pdf
 
 BACKEND = Path(__file__).resolve().parents[1]
 ORIGIN = "http://testserver"
+APP_PASSWORD = "senha-local-de-teste"
 PASSWORD = "frase-longa-123"
 
 
@@ -27,7 +28,8 @@ def client():
 
 
 @pytest.fixture(scope="session")
-def database_url():
+def owner_url():
+    """Dono do banco: cria o esquema e confere as tabelas por fora do RLS."""
     url = os.environ.get("TEST_DATABASE_URL")
     if not url:
         if os.environ.get("CI"):
@@ -39,13 +41,29 @@ def database_url():
         conn.execute(text("CREATE SCHEMA public"))
     env = {**os.environ, "DATABASE_URL_DIRECT": url}
     subprocess.run(["alembic", "upgrade", "head"], check=True, env=env, cwd=BACKEND)
+    create_app_role(engine)
     engine.dispose()
     return url
 
 
+def create_app_role(engine):
+    """O mesmo script que se roda no editor SQL do Neon."""
+    script = (BACKEND / "scripts" / "create_app_role.sql").read_text(encoding="utf-8")
+    with engine.connect() as conn:
+        conn.exec_driver_sql(script.replace("TROQUE_ESTA_SENHA", APP_PASSWORD))
+        conn.commit()
+
+
+@pytest.fixture(scope="session")
+def database_url(owner_url):
+    """Como o site conecta: com o papel restrito, sujeito ao RLS."""
+    url = make_url(sqlalchemy_url(owner_url)).set(username="nexus_app", password=APP_PASSWORD)
+    return url.render_as_string(hide_password=False)
+
+
 @pytest.fixture
-def engine(database_url):
-    engine = make_engine(database_url)
+def engine(owner_url):
+    engine = make_engine(owner_url)
     with engine.begin() as conn:
         conn.execute(text("TRUNCATE users CASCADE"))
     yield engine
@@ -58,8 +76,9 @@ def settings(database_url, engine, tmp_path):
 
 
 @pytest.fixture
-def app(settings):
+def app(settings, engine):
     app = create_app(settings)
+    app.state.owner_engine = engine
     yield app
     app.state.engine.dispose()
 

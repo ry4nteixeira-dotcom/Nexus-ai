@@ -1,14 +1,14 @@
+import logging
 import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from sqlalchemy.orm import sessionmaker
 
 from app.auth.router import router as auth_router
 from app.chat.router import router as chat_router
 from app.core.body_limit import BodyLimit
 from app.core.config import Settings
-from app.core.db import make_engine
+from app.core.db import check_role, make_engine, session_factory
 from app.core.errors import install_error_handling, install_request_id
 from app.core.gate import Gate
 from app.core.proxy import install_origin_check, install_proxy_guard
@@ -22,9 +22,25 @@ from app.providers.llm import make_llm
 from app.providers.storage import LocalStorage, make_storage
 
 
+def _report_role(engine) -> None:
+    """Só avisa: recusar a subida viria antes de a conexão restrita estar configurada."""
+    logger = logging.getLogger("nexus")
+    try:
+        restricted = check_role(engine)
+    except Exception as error:
+        logger.warning("não foi possível conferir o papel do banco: %s", type(error).__name__)
+        return
+    if restricted:
+        logger.warning("banco: papel restrito, RLS em vigor")
+    else:
+        logger.warning("banco: o papel conectado IGNORA o RLS (ver scripts/create_app_role.sql)")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     state = app.state
+    if state.engine:
+        _report_role(state.engine)
     ready = state.sessions and state.storage and state.embeddings
     if not (state.settings.run_worker and ready):
         yield
@@ -53,9 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.engine = make_engine(settings.database_url) if settings.database_url else None
-    app.state.sessions = (
-        sessionmaker(app.state.engine, expire_on_commit=False) if app.state.engine else None
-    )
+    app.state.sessions = session_factory(app.state.engine) if app.state.engine else None
     app.state.limiter = RateLimiter()
     app.state.storage = make_storage(settings)
     app.state.embeddings = make_embeddings(settings)
