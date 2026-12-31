@@ -4,7 +4,9 @@
 
 Projeto de portfólio. Especificação em [`docs/`](docs/PRODUCT_REQUIREMENTS.md).
 
-**Estado:** o código das etapas 1 a 7 está pronto e testado com banco local no CI e provedores de teste. **Nada foi publicado ainda**, e a qualidade das respostas com os modelos reais ainda não foi medida.
+**No ar:** https://nexus-ai.ry4nteixeira.workers.dev (servidor gratuito: a primeira abertura pode levar cerca de 1 minuto). Use só documentos fictícios.
+
+**Testado no site publicado em 31/12/2026,** à mão, com os PDFs de [`eval/pdfs/`](eval/pdfs): criar conta, enviar PDF, receber resposta com fonte e página, recusa de pergunta fora dos documentos e exclusão do arquivo. A qualidade das respostas com os modelos reais ainda **não foi medida** pela [avaliação](#medir-a-qualidade).
 
 ## O que faz
 
@@ -143,7 +145,9 @@ npx wrangler secret put PROXY_SECRET
 9. **IA:** token do Workers AI (`CLOUDFLARE_ACCOUNT_ID`, `WORKERS_AI_TOKEN`) e chave do Google AI Studio (`GEMINI_API_KEY`). Leia os termos do Gemini gratuito: o conteúdo enviado pode ser usado pelo Google, então **só documentos fictícios**.
 10. **Testar de verdade:** envie um PDF de [`eval/pdfs/`](eval/pdfs) e faça uma pergunta.
 
-A configuração do Render e os formatos de resposta do Workers AI e do Gemini foram escritos a partir de resumos da documentação e **ainda não rodaram contra os serviços reais**. Se o upload ficar em "Falhou" ou o chat responder "indisponível", olhe o log do Render.
+O ambiente publicado usa Neon, Render, Cloudflare Workers, Backblaze B2, Workers AI e Gemini. Se o upload ficar em "Falhou" ou o chat responder "indisponível", olhe o log do Render.
+
+Se publicar o Worker pelo painel (repositório conectado, diretório `frontend`, build `npm run build`, deploy `npx wrangler deploy`), crie `BACKEND_URL` e `PROXY_SECRET` como **Secret**: variáveis do tipo texto são apagadas a cada nova publicação.
 
 ## Medir a qualidade
 
