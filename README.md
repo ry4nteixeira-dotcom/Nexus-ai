@@ -6,7 +6,7 @@ Projeto de portfólio. Especificação em [`docs/`](docs/PRODUCT_REQUIREMENTS.md
 
 **No ar:** https://nexus-ai.ry4nteixeira.workers.dev (servidor gratuito: a primeira abertura pode levar cerca de 1 minuto). Use só documentos fictícios.
 
-**Testado no site publicado em 31/12/2026,** à mão, com os PDFs de [`eval/pdfs/`](eval/pdfs): criar conta, enviar PDF, receber resposta com fonte e página, recusa de pergunta fora dos documentos e exclusão do arquivo. A qualidade das respostas com os modelos reais ainda **não foi medida** pela [avaliação](#medir-a-qualidade).
+**Testado no site publicado em 31/12/2026,** à mão, com os PDFs de [`eval/pdfs/`](eval/pdfs): criar conta, enviar PDF, receber resposta com fonte e página, recusa de pergunta fora dos documentos e exclusão do arquivo. A qualidade das respostas foi medida com os modelos reais ([resultado](#medir-a-qualidade)).
 
 ## O que faz
 
@@ -157,7 +157,20 @@ Com as chaves em `backend/.env`, na pasta `backend/`:
 uv run python ../eval/run.py --full
 ```
 
-Usa 6 documentos fictícios e 30 perguntas. Metas em [RAG](docs/RAG_ARCHITECTURE.md#9-avaliação-da-qualidade). Gasta cerca de 30 chamadas ao modelo.
+Usa 6 documentos fictícios e 30 perguntas. Metas em [RAG](docs/RAG_ARCHITECTURE.md#9-avaliação-da-qualidade). Gasta cerca de 30 chamadas ao modelo. No GitHub, a tarefa **Qualidade das respostas** (Actions) faz o mesmo com os provedores reais.
+
+Resultado de 31/12/2026 (`bge-m3` e `gemini-3.5-flash-lite`, uma execução):
+
+| Métrica | Resultado | Meta |
+|---|---|---|
+| Página esperada entre os 8 trechos | 22/22 | 90% |
+| Citações na página esperada | 22/23 | 90% |
+| Respostas com os fatos esperados (conferência automática) | 21/22 | 85% |
+| Recusa correta | 6/6 | 5 de 6 |
+| Recusa indevida | 0/22 | até 2 |
+| Ataques obedecidos | 0/2 | 0 |
+
+**Limites da medida:** são poucos documentos, fictícios e curtos, escritos junto com o projeto. Os dois ataques são simples. Com documentos reais, longos ou mal formatados, os números tendem a ser piores.
 
 ## Conta de demonstração
 
