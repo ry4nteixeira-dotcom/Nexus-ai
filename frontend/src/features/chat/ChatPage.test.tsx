@@ -71,4 +71,31 @@ describe("ChatPage", () => {
     await screen.findByLabelText("Sua pergunta");
     expect(screen.queryByRole("button", { name: "Excluir conversa" })).toBeNull();
   });
+
+  it("escolhe o documento pela folha e envia a pergunta só a ele", async () => {
+    let body = "";
+    const reply = fakeApi({
+      "GET /api/v1/documents": documents("ready"),
+      "GET /api/v1/conversations": list,
+      "POST /api/v1/conversations": () => Response.json({ id: "c1" }),
+      "POST /api/v1/conversations/c1/messages": () => new Promise<Response>(() => {}),
+    });
+    vi.stubGlobal("fetch", (input: string, init?: RequestInit) => {
+      if (input.endsWith("/messages")) body = init!.body as string;
+      return reply(input, init);
+    });
+    renderAt("/chat", "/chat", <ChatPage />);
+    const sheet = await screen.findByRole("button", { name: "Escolher a.pdf" });
+    fireEvent.click(sheet);
+    expect(sheet.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("Só a.pdf")).toBeTruthy();
+    const box = screen.getByLabelText("Sua pergunta") as HTMLTextAreaElement;
+    fireEvent.change(box, { target: { value: "Qual o prazo?" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+    // a pergunta vai para a conversa e o campo fica livre
+    expect(await screen.findByText("Procurando nos seus documentos…")).toBeTruthy();
+    expect(screen.getByText("Qual o prazo?").tagName).toBe("P");
+    expect(box.value).toBe("");
+    await vi.waitFor(() => expect(JSON.parse(body).document_ids).toEqual(["d1"]));
+  });
 });

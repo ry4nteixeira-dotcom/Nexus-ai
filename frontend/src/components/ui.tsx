@@ -1,13 +1,13 @@
-import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 
 const styles = {
-  primary: "bg-action text-action-ink shadow-[0_8px_20px_-10px_var(--action)] hover:bg-action-hover",
-  quiet: "border border-line bg-surface hover:border-accent",
-  danger: "border border-line bg-surface text-bad hover:border-bad",
+  primary: "bg-action text-action-ink shadow-[0_8px_20px_-10px_var(--action)] hover:bg-action-hover disabled:bg-line disabled:text-muted disabled:shadow-none",
+  quiet: "border border-line bg-surface hover:border-accent disabled:opacity-45",
+  danger: "border border-line bg-surface text-bad hover:border-bad disabled:opacity-45",
 };
 
 export const buttonClass = (variant: keyof typeof styles = "primary") =>
-  `inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-45 disabled:active:scale-100 rounded-lg ${styles[variant]}`;
+  `inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:active:scale-100 rounded-lg ${styles[variant]}`;
 export function Button({
   variant = "primary",
   className = "",
@@ -50,6 +50,15 @@ export function Alert({ children }: { children: ReactNode }) {
   ) : null;
 }
 
+/** Linhas de texto desenhadas: a folha, sem o conteúdo. */
+export const Lines = ({ widths }: { widths: string[] }) => (
+  <div aria-hidden className="space-y-2">
+    {widths.map((width, index) => (
+      <div key={index} className="h-1 rounded-full bg-line" style={{ width }} />
+    ))}
+  </div>
+);
+
 export function PageTitle({ children }: { children: ReactNode }) {
   return <h1 className="text-2xl leading-tight font-bold tracking-tight md:text-3xl">{children}</h1>;
 }
@@ -80,8 +89,56 @@ export function Panel({
   );
 }
 
+/** Botão que abre um cartão flutuante; fecha com Esc, ao tocar fora ou ao seguir um link. */
+export function Disclosure({
+  label,
+  className = "",
+  panelClass = "",
+  children,
+}: {
+  label: ReactNode;
+  className?: string;
+  panelClass?: string;
+  children: ReactNode;
+}) {
+  const box = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      if (box.current && !box.current.contains(event.target as Node)) box.current.open = false;
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, []);
+  return (
+    <details
+      ref={box}
+      className="group relative min-w-0"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !box.current?.open) return;
+        box.current.open = false;
+        box.current.querySelector("summary")?.focus();
+      }}
+    >
+      <summary
+        className={`flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm transition-[color,border-color,scale] duration-150 active:scale-[0.97] [&::-webkit-details-marker]:hidden ${className}`}
+      >
+        {label}
+      </summary>
+      <div
+        onClick={(event) => {
+          if (box.current && (event.target as Element).closest("a")) box.current.open = false;
+        }}
+        className={`pop absolute z-20 w-80 max-w-[calc(100vw-3rem)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-2 shadow-float ${panelClass}`}
+      >
+        {children}
+      </div>
+    </details>
+  );
+}
+
 export const Loading = () => (
-  <p role="status" className="text-muted">
+  // respostas rápidas chegam antes do aviso, que assim não pisca
+  <p role="status" className="light-up text-muted [animation-delay:350ms]">
     Carregando…
   </p>
 );

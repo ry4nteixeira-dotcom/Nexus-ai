@@ -205,27 +205,33 @@ export function LibraryPage({ user }: { user: User }) {
               {items.map((d) => (
                 <li
                   key={d.id}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 px-5 py-4 transition-colors hover:bg-sunken/60 md:grid-cols-[minmax(0,1fr)_12rem_11rem_7rem]"
+                  className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 px-5 py-4 transition-colors hover:bg-sunken/60 has-[a:active]:bg-sunken md:grid-cols-[minmax(0,1fr)_12rem_11rem_7rem]"
                 >
                   <div>
                     <Link
                       to={`/biblioteca/${d.id}`}
-                      className="flex items-center gap-3 font-semibold wrap-anywhere underline-offset-4 hover:underline"
+                      // a linha inteira abre o documento
+                      className="flex items-center gap-3 font-semibold wrap-anywhere -outline-offset-2 after:absolute after:inset-0"
                     >
-                      <FileText size={18} aria-hidden className="shrink-0 text-accent" />
+                      <span
+                        aria-hidden
+                        className="grid size-10 shrink-0 place-items-center rounded-xl bg-tint text-accent transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
+                      >
+                        <FileText size={18} />
+                      </span>
                       {d.filename}
                     </Link>
                     {d.status === "failed" && (
-                      <p className="mt-0.5 text-sm text-bad">{failureText(d)}</p>
+                      <p className="mt-1 pl-13 text-sm text-bad">{failureText(d)}</p>
                     )}
                   </div>
-                  <p className="text-sm text-muted max-md:col-start-1">
+                  <p className="text-sm text-muted max-md:col-span-2 max-md:pl-13">
                     {plural(d.page_count, "página", "páginas")}, {formatSize(d.size_bytes)}
                   </p>
-                  <p className="text-sm text-muted max-md:col-start-1">
+                  <p className="text-sm text-muted max-md:col-span-2 max-md:pl-13">
                     {formatDate(d.created_at)}
                   </p>
-                  <span className="max-md:col-start-2 max-md:row-start-1 md:text-right">
+                  <span className="max-md:col-start-2 max-md:row-start-1 max-md:mt-2 max-md:self-start md:text-right">
                     <StatusBadge status={d.status} />
                   </span>
                 </li>

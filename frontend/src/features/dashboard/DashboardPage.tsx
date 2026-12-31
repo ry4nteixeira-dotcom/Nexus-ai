@@ -7,7 +7,8 @@ import { Alert, buttonClass, Loading, PageTitle, Panel } from "../../components/
 import { api, errorText } from "../../lib/api/client";
 import type { Dashboard, Document, Meter, User } from "../../lib/api/types";
 import { formatDate, plural } from "../../lib/format";
-import { QuestionBox, Waiting } from "../chat/QuestionBox";
+import { QuestionBox } from "../chat/QuestionBox";
+import { Waiting } from "../chat/Waiting";
 import { useAsk, useDocuments } from "../chat/useAsk";
 import { StatusBadge } from "../library/LibraryPage";
 import { failureText } from "../library/status";
@@ -85,8 +86,8 @@ const ACTIVITY = {
 
 function Activity({ items }: { items: Dashboard["recent_activity"] }) {
   return (
-    <ul className="space-y-4">
-      {items.slice(0, 5).map((a) => {
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-4 md:grid-cols-2">
+      {items.slice(0, 6).map((a) => {
         const { text, icon: Icon, tone, to } = ACTIVITY[a.type];
         return (
           <li key={`${a.type}-${a.target_id}-${a.at}`} className="flex items-start gap-3">
@@ -228,40 +229,41 @@ export function DashboardPage({ user }: { user: User }) {
           <p className="mt-5 text-sm text-muted">Reinicia às 00h UTC.</p>
         </Panel>
 
-        {documents.total > 0 && (
-          <Panel
-            title="Conversas recentes"
-            className={activity.length + attention.length > 0 ? "self-start lg:col-span-2" : "lg:col-span-3"}
-          >
-            {data.recent_conversations.length === 0 ? (
-              <p className="text-muted">Suas perguntas ficam guardadas aqui para reler depois.</p>
-            ) : (
-              <ul className="-mx-3 -mb-2">
-                {data.recent_conversations.map((c) => (
-                  <li key={c.id}>
-                    <Link
-                      to={`/chat/${c.id}`}
-                      className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 rounded-xl px-3 py-2.5 transition-colors hover:bg-sunken"
-                    >
-                      <span className="min-w-0 font-semibold wrap-anywhere">{c.title}</span>
-                      <span className="text-sm text-muted">{formatDate(c.updated_at)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
-        )}
-        {activity.length + attention.length > 0 && (
-          <div className="min-w-0 space-y-5">
-            {attention.length > 0 && <Attention documents={attention} />}
-            {activity.length > 0 && (
-              <Panel title="Atividade recente">
-                <Activity items={activity} />
-              </Panel>
-            )}
+        {attention.length > 0 && (
+          <div className="min-w-0 lg:col-start-3 lg:row-start-2">
+            <Attention documents={attention} />
           </div>
         )}
+        <div className={`min-w-0 space-y-5 ${attention.length > 0 ? "lg:col-span-2 lg:col-start-1 lg:row-start-2" : "lg:col-span-3"}`}>
+          {documents.total > 0 && (
+            <Panel
+              title="Conversas recentes"
+            >
+              {data.recent_conversations.length === 0 ? (
+                <p className="text-muted">Suas perguntas ficam guardadas aqui para reler depois.</p>
+              ) : (
+                <ul className="-mx-3 -mb-2">
+                  {data.recent_conversations.map((c) => (
+                    <li key={c.id}>
+                      <Link
+                        to={`/chat/${c.id}`}
+                        className="flex min-h-12 flex-wrap items-center justify-between gap-x-6 rounded-xl px-3 py-2.5 transition-colors hover:bg-sunken"
+                      >
+                        <span className="min-w-0 font-semibold wrap-anywhere">{c.title}</span>
+                        <span className="text-sm text-muted">{formatDate(c.updated_at)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          )}
+          {activity.length > 0 && (
+            <Panel title="Atividade recente">
+              <Activity items={activity} />
+            </Panel>
+          )}
+        </div>
       </div>
     </div>
   );

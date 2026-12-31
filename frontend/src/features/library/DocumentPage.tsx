@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { Alert, Button, Loading, PageTitle, Panel } from "../../components/ui";
+import { Alert, Button, Lines, Loading, PageTitle, Panel } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { DocumentDetail, User } from "../../lib/api/types";
 import { formatDate, formatSize, plural } from "../../lib/format";
@@ -41,7 +41,15 @@ export function DocumentPage({ user }: { user: User }) {
       <Link to="/biblioteca" className="mb-4 inline-block text-sm font-semibold text-accent underline underline-offset-4">
         Voltar à biblioteca
       </Link>
-      <Panel className="md:p-8!">
+      <Panel className="grid gap-8 md:grid-cols-[10rem_minmax(0,1fr)] md:p-8!">
+      {/* a primeira página, em desenho */}
+      <div
+        aria-hidden
+        className="hidden aspect-[1/1.35] self-start rounded-lg border border-line bg-surface p-5 shadow-float md:block"
+      >
+        <Lines widths={["70%", "100%", "92%", "100%", "58%", "96%", "84%", "40%"]} />
+      </div>
+      <div>
       <div className="wrap-anywhere">
         <PageTitle>{d.filename}</PageTitle>
       </div>
@@ -88,6 +96,7 @@ export function DocumentPage({ user }: { user: User }) {
             Excluir documento
           </Button>
         )}
+      </div>
       </div>
       </Panel>
       <div>

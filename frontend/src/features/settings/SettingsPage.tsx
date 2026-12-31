@@ -1,9 +1,36 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { CircleCheck } from "lucide-react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Alert, Button, Field, PageTitle, Panel } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { User } from "../../lib/api/types";
 import { forgetAccount } from "../../lib/known";
+
+/** Título e explicação de um lado, formulário do outro; no celular, um embaixo do outro. */
+function Section({ title, about, children }: { title: string; about: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section
+      aria-labelledby={id}
+      className="grid gap-4 border-t border-line pt-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12"
+    >
+      <div>
+        <h2 id={id} className="text-lg font-bold">
+          {title}
+        </h2>
+        <p className="mt-1 max-w-prose text-sm text-muted">{about}</p>
+      </div>
+      <Panel>{children}</Panel>
+    </section>
+  );
+}
+
+const Done = ({ children }: { children: ReactNode }) => (
+  <p role="status" className="rise-fast flex items-center gap-2 text-sm font-semibold text-ok">
+    <CircleCheck size={18} aria-hidden className="shrink-0" />
+    {children}
+  </p>
+);
 
 export function SettingsPage({ user }: { user: User }) {
   const client = useQueryClient();
@@ -41,10 +68,10 @@ export function SettingsPage({ user }: { user: User }) {
   };
 
   return (
-    <div className="max-w-xl space-y-6">
+    <div className="max-w-4xl space-y-8">
       <PageTitle>Configurações</PageTitle>
 
-      <Panel title="Perfil">
+      <Section title="Perfil" about="O nome aparece na saudação do Início e no menu.">
         <form onSubmit={onSubmit(() => rename.mutate())} className="space-y-4">
           <Field
             label="Nome"
@@ -56,16 +83,16 @@ export function SettingsPage({ user }: { user: User }) {
           />
           <Field label="E-mail" readOnly value={user.email} />
           <Alert>{rename.error && errorText(rename.error)}</Alert>
-          {rename.isSuccess && <p role="status">Nome salvo.</p>}
+          {rename.isSuccess && <Done>Nome salvo.</Done>}
           {!user.is_demo && (
             <Button type="submit" disabled={rename.isPending}>
               Salvar nome
             </Button>
           )}
         </form>
-      </Panel>
+      </Section>
 
-      <Panel title="Senha">
+      <Section title="Senha" about="Ao trocar a senha, as outras sessões são encerradas.">
         {user.is_demo ? (
           <p>Na conta de demonstração o nome e a senha não podem ser trocados.</p>
         ) : (
@@ -85,28 +112,25 @@ export function SettingsPage({ user }: { user: User }) {
               required
               minLength={10}
               maxLength={128}
-              hint="Pelo menos 10 caracteres. As outras sessões são encerradas."
+              hint="Pelo menos 10 caracteres."
               value={next}
               onChange={(e) => setNext(e.target.value)}
             />
             <Alert>{password.error && errorText(password.error)}</Alert>
-            {password.isSuccess && (
-              <p role="status">Senha alterada.</p>
-            )}
+            {password.isSuccess && <Done>Senha alterada.</Done>}
             <Button type="submit" disabled={password.isPending}>
               Alterar senha
             </Button>
           </form>
         )}
-      </Panel>
+      </Section>
 
       {!user.is_demo && (
-        <Panel title="Excluir conta">
+        <Section
+          title="Excluir conta"
+          about="Apaga seus documentos, conversas e dados de acesso. Não dá para desfazer. Cópias de segurança cifradas podem guardar os dados por até 30 dias."
+        >
           <form onSubmit={onSubmit(() => remove.mutate())} className="space-y-4">
-            <p>
-              Apaga seus documentos, conversas e dados de acesso. Não dá para desfazer. Cópias de
-              segurança cifradas podem guardar os dados por até 30 dias.
-            </p>
             <Field
               label="Senha, para confirmar"
               type="password"
@@ -116,11 +140,11 @@ export function SettingsPage({ user }: { user: User }) {
               onChange={(e) => setConfirm(e.target.value)}
             />
             <Alert>{remove.error && errorText(remove.error)}</Alert>
-            <Button type="submit" disabled={remove.isPending}>
+            <Button type="submit" variant="danger" disabled={remove.isPending}>
               {remove.isPending ? "Excluindo…" : "Excluir minha conta"}
             </Button>
           </form>
-        </Panel>
+        </Section>
       )}
     </div>
   );

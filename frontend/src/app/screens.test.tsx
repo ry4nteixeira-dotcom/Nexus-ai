@@ -352,7 +352,7 @@ describe("chat", () => {
     renderAt("/chat", "/chat", <ChatPage />);
     const box = (await screen.findByLabelText("Sua pergunta")) as HTMLTextAreaElement;
     fireEvent.click(screen.getByRole("checkbox", { name: "contrato.pdf" }));
-    expect(screen.getByText("Em 1 de 1 documentos")).toBeTruthy();
+    expect(screen.getByText("Só contrato.pdf")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Há multas ou penalidades?" }));
     fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
     fireEvent.keyDown(box, { key: "Enter" });
@@ -362,6 +362,6 @@ describe("chat", () => {
       content: "Há multas ou penalidades?", document_ids: ["d"],
     });
     fireEvent.click(screen.getByRole("checkbox", { name: "contrato.pdf" }));
-    expect(screen.getByText("Em todos os documentos")).toBeTruthy();
+    expect(screen.getByText("Todos os documentos")).toBeTruthy();
   });
 });

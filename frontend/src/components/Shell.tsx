@@ -89,7 +89,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
                   to={to}
                   end={to === "/"}
                   className={({ isActive }) =>
-                    `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors duration-150 ${
+                    `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-[color,background-color,scale] duration-150 active:scale-[0.98] ${
                       isActive
                         ? "bg-action font-semibold text-white"
                         : "font-medium text-muted hover:bg-surface hover:text-ink"
@@ -138,7 +138,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
 
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/85 backdrop-blur-xl backdrop-saturate-150 lg:hidden [@media(prefers-reduced-transparency:reduce)]:bg-surface"
       >
         <ul className="mx-auto grid h-16 max-w-lg grid-cols-4">
           {LINKS.map(({ to, label, icon: Icon }) => (
@@ -147,7 +147,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
                 to={to}
                 end={to === "/"}
                 className={({ isActive }) =>
-                  `flex h-full flex-col items-center justify-center gap-1 text-[0.6875rem] ${
+                  `flex h-full flex-col items-center justify-center gap-1 text-[0.6875rem] transition-[color,scale] duration-150 active:scale-95 ${
                     isActive ? "font-bold text-accent" : "font-medium text-muted"
                   }`
                 }

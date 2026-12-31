@@ -68,6 +68,7 @@ Surgiram ao detalhar a especificação. **Revise-os.**
 | D-43 | Movimento da apresentação mais calmo: molas sem quique, cerca de um terço do deslocamento anterior nas peças 3D, balanço no lugar do giro contínuo e entrada gradual. Peças em lilás acetinado, sem o cubo azul | Pedido do autor | Aceito |
 | D-44 | Cena da entrada refeita: folhas curvas com sombra sobem e abrem em leque, a leitura desce, o trecho é marcado linha a linha e a resposta sai dele; depois descansa e só segue o mouse. Ícone do Nexus na aba do navegador. Telas internas chegam em 280 ms e o gráfico se desenha | Pedido do autor | Aceito |
 | D-45 | Entrar e criar conta aparecem sem esperar o servidor gratuito acordar; o envio feito antes disso espera e segue sozinho. As outras telas continuam esperando, porque dependem de saber quem é a pessoa | Pedido do autor | Aceito |
+| D-46 | Telas de dentro refinadas. Em Perguntar, os documentos prontos são folhas atrás do campo e tocar em uma limita a pergunta a ela; o campo desce para o pé da tela ao enviar; a fonte abre em folha arrastável no celular. As folhas usam 3D de CSS, e não Three.js: texto nítido, teclado e nada a baixar no celular | Pedido do autor | Aceito |
 | D-42 | Preparação para repositório público: a cópia do banco sai do GitHub e vai para um bucket próprio, com chave só de escrita; cabeçalhos das páginas reforçados; Dependabot mensal; política de segurança | Num repositório público, artefatos ficam à vista, e os minutos do Actions deixam de ser limitados | Aceito |
 
 ## 5. Questões pendentes

@@ -48,16 +48,19 @@ export function useAsk(id: string | undefined, ready: Document[]) {
     },
     onMutate: () => {
       setOrigin(id);
+      // a pergunta já aparece na conversa: o campo fica livre
+      setDraft("");
       return { from: id };
     },
-    onSuccess: async (target, content, { from }) => {
+    // a pergunta volta ao campo, sem apagar o que foi digitado depois
+    onError: (_, content) =>
+      setDraft((current) => [content, current.trim()].filter(Boolean).join("\n")),
+    onSuccess: async (target, _, { from }) => {
       void client.invalidateQueries({ queryKey: ["conversations"] });
       void client.invalidateQueries({ queryKey: ["dashboard"] });
       // a resposta já está na tela quando o aviso de espera some
       if (from) await client.invalidateQueries({ queryKey: ["conversation", target] });
       else await client.prefetchQuery(conversationQuery(target));
-      // só limpa quando a resposta chegou, e não apaga o que foi digitado depois
-      setDraft((current) => (current.trim() === content ? "" : current));
       // só leva à conversa criada quem continua esperando numa conversa nova
       if (!from && current.current === undefined) {
         navigate(`/chat/${target}`, { state: { fresh: true } });
