@@ -50,6 +50,12 @@ Surgiram ao detalhar a especificação. **Revise-os.**
 | D-25 | Filtro opcional `document_ids` na pergunta | Permite perguntar sobre um contrato específico | A revisar |
 | D-26 | Azul de texto `#3A63AE`; violeta fora da sidebar | `#4C78C8` dá 4,35:1 e violeta sobre marinho 2,58:1 | A revisar |
 | D-27 | Conta de demonstração sem exclusão e troca de senha | Evitar vandalismo | A revisar |
+| D-28 | A conta de demonstração também não envia documentos | Sem poder excluir, qualquer visitante lotaria a biblioteca compartilhada | A revisar |
+| D-29 | Sem chaves de R2 ou IA a API sobe e responde 503 só nesses recursos; disco local e IA de teste só com `ENV=development` | Permite publicar em passos | A revisar |
+| D-30 | CI com Postgres descartável (pgvector) em vez da branch `test` do Neon | Não exige segredo no CI | A revisar |
+| D-31 | Tipos TypeScript escritos à mão, não gerados do OpenAPI | Poucos contratos; menos ferramenta | A revisar |
+| D-32 | Tabelas num único `app/models.py` | Mais fácil de ler e explicar | A revisar |
+| D-33 | Limite de 20 logins por IP, além de 5 por IP e e-mail | Impede testar muitos e-mails | A revisar |
 
 ## 5. Questões pendentes
 

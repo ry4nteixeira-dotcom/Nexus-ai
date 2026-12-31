@@ -1,16 +1,26 @@
 # NEXUS AI
 
-*Knowledge, connected.* Perguntas em português sobre os seus PDFs, com a página de origem da resposta.
+*Knowledge, connected.* Perguntas em português sobre os seus PDFs, com o documento, a página e o trecho de onde veio a resposta.
 
-Projeto de portfólio. A especificação está em [`docs/`](docs/PRODUCT_REQUIREMENTS.md).
+Projeto de portfólio. Especificação em [`docs/`](docs/PRODUCT_REQUIREMENTS.md).
 
-**Estado:** etapa 1 (esqueleto). Frontend, proxy, API e migrações funcionam juntos. Ainda não há autenticação, upload nem IA.
+**Estado:** o código das etapas 1 a 7 está pronto e testado com banco local no CI e provedores de teste. **Nada foi publicado ainda**, e a qualidade das respostas com os modelos reais ainda não foi medida.
+
+## O que faz
+
+- Biblioteca privada de PDFs, com armazenamento privado e links que expiram em 5 minutos.
+- Busca vetorial (pgvector) filtrada por dono dentro da própria consulta.
+- Respostas com citação **conferida pelo servidor**: se o trecho citado não existe no documento, ele é descartado.
+- Recusa quando não há evidência.
+- Cotas diárias, limite de tentativas e exclusão que apaga arquivo, vetores e trechos citados.
 
 ## Rodar localmente
 
-Precisa de Python 3.13 com [uv](https://docs.astral.sh/uv/) e Node 22. Sem Docker.
+Precisa de Python 3.13 com [uv](https://docs.astral.sh/uv/), Node 22 e um banco Postgres com pgvector (uma branch gratuita do Neon serve). Sem Docker.
 
-Backend, na pasta `backend/`:
+Sem chaves de R2 e IA, o app guarda os arquivos em disco e usa **provedores de teste**: o fluxo funciona, mas as respostas são só a frase mais parecida com a pergunta.
+
+Backend, na pasta `backend/`. Copie o exemplo e preencha `DATABASE_URL` e `DATABASE_URL_DIRECT`:
 
 ```bash
 cp .env.example .env
@@ -18,6 +28,10 @@ cp .env.example .env
 
 ```bash
 uv sync
+```
+
+```bash
+uv run alembic upgrade head
 ```
 
 ```bash
@@ -34,35 +48,39 @@ npm ci
 npm run dev
 ```
 
-Abra o endereço que o Vite mostrar. Ele repassa `/api` para a porta 8000.
-
 ## Testes
 
-Em `backend/`:
+Backend (os testes de banco precisam de `TEST_DATABASE_URL` apontando para um banco **descartável**, porque o schema é apagado; sem ela, são pulados):
 
 ```bash
 uv run pytest
 ```
 
-Em `frontend/`:
+Frontend:
 
 ```bash
 npm test
 ```
 
+Ponta a ponta no navegador, em computador e celular (precisa de `E2E_DATABASE_URL`):
+
+```bash
+npm run e2e
+```
+
 ## Publicar
 
-Segredos vão **somente** nos painéis e no `wrangler secret`, nunca no Git nem em chats.
+Segredos vão **somente** nos painéis e no `wrangler secret`, nunca no Git nem em chats. Dá para publicar em duas partes: primeiro contas e login (passos 1 a 7), depois arquivos e IA (8 a 10).
 
-1. **Contas:** Neon, Cloudflare, Render e Google AI Studio (o Gemini só será usado na etapa 6).
-2. **Neon:** crie o projeto na região **AWS US East (N. Virginia)**, a mesma do `render.yaml` (a do Render não muda depois de criada), e copie duas conexões, a com pool (`DATABASE_URL`) e a direta (`DATABASE_URL_DIRECT`).
+1. **Contas:** Neon, Cloudflare e Render.
+2. **Neon:** crie o projeto na região **AWS US East (N. Virginia)**, a mesma do `render.yaml` (a do Render não muda depois de criada), e copie as duas conexões, com pool (`DATABASE_URL`) e direta (`DATABASE_URL_DIRECT`).
 3. **Segredo do proxy:** gere um valor e use o mesmo no Render e no Worker.
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-4. **Render:** New, Blueprint, escolha este repositório (usa `render.yaml`) e preencha as variáveis. `APP_ORIGIN` é a URL do Worker; pode preencher depois do passo 5.
+4. **Render:** New, Blueprint, escolha este repositório e preencha as variáveis. `APP_ORIGIN` é a URL do Worker (preencha depois do passo 5). Sem ela e sem o `PROXY_SECRET`, o servidor não inicia.
 5. **Worker,** na pasta `frontend/`:
 
 ```bash
@@ -82,6 +100,37 @@ npx wrangler secret put PROXY_SECRET
 ```
 
 6. **Conferir o servidor:** `https://<seu-worker>/api/v1/health` deve responder `{"status":"ok"}`.
-7. **Conferir o segredo:** `https://<seu-worker>/api/v1/nada` deve responder `NOT_FOUND`. Se responder `FORBIDDEN_ORIGIN`, o `PROXY_SECRET` do Worker é diferente do Render. O passo 6 não detecta isso, porque a saúde dispensa o segredo.
+7. **Conferir o segredo:** `https://<seu-worker>/api/v1/nada` deve responder `NOT_FOUND`. Se responder `FORBIDDEN_ORIGIN`, o `PROXY_SECRET` do Worker é diferente do Render. Depois crie uma conta pelo site.
+8. **R2:** crie um bucket **privado** e um token com acesso só a ele. Preencha as quatro variáveis `R2_*` no Render. A Cloudflare pode pedir um cartão.
+9. **IA:** token do Workers AI (`CLOUDFLARE_ACCOUNT_ID`, `WORKERS_AI_TOKEN`) e chave do Google AI Studio (`GEMINI_API_KEY`). Leia os termos do Gemini gratuito: o conteúdo enviado pode ser usado pelo Google, então **só documentos fictícios**.
+10. **Testar de verdade:** envie um PDF de [`eval/pdfs/`](eval/pdfs) e faça uma pergunta.
 
-A etapa 1 só está concluída quando os passos 6 e 7 funcionarem. A configuração do Render (`uv` e `autoDeployTrigger`) ainda não foi testada num deploy real.
+A configuração do Render e os formatos de resposta do Workers AI e do Gemini foram escritos a partir de resumos da documentação e **ainda não rodaram contra os serviços reais**. Se o upload ficar em "Falhou" ou o chat responder "indisponível", olhe o log do Render.
+
+## Medir a qualidade
+
+Com as chaves em `backend/.env`, na pasta `backend/`:
+
+```bash
+uv run python ../eval/run.py --full
+```
+
+Usa 6 documentos fictícios e 30 perguntas. Metas em [RAG](docs/RAG_ARCHITECTURE.md#9-avaliação-da-qualidade). Gasta cerca de 30 chamadas ao modelo.
+
+## Conta de demonstração
+
+Defina `DEMO_USER_EMAIL` no Render e, na sua máquina, um `.env` com as **mesmas** conexões, chaves do R2 e do Workers AI e o mesmo e-mail. Depois, na pasta `backend/`:
+
+```bash
+DEMO_PASSWORD='escolha-uma-senha' uv run python -m app.seed_demo
+```
+
+A conta é somente leitura para documentos e senha. As conversas são compartilhadas por quem usa a conta.
+
+## Esqueci a senha
+
+Não há e-mail de recuperação. Quem administra redefine:
+
+```bash
+uv run python -m app.reset_password pessoa@example.com
+```

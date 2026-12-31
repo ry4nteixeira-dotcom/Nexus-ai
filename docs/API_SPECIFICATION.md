@@ -22,7 +22,7 @@ Base `/api/v1`. JSON em UTF-8, datas ISO 8601 em UTC, IDs UUID. O FastAPI public
 | 401 | `INVALID_CREDENTIALS` | Login ou senha atual incorretos |
 | 403 | `FORBIDDEN_ORIGIN` | `Origin` ou segredo do proxy inválido |
 | 403 | `REGISTRATION_CLOSED` | `MAX_USERS` atingido |
-| 403 | `DEMO_READ_ONLY` | Conta de demonstração tentando excluir documento ou trocar senha |
+| 403 | `DEMO_READ_ONLY` | Conta de demonstração tentando enviar ou excluir documento, ou trocar senha |
 | 404 | `NOT_FOUND` | Recurso ausente ou alheio |
 | 409 | `EMAIL_TAKEN` | E-mail já cadastrado |
 | 409 | `DUPLICATE_DOCUMENT` | Mesmo arquivo já enviado |
@@ -79,7 +79,7 @@ POST /auth/register
 { "id": "7a0e...", "name": "Marina", "email": "marina@example.com" }
 ```
 
-`register` e `login` definem o cookie. `login` recebe `email` e `password`; `me` devolve o mesmo objeto de usuário. `PATCH /account` recebe `{ "name": "..." }`. `POST /account/password` recebe `{ "current_password": "...", "new_password": "..." }` e revoga as outras sessões.
+`register` e `login` definem o cookie. `login` recebe `email` e `password`; `me` devolve o mesmo objeto de usuário. Todo objeto de usuário traz também `is_demo`. `PATCH /account` recebe `{ "name": "..." }`. `POST /account/password` recebe `{ "current_password": "...", "new_password": "..." }` e revoga as outras sessões.
 
 ### Saúde
 
@@ -115,7 +115,7 @@ Não consulta o banco, para não acordar o Neon.
 
 ### Conversas e mensagens
 
-`POST /conversations` sem corpo devolve `{ id, title, created_at, updated_at }` com título "Nova conversa", trocado pelos primeiros 60 caracteres da primeira pergunta. `GET /conversations/{id}` acrescenta `messages`.
+`POST /conversations` sem corpo reaproveita uma conversa ainda vazia, se houver, e devolve `{ id, title, created_at, updated_at }` com título "Nova conversa", trocado pelos primeiros 60 caracteres da primeira pergunta. `GET /conversations/{id}` acrescenta `messages`.
 
 ```json
 POST /conversations/{id}/messages
@@ -171,7 +171,7 @@ POST /conversations/{id}/messages
 | Perguntas por usuário | 20 | dia UTC |
 | Uploads por usuário | 5 | dia UTC |
 | Perguntas globais | 200 | dia UTC |
-| Login | 5 tentativas por IP e e-mail | 15 min |
+| Login | 5 tentativas por IP e e-mail, e 20 por IP | 15 min |
 | Cadastro | 3 por IP | 1 h |
 
 Reserva atômica da cota (sem linha retornada significa esgotada):

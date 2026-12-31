@@ -43,8 +43,8 @@ Os preços pagos de IA estão em [RAG](RAG_ARCHITECTURE.md#8-llm-custo-e-cotas).
 
 | Item | Desenvolvimento | Testes/CI | Produção |
 |---|---|---|---|
-| Banco | branch `dev` do Neon | branch `test` | branch `main` |
-| Arquivos | bucket `nexus-dev` | falso em memória | bucket `nexus-prod` |
+| Banco | branch `dev` do Neon | Postgres com pgvector no CI; branch `test` na sua máquina | branch `main` |
+| Arquivos | disco local ou bucket `nexus-dev` | disco temporário | bucket `nexus-prod` |
 | IA | real ou falsa | **falsa** | real |
 
 Sem Docker e sem banco local:
@@ -66,20 +66,20 @@ O Vite repassa `/api` para `localhost:8000`. Python e Node precisam estar instal
 | Variável | Exemplo ou descrição | Secreta |
 |---|---|---|
 | `ENV` | `production` | não |
-| `APP_ORIGIN` | URL pública do Worker | não |
+| `APP_ORIGIN` | URL pública do Worker (obrigatória em produção) | não |
 | `DATABASE_URL` | conexão com pool | sim |
 | `DATABASE_URL_DIRECT` | conexão direta, para migrações | sim |
-| `PROXY_SECRET` | 32+ bytes aleatórios | sim |
-| `SESSION_COOKIE_NAME` | `__Host-session` (`session` em dev) | não |
+| `PROXY_SECRET` | 32+ bytes aleatórios (obrigatória em produção) | sim |
 | `R2_ACCOUNT_ID`, `R2_BUCKET` | | não |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | token restrito ao bucket | sim |
-| `CF_ACCOUNT_ID` | | não |
-| `CF_AI_API_TOKEN` | permissão só de Workers AI | sim |
+| `CLOUDFLARE_ACCOUNT_ID` | | não |
+| `WORKERS_AI_TOKEN` | permissão só de Workers AI | sim |
 | `GEMINI_API_KEY` | | sim |
-| `LLM_MODEL` | `gemini-3.5-flash-lite` | não |
-| `EMBEDDING_MODEL` | `@cf/baai/bge-m3` | não |
-| `MAX_USERS`, `MAX_TOTAL_CHUNKS` | `50`, `80000` | não |
+| `GEMINI_MODEL` | padrão `gemini-3.5-flash-lite` | não |
 | `DEMO_USER_EMAIL` | e-mail da conta somente leitura | não |
+| `MAX_USERS`, `MAX_TOTAL_CHUNKS` | padrões `50`, `80000` | não |
+
+Sem as chaves do R2 ou da IA, a API sobe normalmente: cadastro e login funcionam, o upload responde `STORAGE_UNAVAILABLE` e o chat `AI_UNAVAILABLE`.
 
 **Worker:** `BACKEND_URL` e `PROXY_SECRET` (secreto). Em `ENV=development`, o backend dispensa o segredo.
 

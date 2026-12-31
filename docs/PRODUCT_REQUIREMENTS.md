@@ -67,7 +67,7 @@ Personas **fictícias**, usadas para orientar decisões (não houve pesquisa com
 | **G. Configurações** | |
 | RF-27 | Alterar nome, ver e-mail (somente leitura), alterar senha, sair |
 | **H. Demonstração** | |
-| RF-28 | Conta de demonstração com documentos fictícios, sem exclusão de documentos e sem troca de senha |
+| RF-28 | Conta de demonstração com documentos fictícios, sem envio nem exclusão de documentos e sem troca de senha |
 
 ## 6. Requisitos não funcionais
 
