@@ -252,7 +252,8 @@ export function ChatPage({ user }: { user?: User }) {
             className={
               talking
                 ? "sticky bottom-16 z-10 -mx-4 mt-auto bg-canvas px-4 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-linear-to-t before:from-canvas before:to-transparent md:-mx-2 md:px-2 lg:bottom-0 xl:mr-80 xl:pb-4"
-                : "relative z-10 mx-auto mb-auto w-full max-w-2xl"
+                : // no celular ocupa a mesma largura que no pé da tela: desliza só para baixo
+                  "relative z-10 -mx-4 mb-auto px-4 md:mx-auto md:w-full md:max-w-2xl md:px-0"
             }
           >
             <QuestionBox ask={ask} suggest={!talking} centered />

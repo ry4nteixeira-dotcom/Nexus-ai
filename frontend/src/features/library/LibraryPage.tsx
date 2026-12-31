@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, FileUp, Search } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import AgentGate, { type Decision, type Scope } from "../../components/AgentGate";
 import {
   Alert,
@@ -16,6 +17,7 @@ import {
 import { api, errorText } from "../../lib/api/client";
 import type { Document, Page, User } from "../../lib/api/types";
 import { formatSize, formatWhen, plural } from "../../lib/format";
+import { Shelf } from "./Shelf";
 import { failureText, isPending, STATUS } from "./status";
 import { fileProblem } from "./upload";
 
@@ -32,6 +34,10 @@ export function StatusBadge({ status }: { status: Document["status"] }) {
 /** Quem já permitiu "nesta sessão". Vive só na memória: sair ou recarregar pede de novo. */
 let trusted: string | null = null;
 
+/** Quantos documentos cabem na estante; a lista mostra todos. */
+const ON_SHELF = 7;
+const EASE = [0.23, 1, 0.32, 1] as const;
+
 export function LibraryPage({ user }: { user: User }) {
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -39,6 +45,10 @@ export function LibraryPage({ user }: { user: User }) {
   const setSearch = (q: string) => setParams(q ? { q } : {}, { replace: true });
   const [problem, setProblem] = useState("");
   const [over, setOver] = useState(false);
+  const navigate = useNavigate();
+  const reduced = useReducedMotion();
+  // a linha e a folha da estante acendem juntas
+  const [focus, setFocus] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   // o PDF escolhido só sai do navegador depois da permissão
   const [asked, setAsked] = useState<{ file: File; decision: Decision } | null>(null);
@@ -53,6 +63,8 @@ export function LibraryPage({ user }: { user: User }) {
   const list = useQuery({
     queryKey: ["documents", "list", search],
     queryFn: () => api<Page<Document>>(`/documents?limit=50&q=${encodeURIComponent(search)}`),
+    // enquanto a busca não volta, a lista anterior fica no lugar
+    placeholderData: keepPreviousData,
     // consulta repetida só enquanto há algo sendo processado
     refetchInterval: (q) => (q.state.data?.items.some(isPending) ? 3000 : false),
   });
@@ -139,14 +151,31 @@ export function LibraryPage({ user }: { user: User }) {
           }}
         />
       )}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div>
+      <div
+        className={
+          empty
+            ? ""
+            : "relative overflow-hidden rounded-3xl bg-tint md:grid md:h-64 md:grid-cols-[19rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
+        }
+      >
+        <div className={empty ? "" : "flex flex-col items-start p-5 max-md:pb-0 md:p-7"}>
           <PageTitle>Biblioteca</PageTitle>
           <p className="mt-1 text-muted">
             {over ? "Solte o PDF para enviar." : "Seus PDFs são privados. Só a sua conta consegue abri-los."}
           </p>
+          {canSend && !empty && <div className="mt-4 md:mt-auto">{picker}</div>}
         </div>
-        {canSend && !empty && picker}
+        {!empty && (
+          <div className="relative h-44 md:h-full">
+            <Shelf
+              documents={items.slice(0, ON_SHELF)}
+              focus={focus}
+              parted={over}
+              onFocus={setFocus}
+              onOpen={(id) => navigate(`/biblioteca/${id}`)}
+            />
+          </div>
+        )}
       </div>
 
       {!canSend && (
@@ -218,10 +247,21 @@ export function LibraryPage({ user }: { user: User }) {
           )}
           {items.length > 0 && (
             <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
-              {items.map((d) => (
-                <li
+              <AnimatePresence mode="popLayout">
+              {items.map((d, index) => (
+                <motion.li
                   key={d.id}
-                  className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 px-5 py-4 transition-colors hover:bg-sunken/60 has-[a:active]:bg-sunken md:grid-cols-[minmax(0,1fr)_12rem_11rem_7rem]"
+                  layout={reduced ? false : "position"}
+                  initial={{ opacity: 0, y: reduced ? 0 : 14 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.32, ease: EASE, delay: Math.min(index, 8) * 0.04 } }}
+                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                  transition={{ layout: { duration: 0.26, ease: EASE } }}
+                  data-lit={focus === d.id}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setFocus(d.id)}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && setFocus(null)}
+                  onFocus={() => setFocus(d.id)}
+                  onBlur={() => setFocus(null)}
+                  className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 px-5 py-4 bg-surface transition-colors duration-150 data-[lit=true]:bg-sunken has-[a:active]:bg-tint/60 md:grid-cols-[minmax(0,1fr)_12rem_11rem_7rem]"
                 >
                   <div className="max-md:col-span-2">
                     <Link
@@ -231,7 +271,7 @@ export function LibraryPage({ user }: { user: User }) {
                     >
                       <span
                         aria-hidden
-                        className="grid size-10 shrink-0 place-items-center rounded-xl bg-tint text-accent transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
+                        className="grid size-10 shrink-0 place-items-center rounded-xl bg-tint text-accent transition-[rotate,scale] duration-200 ease-out group-data-[lit=true]:-rotate-6 group-data-[lit=true]:scale-110 motion-reduce:rotate-0! motion-reduce:scale-100!"
                       >
                         <FileText size={18} />
                       </span>
@@ -252,8 +292,9 @@ export function LibraryPage({ user }: { user: User }) {
                   <span className="max-md:col-start-2 max-md:row-span-2 max-md:row-start-2 md:text-right">
                     <StatusBadge status={d.status} />
                   </span>
-                </li>
+                </motion.li>
               ))}
+              </AnimatePresence>
             </ul>
           )}
           {canSend && limits}
