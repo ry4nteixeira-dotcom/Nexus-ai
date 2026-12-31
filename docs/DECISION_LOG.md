@@ -1,0 +1,70 @@
+# Registro de Decisões
+
+Status: **Aceita** (plano aprovado), **A confirmar** (depende de verificação), **A revisar** (detalhe acrescentado na documentação, após o plano).
+
+## 1. Arquitetura
+
+| ID | Decisão | Alternativas | Justificativa | Trade-off | Status |
+|---|---|---|---|---|---|
+| D-01 | Monólito modular FastAPI | Microserviços | Um desenvolvedor, baixo volume | Escala em bloco | Aceita |
+| D-02 | Workers Static Assets | Pages | Recomendado para projetos novos ([guia](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/)) | Configurar SPA à mão | Aceita |
+| D-03 | Proxy `/api` no Worker | CORS entre domínios | Cookie de primeira parte | Um salto a mais | Aceita, validar na etapa 1 |
+| D-04 | Render Free | Vercel, pago | Processo persistente para o worker | Dorme e tem 512 MB | Aceita |
+| D-05 | Tabela como fila + thread | `BackgroundTasks`, Celery, worker pago | Persistente e sem custo | Divide CPU com a API | Aceita |
+| D-06 | Upload pelo backend | URL pré-assinada | Valida antes de armazenar | Bytes passam pela API | Aceita |
+| D-07 | SQLAlchemy síncrono | Assíncrono | Mais simples de explicar | Menos concorrência | Aceita |
+| D-08 | Sessão opaca no banco | JWT | Revogação real | Uma consulta por requisição | Aceita |
+| D-09 | TanStack Query, sem React Hook Form e Zod no início | Todos | Só o necessário | Validação manual nos formulários | Aceita |
+
+## 2. IA
+
+| ID | Decisão | Alternativas | Justificativa | Trade-off | Status |
+|---|---|---|---|---|---|
+| D-10 | Pipeline próprio | LangChain, LlamaIndex | Aprendizado e controle | Mais código | Aceita |
+| D-11 | Gemini 3.5 Flash-Lite | Groq, Haiku, GPT nano | Folga gratuita | Privacidade no plano gratuito | Aceita, limites a confirmar |
+| D-12 | bge-m3 | Qwen3, Gemini, Voyage, OpenAI | Gratuito, multilíngue, sem treino | Qualidade em pt a medir | A confirmar (etapa 5) |
+| D-13 | Busca exata | HNSW, IVFFlat | Recall perfeito no volume previsto | Não escala muito | Aceita |
+| D-14 | Chunks de ~400 tokens por página | Cruzar páginas, por seção | Citação exata | Corte na virada | A confirmar (etapa 5) |
+| D-15 | Citações literais validadas | Confiar no modelo | Sem fontes inexistentes | Pode recusar resposta boa | Aceita |
+| D-16 | pypdfium2 | PyMuPDF, pypdf | Licença permissiva | Sem análise de layout | Aceita |
+
+## 3. Produto (decisões aprovadas)
+
+| ID | Decisão | Status |
+|---|---|---|
+| D-17 | Gemini gratuito com documentos fictícios e aviso de privacidade | Aceita |
+| D-18 | R2, mesmo que peça cartão; senão, outro S3 compatível | A confirmar (etapa 0) |
+| D-19 | Sem recuperação de senha por e-mail | Aceita |
+| D-20 | Sem streaming | Aceita |
+| D-21 | Conta de demonstração | Aceita |
+| D-22 | Manter texto das respostas após excluir documento, removendo fontes | Aceita |
+
+## 4. Detalhes acrescentados depois do plano
+
+Surgiram ao detalhar a especificação. **Revise-os.**
+
+| ID | Acréscimo | Motivo | Status |
+|---|---|---|---|
+| D-23 | `MAX_USERS = 50` e `MAX_TOTAL_CHUNKS = 80000` | Limites por usuário não protegem o 1 GB do Neon | A revisar |
+| D-24 | Máximo de 1.000 chunks por documento | Protege memória e banco | A revisar |
+| D-25 | Filtro opcional `document_ids` na pergunta | Permite perguntar sobre um contrato específico | A revisar |
+| D-26 | Azul de texto `#3A63AE`; violeta fora da sidebar | `#4C78C8` dá 4,35:1 e violeta sobre marinho 2,58:1 | A revisar |
+| D-27 | Conta de demonstração sem exclusão e troca de senha | Evitar vandalismo | A revisar |
+
+## 5. Questões pendentes
+
+| ID | Questão | Quando resolver |
+|---|---|---|
+| Q-01 | Limites gratuitos reais do Gemini e do Workers AI | Etapa 0 |
+| Q-02 | R2 exige cartão? | Etapa 0 |
+| Q-03 | Termos do Gemini para usuários do EEE, Suíça e Reino Unido | Etapa 0 |
+| Q-04 | `run_worker_first` e proxy funcionam como descrito | Etapa 1 |
+| Q-05 | Memória suficiente para PDF de 200 páginas em 512 MB | Etapa 4 |
+| Q-06 | Tamanho real de lote do bge-m3 | Etapa 4 |
+| Q-07 | bge-m3 ou qwen3 | Etapa 5 |
+| Q-08 | Limiar de similaridade e busca híbrida | Etapa 5 |
+| Q-09 | Limiar de 50 caracteres por página para digitalizados | Etapa 4 |
+
+## 6. Como registrar uma nova decisão
+
+`ID, data, decisão, alternativas, justificativa, trade-off, status`. Não apagar decisões antigas: marcar como "Substituída por D-xx".
