@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Senha fictícia usada nos testes e nos exemplos da documentação"
+regexes = ['''frase-longa-123''']
