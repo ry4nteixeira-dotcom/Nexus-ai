@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { ChevronLeft } from "lucide-react";
 import { Alert, Block, Button, buttonClass, ConfirmButton, FileName, Lines, Loading, PageTitle, Panel, Problem } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
-import type { DocumentDetail, User } from "../../lib/api/types";
+import type { Document, DocumentDetail, Page, User } from "../../lib/api/types";
 import { formatDate, formatSize, plural } from "../../lib/format";
 import { openDocument } from "../../lib/openSource";
 import { StatusBadge } from "./LibraryPage";
@@ -28,6 +28,12 @@ export function DocumentPage({ user }: { user: User }) {
     queryFn: () => api<DocumentDetail>(`/documents/${id}`),
     // depois de excluído, não volta a buscar enquanto a tela troca
     enabled: remove.isIdle || remove.isError,
+    // vindo da lista, a tela já abre preenchida; o detalhe completa em seguida
+    placeholderData: () =>
+      client
+        .getQueriesData<Page<Document>>({ queryKey: ["documents"] })
+        .flatMap(([, page]) => page?.items ?? [])
+        .find((d) => d.id === id) as DocumentDetail | undefined,
     refetchInterval: (q) => (q.state.data && isPending(q.state.data) ? 3000 : false),
   });
   const retry = useMutation({

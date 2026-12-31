@@ -17,4 +17,4 @@ const FAILURES: Record<string, string> = {
 export const failureText = (d: Document) =>
   FAILURES[d.error_code ?? ""] ?? FAILURES.PROCESSING_FAILED;
 
-export const isPending = (d: Document) => d.status === "queued" || d.status === "processing";
+export const isPending = (d: Pick<Document, "status">) => d.status === "queued" || d.status === "processing";
