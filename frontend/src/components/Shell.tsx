@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, LayoutDashboard, LogOut, MessagesSquare, Settings } from "lucide-react";
 import type { ReactNode } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { api } from "../lib/api/client";
 import type { Dashboard, User } from "../lib/api/types";
 import { forgetAccount } from "../lib/known";
@@ -41,6 +41,7 @@ function Quota() {
 
 export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const client = useQueryClient();
+  const section = useLocation().pathname.split("/")[1];
   const logout = useMutation({
     mutationFn: () => api("/auth/logout", { method: "POST" }),
     onSettled: () => {
@@ -122,7 +123,10 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
         id="content"
         className="mx-auto max-w-6xl min-w-0 px-4 pt-6 pb-24 md:px-8 lg:pt-10 lg:pb-6"
       >
-        {children}
+        {/* por seção: abrir uma conversa dentro de Perguntar não repete a chegada */}
+        <div key={section} className="rise-fast">
+          {children}
+        </div>
       </main>
 
       <nav

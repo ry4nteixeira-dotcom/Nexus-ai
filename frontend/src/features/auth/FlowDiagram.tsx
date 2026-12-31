@@ -15,7 +15,7 @@ export function FlowDiagram() {
         const x = i * (WIDTH + GAP);
         const focal = i === STEPS.length - 1;
         return (
-          <g key={step}>
+          <g key={step} className="rise" style={{ animationDelay: `${[500, 1500, 4000][i]}ms` }}>
             {i > 0 && (
               <path
                 d={`M${x - GAP + 2} 24h${GAP - 8}m-5-4 5 4-5 4`}

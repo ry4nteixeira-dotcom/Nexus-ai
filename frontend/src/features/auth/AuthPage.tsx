@@ -40,21 +40,21 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
           <Link to="/" className="inline-block">
             <Wordmark className="text-xl" />
           </Link>
-          <Layer pointer={pointer} depth={-34}>
-            <p className="mt-6 max-w-xl text-3xl leading-tight font-extrabold tracking-[-0.03em] text-balance md:mt-10 md:text-5xl">
+          <Layer pointer={pointer} depth={-18}>
+            <p className="rise mt-6 max-w-xl text-3xl leading-tight font-extrabold tracking-[-0.03em] text-balance md:mt-10 md:text-5xl">
               Pergunte aos seus documentos e confira a página.
             </p>
           </Layer>
         </div>
         <SceneSlot />
         <div className="hidden md:block">
-          <Layer pointer={pointer} depth={46}>
+          <Layer pointer={pointer} depth={24}>
             <FlowDiagram />
           </Layer>
         </div>
       </div>
       <main className="flex-1 bg-surface px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12">
-        <div className="w-full max-w-sm">
+        <div className="rise w-full max-w-sm">
         <form onSubmit={onSubmit} className="space-y-4">
           <h1 className="text-3xl font-bold tracking-tight">{register ? "Criar conta" : "Entrar"}</h1>
           {register && (

@@ -54,7 +54,7 @@ export function AreaChart({ days }: Props) {
           onPointerLeave={() => setActive(null)}
           className="relative h-44 min-w-0 flex-1 touch-pan-y "
         >
-          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="size-full" aria-hidden>
+          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="draw size-full" aria-hidden>
             {[0, 0.5, 1].map((f) => (
               <line
                 key={f}
@@ -87,8 +87,8 @@ export function AreaChart({ days }: Props) {
             <span
               key={d.day}
               aria-hidden
-              className={`absolute size-2 -translate-1/2 rounded-full border-2 border-surface bg-accent transition-transform duration-150 ${i === active ? "scale-175" : ""}`}
-              style={{ left: `${(x(i) / W) * 100}%`, top: `${(y(d.questions) / H) * 100}%` }}
+              className={`light-up absolute size-2 -translate-1/2 rounded-full border-2 border-surface bg-accent transition-transform duration-150 ${i === active ? "scale-175" : ""}`}
+              style={{ left: `${(x(i) / W) * 100}%`, top: `${(y(d.questions) / H) * 100}%`, animationDelay: `${300 + (i / days.length) * 600}ms` }}
             />
           ))}
           <p
