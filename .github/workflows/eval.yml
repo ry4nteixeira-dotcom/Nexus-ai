@@ -1,0 +1,45 @@
+name: Qualidade das respostas
+
+# Manual: mede o RAG com os provedores reais sobre os documentos fictícios de eval/.
+# Gasta cerca de 30 chamadas da cota gratuita do Gemini.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    name: Medir com os provedores reais
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WORKERS_AI_TOKEN: ${{ secrets.WORKERS_AI_TOKEN }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Conferir os segredos
+        run: |
+          missing=0
+          for name in GEMINI_API_KEY CLOUDFLARE_ACCOUNT_ID WORKERS_AI_TOKEN; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Falta cadastrar $name nos segredos do GitHub."
+              missing=1
+            fi
+          done
+          exit $missing
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+      - run: uv sync --locked --no-dev
+      - name: Medir
+        run: |
+          set -o pipefail
+          uv run --no-sync python ../eval/run.py --full | tee "$RUNNER_TEMP/resultado.txt"
+          { echo '```'; cat "$RUNNER_TEMP/resultado.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
