@@ -1,4 +1,4 @@
-"""Armazenamento privado dos PDFs: R2 em produção, disco local em desenvolvimento."""
+"""Armazenamento privado dos PDFs: R2 ou outro S3 (ex.: Backblaze B2), ou disco local em dev."""
 
 import hashlib
 import hmac
@@ -6,7 +6,7 @@ import secrets
 import time
 from pathlib import Path
 from typing import Protocol
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 
 import boto3
 from botocore.config import Config
@@ -19,15 +19,37 @@ class Storage(Protocol):
     def signed_url(self, key: str, filename: str, seconds: int) -> str: ...
 
 
+def _endpoint(value: str) -> tuple[str, str]:
+    """Endereço e região de um S3 alternativo. O B2 informa o endereço sem "https://"."""
+    url = value.strip().rstrip("/")
+    if "://" not in url:
+        url = f"https://{url}"
+    parts = urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname:
+        raise ValueError("STORAGE_ENDPOINT_URL precisa ser um endereço https")
+    labels = parts.hostname.split(".")
+    # s3.<região>.provedor.com: a região entra na assinatura
+    return url, labels[1] if labels[0] == "s3" and len(labels) > 3 else "auto"
+
+
 class R2Storage:
-    def __init__(self, account_id: str, access_key: str, secret_key: str, bucket: str):
+    def __init__(
+        self, account_id: str, access_key: str, secret_key: str, bucket: str, endpoint: str = ""
+    ):
         self.bucket = bucket
+        # o B2 guarda versões antigas; apagar de verdade exige apagar cada uma
+        self.versioned = bool(endpoint)
+        url, region = (
+            _endpoint(endpoint)
+            if endpoint
+            else (f"https://{account_id}.r2.cloudflarestorage.com", "auto")
+        )
         self.client = boto3.client(
             "s3",
-            endpoint_url=f"https://{account_id}.r2.cloudflarestorage.com",
+            endpoint_url=url,
             aws_access_key_id=access_key,
             aws_secret_access_key=secret_key,
-            region_name="auto",
+            region_name=region,
             config=Config(
                 signature_version="s3v4",
                 s3={"addressing_style": "path"},
@@ -49,7 +71,18 @@ class R2Storage:
         return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
 
     def delete(self, key: str) -> None:
-        self.client.delete_object(Bucket=self.bucket, Key=key)
+        if not self.versioned:
+            self.client.delete_object(Bucket=self.bucket, Key=key)
+            return
+        pages = self.client.get_paginator("list_object_versions").paginate(
+            Bucket=self.bucket, Prefix=key
+        )
+        for page in pages:
+            for item in page.get("Versions", []) + page.get("DeleteMarkers", []):
+                if item["Key"] == key:
+                    self.client.delete_object(
+                        Bucket=self.bucket, Key=key, VersionId=item["VersionId"]
+                    )
 
     def signed_url(self, key: str, filename: str, seconds: int) -> str:
         return self.client.generate_presigned_url(
@@ -103,14 +136,10 @@ class LocalStorage:
 
 
 def make_storage(settings) -> Storage | None:
-    keys = (
-        settings.r2_account_id,
-        settings.r2_access_key_id,
-        settings.r2_secret_access_key,
-        settings.r2_bucket,
-    )
-    if all(keys):
-        return R2Storage(*keys)
+    keys = (settings.r2_access_key_id, settings.r2_secret_access_key, settings.r2_bucket)
+    endpoint = settings.storage_endpoint_url
+    if all(keys) and (endpoint or settings.r2_account_id):
+        return R2Storage(settings.r2_account_id, *keys, endpoint=endpoint)
     if settings.env == "development":
         return LocalStorage(settings.local_storage_dir)
     return None

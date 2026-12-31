@@ -76,3 +76,9 @@ Surgiram ao detalhar a especificação. **Revise-os.**
 ## 6. Como registrar uma nova decisão
 
 `ID, data, decisão, alternativas, justificativa, trade-off, status`. Não apagar decisões antigas: marcar como "Substituída por D-xx".
+
+## D-36 Backblaze B2 como alternativa ao R2
+
+O R2 exige cartão para ativar. O armazenamento já falava a API S3, então `STORAGE_ENDPOINT_URL`
+troca o provedor sem outra mudança. No B2 a exclusão apaga todas as versões do arquivo, porque um
+`delete` simples apenas o esconde. Os nomes `R2_*` foram mantidos para não quebrar configurações.

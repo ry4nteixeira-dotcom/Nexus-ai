@@ -137,6 +137,9 @@ npx wrangler secret put PROXY_SECRET
 6. **Conferir o servidor:** `https://<seu-worker>/api/v1/health` deve responder `{"status":"ok"}`.
 7. **Conferir o segredo:** `https://<seu-worker>/api/v1/nada` deve responder `NOT_FOUND`. Se responder `FORBIDDEN_ORIGIN`, o `PROXY_SECRET` do Worker é diferente do Render. Depois crie uma conta pelo site.
 8. **R2:** crie um bucket **privado** e um token com acesso só a ele. Preencha as quatro variáveis `R2_*` no Render. A Cloudflare pode pedir um cartão.
+   Sem cartão, use o **Backblaze B2**: bucket privado, uma *Application Key* só para ele, e no
+   Render `STORAGE_ENDPOINT_URL` (o *Endpoint* do bucket), `R2_BUCKET`, `R2_ACCESS_KEY_ID`
+   (*keyID*) e `R2_SECRET_ACCESS_KEY` (*applicationKey*). `R2_ACCOUNT_ID` fica vazio.
 9. **IA:** token do Workers AI (`CLOUDFLARE_ACCOUNT_ID`, `WORKERS_AI_TOKEN`) e chave do Google AI Studio (`GEMINI_API_KEY`). Leia os termos do Gemini gratuito: o conteúdo enviado pode ser usado pelo Google, então **só documentos fictícios**.
 10. **Testar de verdade:** envie um PDF de [`eval/pdfs/`](eval/pdfs) e faça uma pergunta.
 

@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     r2_access_key_id: str = ""
     r2_secret_access_key: str = ""
     r2_bucket: str = ""
+    # outro S3 no lugar do R2 (ex.: s3.us-east-005.backblazeb2.com)
+    storage_endpoint_url: str = ""
     cloudflare_account_id: str = ""
     workers_ai_token: str = ""
     gemini_api_key: str = ""
