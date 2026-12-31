@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #101a33;
+  --color-canvas: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-violet: #5b45c9;
+  --color-lavender: #e9e5fa;
+  --color-blue: #4c78c8;
+  --color-blue-text: #3a63ae;
+  --color-graphite: #2b2f38;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-graphite);
+}
