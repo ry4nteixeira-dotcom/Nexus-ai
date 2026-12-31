@@ -1,16 +1,18 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "../components/ui";
 import { checkHealth, waitForBackend } from "../lib/api/health";
 
 type State = "connecting" | "waking" | "ready" | "unreachable";
 
-type Props = { children: ReactNode; wrap?: (status: ReactNode) => ReactNode };
+type Props = { children: ReactNode; /** já respondeu nesta visita */ awake?: boolean; wrap?: (status: ReactNode) => ReactNode };
 
-export function BackendGate({ children, wrap = (status) => status }: Props) {
-  const [state, setState] = useState<State>("connecting");
+export function BackendGate({ children, awake = false, wrap = (status) => status }: Props) {
+  const [state, setState] = useState<State>(awake ? "ready" : "connecting");
   const [round, setRound] = useState(0);
 
+  const skip = useRef(awake);
   useEffect(() => {
+    if (skip.current) return;
     let cancelled = false;
     setState("connecting");
     // Um servidor acordado responde logo; o aviso só aparece se demorar ou falhar.

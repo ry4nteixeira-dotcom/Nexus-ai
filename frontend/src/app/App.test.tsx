@@ -68,6 +68,7 @@ describe("App", () => {
   });
 
   it("quando não consegue saber quem é, mostra o erro e tenta de novo", async () => {
+    localStorage.setItem("nexus:conta", "1");
     let asked = 0;
     vi.stubGlobal(
       "fetch",
@@ -83,12 +84,44 @@ describe("App", () => {
     );
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <MemoryRouter initialEntries={["/entrar"]}>
+        <MemoryRouter initialEntries={["/"]}>
           <App />
         </MemoryRouter>
       </QueryClientProvider>,
     );
     fireEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
     expect(await screen.findByRole("heading", { name: "Entrar" })).toBeTruthy();
+  });
+
+  it("com o servidor dormindo, o formulário aparece na hora e o envio espera ele acordar", async () => {
+    let wake = (_: Response) => {};
+    const health = new Promise<Response>((resolve) => (wake = resolve));
+    const login = vi.fn(() => Response.json({ error: { code: "X", message: "Senha incorreta." } }, { status: 401 }));
+    vi.stubGlobal(
+      "fetch",
+      fakeApi({
+        "GET /api/v1/health": () => health,
+        "GET /api/v1/auth/me": () => Response.json({}, { status: 401 }),
+        "POST /api/v1/auth/login": login,
+      }),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/entrar"]}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "m@e.com" } });
+    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "frase-longa-123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByRole("button", { name: "Conectando ao servidor…" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toMatch(/estava dormindo/);
+    expect(login).not.toHaveBeenCalled();
+
+    wake(Response.json({ status: "ok" }));
+    expect(await screen.findByText("Senha incorreta.")).toBeTruthy();
+    expect(login).toHaveBeenCalledTimes(1);
+    expect((screen.getByLabelText("E-mail") as HTMLInputElement).value).toBe("m@e.com");
   });
 });

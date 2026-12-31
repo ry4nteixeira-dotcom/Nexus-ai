@@ -8,24 +8,37 @@ import { SceneSlot } from "./SceneSlot";
 import { api, errorText } from "../../lib/api/client";
 import type { User } from "../../lib/api/types";
 
-export function AuthPage({ mode }: { mode: "login" | "register" }) {
+type Props = {
+  mode: "login" | "register";
+  /** o servidor já respondeu */
+  awake?: boolean;
+  /** espera o servidor antes de enviar */
+  ready?: () => Promise<void>;
+};
+
+export function AuthPage({ mode, awake = true, ready }: Props) {
   const client = useQueryClient();
   const pointer = usePointer();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const register = mode === "register";
   const submit = useMutation({
-    mutationFn: () =>
-      api<User>(register ? "/auth/register" : "/auth/login", {
+    mutationFn: async () => {
+      await ready?.();
+      return api<User>(register ? "/auth/register" : "/auth/login", {
         method: "POST",
         json: register ? form : { email: form.email, password: form.password },
-      }),
-    onSuccess: (user) => {
+      });
+    },
+    onSuccess: async (user) => {
+      // uma consulta de sessão ainda no ar não pode desfazer a entrada
+      await client.cancelQueries({ queryKey: ["me"] });
       // nada de outra conta fica em cache; "me" é atualizada, não removida, para a tela reagir
       client.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
       client.setQueryData(["me"], user);
     },
   });
   // trocar entre entrar e cadastrar não leva o erro junto; o que foi digitado fica
+  const waking = submit.isPending && !awake;
   const { reset } = submit;
   useEffect(() => reset(), [mode, reset]);
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
@@ -91,8 +104,14 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
           />
           <Alert>{submit.error && errorText(submit.error)}</Alert>
           <Button type="submit" className="w-full" disabled={submit.isPending}>
-            {register ? "Criar conta" : "Entrar"}
+            {waking ? "Conectando ao servidor…" : register ? "Criar conta" : "Entrar"}
           </Button>
+          <p role="status" className="text-sm text-muted empty:hidden">
+            {waking &&
+              `O servidor gratuito estava dormindo e leva cerca de 1 minuto para acordar. ${
+                register ? "Sua conta é criada" : "Você entra"
+              } assim que ele responder.`}
+          </p>
           <p className="text-sm">
             {register ? "Já tem conta? " : "Ainda não tem conta? "}
             <Link
