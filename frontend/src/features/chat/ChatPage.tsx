@@ -43,10 +43,11 @@ export function ChatPage() {
       });
       return target;
     },
-    onSuccess: async (target) => {
+    onSuccess: async (target, content) => {
       await client.invalidateQueries({ queryKey: ["conversation", target] });
       await client.invalidateQueries({ queryKey: ["conversations"] });
-      setDraft(""); // só limpa quando a resposta chegou
+      // só limpa quando a resposta chegou, e não apaga o que foi digitado depois
+      setDraft((current) => (current.trim() === content ? "" : current));
       if (!id) navigate(`/chat/${target}`);
     },
   });

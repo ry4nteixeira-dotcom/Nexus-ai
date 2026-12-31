@@ -23,7 +23,7 @@ def list_conversations(
     user: Me,
     db: Db,
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
-    offset: Annotated[int, Query(ge=0)] = 0,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> ConversationList:
     mine = Conversation.user_id == user.id
     total = db.scalar(select(func.count()).select_from(Conversation).where(mine))
@@ -59,6 +59,9 @@ def ask(
     conversation_id: uuid.UUID, body: QuestionIn, request: Request, user: Me, sessions: Sessions
 ) -> Exchange:
     state = request.app.state
+    # teto que não é estornado: a cota diária devolve falhas, este não
+    state.limiter.hit(("ask", user.id), 40, 86400)
+    state.limiter.hit(("ask-all",), 300, 86400)
     question, answer = service.ask(
         sessions, state.embeddings, state.llm, user.id, conversation_id,
         body.content, body.document_ids,

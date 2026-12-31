@@ -1,9 +1,20 @@
 """Limite de tentativas em memória. Basta para uma instância; reinicia com o processo."""
 
+import ipaddress
 import threading
 import time
 
 from app.core.errors import AppError
+
+
+def client_network(ip: str) -> str:
+    """Em IPv6 cada cliente recebe uma rede /64 inteira: o limite vale para ela."""
+    if ":" not in ip:
+        return ip
+    try:
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+    except ValueError:
+        return ip
 
 
 class RateLimiter:

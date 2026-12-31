@@ -23,6 +23,10 @@ export async function api<T = void>(path: string, options: Options = {}): Promis
     throw new ApiError(0, "NETWORK", "Sem conexão. Verifique a internet e tente de novo.");
   }
   if (response.status === 204) return undefined as T;
+  if (response.status === 202) {
+    const accepted: unknown = await response.json().catch(() => undefined);
+    return accepted as T; // exclusão que ainda vai terminar responde sem corpo
+  }
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok || body === null) {
     const error = (body as { error?: { code?: string; message?: string } } | null)?.error;

@@ -22,7 +22,10 @@ Base `/api/v1`. JSON em UTF-8, datas ISO 8601 em UTC, IDs UUID. O FastAPI public
 | 401 | `INVALID_CREDENTIALS` | Login ou senha atual incorretos |
 | 403 | `FORBIDDEN_ORIGIN` | `Origin` ou segredo do proxy inválido |
 | 403 | `REGISTRATION_CLOSED` | `MAX_USERS` atingido |
-| 403 | `DEMO_READ_ONLY` | Conta de demonstração tentando enviar ou excluir documento, ou trocar senha |
+| 403 | `DEMO_READ_ONLY` | Conta de demonstração tentando enviar ou excluir documento, ou trocar nome ou senha |
+| 422 | `PDF_TOO_COMPLEX` | Ler o PDF passaria da memória ou do tempo permitidos |
+| 422 | `ANSWER_TOO_LONG` | A resposta do modelo passou do limite de saída |
+| 503 | `SERVER_BUSY` | Muitos envios ao mesmo tempo; tentar de novo |
 | 404 | `NOT_FOUND` | Recurso ausente ou alheio |
 | 409 | `EMAIL_TAKEN` | E-mail já cadastrado |
 | 409 | `DUPLICATE_DOCUMENT` | Mesmo arquivo já enviado |
@@ -172,6 +175,9 @@ POST /conversations/{id}/messages
 | Uploads por usuário | 5 | dia UTC |
 | Perguntas globais | 200 | dia UTC |
 | Login | 5 tentativas por IP e e-mail, e 20 por IP | 15 min |
+| Envio de arquivo (inclusive recusado) | 30 por usuário | 1 h |
+| Nova tentativa de processamento | 5 por usuário | 1 h |
+| Perguntas tentadas (teto sem estorno) | 40 por usuário e 300 no total | 24 h |
 | Cadastro | 3 por IP | 1 h |
 
 Reserva atômica da cota (sem linha retornada significa esgotada):

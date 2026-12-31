@@ -28,7 +28,7 @@ TOP_K = 8
 def load_chunks():
     chunks = []
     for path in sorted((ROOT / "pdfs").glob("*.pdf")):
-        for page, raw in enumerate(pdf.iter_page_texts(path.read_bytes()), start=1):
+        for page, raw in enumerate(pdf.page_texts(path.read_bytes()), start=1):
             chunks += [(path.name, page, text) for text in chunk_page(clean_text(raw))]
     return chunks
 

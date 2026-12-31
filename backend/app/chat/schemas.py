@@ -2,11 +2,17 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+
+from app.core.validation import no_nul
 
 
 class QuestionIn(BaseModel):
-    content: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+    content: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=1000),
+        AfterValidator(no_nul),
+    ]
     document_ids: Annotated[list[uuid.UUID], Field(min_length=1, max_length=20)] | None = None
 
 

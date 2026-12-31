@@ -143,7 +143,13 @@ class Worker:
         data = self.storage.get(claim.storage_key)
         chunks: list[tuple[int, str]] = []
         characters = pages = 0
-        for number, raw in enumerate(pdf.iter_page_texts(data), start=1):
+        try:
+            raws = pdf.page_texts(data)
+        except pdf.TooMuchText as error:
+            raise Failed("TEXT_TOO_LARGE") from error
+        except pdf.TooComplex as error:  # repetir só gastaria a mesma memória
+            raise Failed("PROCESSING_FAILED") from error
+        for number, raw in enumerate(raws, start=1):
             text = clean_text(raw)
             pages, characters = number, characters + len(text)
             chunks += [(number, chunk) for chunk in chunk_page(text)]

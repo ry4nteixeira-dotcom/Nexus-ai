@@ -10,6 +10,7 @@ from app.core.body_limit import BodyLimit
 from app.core.config import Settings
 from app.core.db import make_engine
 from app.core.errors import install_error_handling, install_request_id
+from app.core.gate import Gate
 from app.core.proxy import install_origin_check, install_proxy_guard
 from app.core.ratelimit import RateLimiter
 from app.dashboard.router import router as dashboard_router
@@ -64,12 +65,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handling(app)
     # O último middleware adicionado é o primeiro a ver o pedido.
     app.add_middleware(BodyLimit)
+    app.add_middleware(Gate)
     install_origin_check(app, settings)
     install_proxy_guard(app, settings)
     install_request_id(app)
 
     @app.get("/api/v1/health")
-    def health():
+    async def health():  # responde mesmo com todas as threads ocupadas
         return {"status": "ok"}
 
     app.include_router(auth_router, prefix="/api/v1")

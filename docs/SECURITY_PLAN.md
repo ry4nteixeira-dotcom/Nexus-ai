@@ -53,6 +53,8 @@ flowchart LR
 
 **Residual:** parsers de PDF podem ter falhas. Manter a biblioteca atualizada. Não há antivírus: o arquivo só volta para o próprio dono.
 
+**Leitura do PDF em processo separado.** Um arquivo de poucos KB pode exigir gigabytes. Por isso o PDFium roda em outro processo, com 256 MB de memória e tempo limitado, um de cada vez. O estouro derruba só esse processo. No servidor, no máximo 10 pedidos comuns e 6 perguntas são atendidos ao mesmo tempo; o restante espera sem ocupar conexão com o banco. Em IPv6, os limites por IP valem para a rede /64.
+
 ## 6. Proteção dos documentos
 
 - Bucket privado, sem domínio público.

@@ -12,7 +12,7 @@ QUESTIONS = [json.loads(line) for line in (EVAL / "questions.jsonl").read_text()
 
 def pages(name):
     data = (EVAL / "pdfs" / name).read_bytes()
-    return [clean_text(t).casefold() for t in pdf.iter_page_texts(data)]
+    return [clean_text(t).casefold() for t in pdf.page_texts(data)]
 
 
 def test_question_set_has_the_planned_mix():

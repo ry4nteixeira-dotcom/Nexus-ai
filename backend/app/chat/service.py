@@ -10,7 +10,7 @@ from app.core.errors import AppError, not_found
 from app.models import Conversation, Document, Message, MessageSource
 from app.providers.base import ProviderError
 from app.providers.embeddings import EmbeddingProvider
-from app.providers.llm import LLMProvider, LLMResult
+from app.providers.llm import AnswerTooLong, LLMProvider, LLMResult
 from app.rag import prompt, retrieval
 from app.rag.citations import apply_citations
 
@@ -147,6 +147,8 @@ def _generate(llm: LLMProvider, question: str, sources: dict[str, str], usage) -
             result = llm.generate_json(
                 prompt.SYSTEM, prompt.answer_prompt(question, sources), prompt.ANSWER_SCHEMA
             )
+        except AnswerTooLong:
+            raise
         except ProviderError as error:
             last = error
             continue
@@ -192,13 +194,16 @@ def ask(
         texts = {key: chunk.content for key, chunk in chunks.items()}
         data = _generate(llm, question, texts, usage) if chunks else {"answerable": False}
         return _save(sessions, user_id, conversation_id, content, data, chunks, llm.model, usage)
-    except Exception as error:
+    except AnswerTooLong as error:  # o modelo respondeu e gastou cota: sem estorno
+        raise AppError(
+            422, "ANSWER_TOO_LONG",
+            "A resposta ficou longa demais. Faça uma pergunta mais específica.",
+        ) from error
+    except ProviderError as error:
         with sessions.begin() as db:
             quotas.refund(db, user_id, "questions", day)
-        if isinstance(error, ProviderError):
-            logger.warning("provedor de IA: %s", error)
-            raise ai_unavailable() from error
-        raise
+        logger.warning("provedor de IA: %s", error)
+        raise ai_unavailable() from error
 
 
 def _save(sessions, user_id, conversation_id, content, data, chunks, model, usage):

@@ -45,6 +45,7 @@ def seed(settings: Settings, password: str, allow_local: bool = False) -> None:
         if user is None:
             user = User(name="Demonstração", email=settings.demo_user_email, password_hash="")
             db.add(user)
+        user.name = "Demonstração"
         user.password_hash = security.hash_password(password)
         db.flush()
         user_id = user.id

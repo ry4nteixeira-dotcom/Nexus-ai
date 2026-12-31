@@ -9,6 +9,10 @@ from app.providers.base import ProviderError, post_json
 from app.providers.embeddings import words
 
 
+class AnswerTooLong(ProviderError):
+    """A resposta passou do limite de saída; repetir daria o mesmo resultado."""
+
+
 @dataclass(frozen=True)
 class LLMResult:
     data: dict
@@ -33,7 +37,7 @@ class GeminiLLM:
         self._pause = pause
 
     def generate_json(self, system: str, user: str, schema: dict) -> LLMResult:
-        basic = {"temperature": 0.1, "maxOutputTokens": 1000,
+        basic = {"temperature": 0.1, "maxOutputTokens": 4000,
                  "responseMimeType": "application/json"}
         payload = {
             "systemInstruction": {"parts": [{"text": system}]},
@@ -51,6 +55,9 @@ class GeminiLLM:
                 raise
             # nomes de campos opcionais mudam entre versões; o prompt já descreve o formato
             body = self._post({**payload, "generationConfig": basic})
+        candidates = body.get("candidates") or [{}]
+        if candidates[0].get("finishReason") == "MAX_TOKENS":
+            raise AnswerTooLong("resposta cortada pelo limite de saída")
         try:
             parts = body["candidates"][0]["content"]["parts"]
             data = json.loads("".join(p.get("text", "") for p in parts if not p.get("thought")))

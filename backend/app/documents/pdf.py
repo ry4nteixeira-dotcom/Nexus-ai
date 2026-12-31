@@ -1,62 +1,73 @@
-"""Toda chamada ao PDFium passa por aqui: a biblioteca não é thread-safe."""
+"""Toda leitura de PDF passa por aqui e acontece em outro processo (ver pdf_child)."""
 
+import json
+import subprocess
+import sys
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
-
-import pypdfium2 as pdfium
 
 from app.core.errors import AppError
+from app.documents import pdf_child
+from app.documents.pdf_child import MAX_PAGES
 
-PDFIUM_LOCK = threading.Lock()
-MAX_PAGES = 200
-_PASSWORD_ERROR = 4  # FPDF_ERR_PASSWORD
+# Um de cada vez: dois processos de leitura somados ao servidor passariam de 512 MB.
+_ONE_AT_A_TIME = threading.Lock()
+COUNT_SECONDS = 30
+TEXT_SECONDS = 120
+
+
+class TooComplex(Exception):
+    """O processo de leitura estourou a memória ou o tempo."""
+
+
+class TooMuchText(Exception):
+    pass
+
+
+def _read(mode: str, data: bytes, seconds: int) -> dict:
+    if not _ONE_AT_A_TIME.acquire(timeout=seconds):
+        raise AppError(503, "SERVER_BUSY", "Servidor ocupado. Tente de novo em instantes.", 30)
+    try:
+        done = subprocess.run(
+            [sys.executable, "-I", pdf_child.__file__, mode],  # caminho: não depende do cwd
+            input=data,
+            capture_output=True,
+            timeout=seconds,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise TooComplex from error
+    finally:
+        _ONE_AT_A_TIME.release()
+    if done.returncode != 0:
+        raise TooComplex
+    result = json.loads(done.stdout)
+    if result.get("error") == "TOO_MUCH_TEXT":
+        raise TooMuchText
+    return result
 
 
 def _corrupted() -> AppError:
     return AppError(422, "PDF_CORRUPTED", "Não foi possível abrir este PDF.")
 
 
-@contextmanager
-def _open(data: bytes):
-    with PDFIUM_LOCK:
-        document = pdfium.PdfDocument(data)
-    try:
-        yield document
-    finally:
-        with PDFIUM_LOCK:
-            document.close()
-
-
 def count_pages(data: bytes) -> int:
     """Abre o arquivo de verdade; extensão e MIME do cliente não bastam."""
     try:
-        with _open(data) as document:
-            with PDFIUM_LOCK:
-                pages = len(document)
-                if pages:
-                    document[0].close()
-    except pdfium.PdfiumError as error:
-        if getattr(error, "err_code", None) == _PASSWORD_ERROR or "password" in str(error).lower():
-            raise AppError(
-                422, "PDF_ENCRYPTED", "PDFs protegidos por senha não são aceitos."
-            ) from error
-        raise _corrupted() from error
-    if pages == 0:
+        result = _read("count", data, COUNT_SECONDS)
+    except TooComplex as error:
+        raise AppError(
+            422, "PDF_TOO_COMPLEX", "Este PDF é complexo demais para ser processado."
+        ) from error
+    if result.get("error") == "PASSWORD":
+        raise AppError(422, "PDF_ENCRYPTED", "PDFs protegidos por senha não são aceitos.")
+    if "error" in result:
         raise _corrupted()
-    if pages > MAX_PAGES:
+    if result["pages"] > MAX_PAGES:
         raise AppError(422, "TOO_MANY_PAGES", f"O PDF passa de {MAX_PAGES} páginas.")
-    return pages
+    return result["pages"]
 
 
-def iter_page_texts(data: bytes) -> Iterator[str]:
-    """Uma página por vez, para limitar a memória."""
-    with _open(data) as document:
-        for index in range(len(document)):
-            with PDFIUM_LOCK:
-                page = document[index]
-                textpage = page.get_textpage()
-                text = textpage.get_text_range()
-                textpage.close()
-                page.close()
-            yield text
+def page_texts(data: bytes) -> list[str]:
+    result = _read("text", data, TEXT_SECONDS)
+    if "error" in result:
+        raise _corrupted()
+    return result["texts"]
