@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, FileUp, Search } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import AgentGate, { type Decision, type Scope } from "../../components/AgentGate";
@@ -247,14 +247,12 @@ export function LibraryPage({ user }: { user: User }) {
           )}
           {items.length > 0 && (
             <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-lift">
-              <AnimatePresence mode="popLayout">
               {items.map((d, index) => (
                 <motion.li
                   key={d.id}
                   layout={reduced ? false : "position"}
                   initial={{ opacity: 0, y: reduced ? 0 : 14 }}
                   animate={{ opacity: 1, y: 0, transition: { duration: 0.32, ease: EASE, delay: Math.min(index, 8) * 0.04 } }}
-                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
                   transition={{ layout: { duration: 0.26, ease: EASE } }}
                   data-lit={focus === d.id}
                   onPointerEnter={(e) => e.pointerType === "mouse" && setFocus(d.id)}
@@ -294,7 +292,6 @@ export function LibraryPage({ user }: { user: User }) {
                   </span>
                 </motion.li>
               ))}
-              </AnimatePresence>
             </ul>
           )}
           {canSend && limits}
