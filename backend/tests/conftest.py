@@ -9,6 +9,7 @@ from sqlalchemy import text
 from app.core.config import Settings
 from app.core.db import make_engine
 from app.main import create_app
+from tests.pdfs import make_pdf
 
 BACKEND = Path(__file__).resolve().parents[1]
 ORIGIN = "http://testserver"
@@ -89,3 +90,8 @@ def marina(app):
 @pytest.fixture
 def carlos(app):
     return register(app, "carlos@example.com", "Carlos")
+
+
+def upload(http, data: bytes | None = None, filename="contrato.pdf"):
+    data = make_pdf("Contrato de teste") if data is None else data
+    return http.post("/api/v1/documents", files={"file": (filename, data, "application/pdf")})

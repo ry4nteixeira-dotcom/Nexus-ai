@@ -1,3 +1,5 @@
+import threading
+
 from fastapi import FastAPI
 from sqlalchemy.orm import sessionmaker
 
@@ -8,6 +10,9 @@ from app.core.db import make_engine
 from app.core.errors import install_error_handling, install_request_id
 from app.core.proxy import install_origin_check, install_proxy_guard
 from app.core.ratelimit import RateLimiter
+from app.documents.dev_storage import router as dev_storage_router
+from app.documents.router import router as documents_router
+from app.providers.storage import LocalStorage, make_storage
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,6 +32,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         sessionmaker(app.state.engine, expire_on_commit=False) if app.state.engine else None
     )
     app.state.limiter = RateLimiter()
+    app.state.storage = make_storage(settings)
+    app.state.wake = threading.Event()  # acorda o worker sem consultar o banco
 
     install_error_handling(app)
     # O último middleware adicionado é o primeiro a ver o pedido.
@@ -40,4 +47,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(auth_router, prefix="/api/v1")
+    app.include_router(documents_router, prefix="/api/v1")
+    if isinstance(app.state.storage, LocalStorage):
+        app.include_router(dev_storage_router, prefix="/api/v1")
     return app
