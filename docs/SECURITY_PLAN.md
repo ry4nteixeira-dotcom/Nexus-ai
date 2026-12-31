@@ -133,7 +133,7 @@ Conferido em 31/12/2026, usando os controles de outro projeto do autor como refe
 |---|---|
 | Quem controlar o processo da API pode definir qualquer `app.user_id` | O RLS protege contra consulta esquecida, não contra a aplicação comprometida |
 | Limites de tentativa em memória: zeram quando o servidor dorme | Tabela no banco |
-| A cópia do banco depende de um bucket e de uma senha guardados pelo autor | Testar a recuperação de tempos em tempos |
+| A cópia do banco está sem agendamento (projeto de portfólio): perdido o banco, contas e dados vão junto | Criar o bucket e religar (docs/BACKUP.md) |
 | Os PDFs não têm cópia: só o banco | Cópia periódica do bucket para outro lugar |
 | Sem checagem de tipos no backend | mypy (dependência nova) |
 | Sem revisão de segurança por terceiros | |

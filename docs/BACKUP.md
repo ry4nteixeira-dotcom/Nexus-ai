@@ -2,9 +2,16 @@
 
 ## Cópia do banco
 
-A tarefa [`backup.yml`](../.github/workflows/backup.yml) roda todo dia: copia o banco, cifra (AES-256, `gpg`), recupera em um banco descartável para provar que abre e guarda em um bucket privado, fora do GitHub (num repositório público, o que fica no GitHub pode ser baixado por qualquer conta). Se falhar, o GitHub avisa por e-mail.
+A tarefa [`backup.yml`](../.github/workflows/backup.yml) **está sem agendamento** e só roda à mão. Ela copia o banco, cifra (AES-256, `gpg`), recupera em um banco descartável para provar que abre e guarda em um bucket privado, fora do GitHub (num repositório público, o que fica no GitHub pode ser baixado por qualquer conta). Se falhar, o GitHub avisa por e-mail.
 
 **Não entra na cópia:** os PDFs, que ficam no armazenamento de objetos (R2 ou B2). Perdido o bucket, os documentos precisam ser enviados de novo.
+
+Para voltar a rodar todo dia, depois de ligar, acrescente em `on:` do `backup.yml`:
+
+```yaml
+  schedule:
+    - cron: "17 6 * * *" # 3h17 em Brasília
+```
 
 ### Ligar (uma vez)
 

@@ -1,10 +1,8 @@
 name: Cópia de segurança
 
-# Todo dia: copia o banco, cifra, recupera em um banco descartável para provar que abre e
+# Só à mão (o agendamento está desligado; ver docs/BACKUP.md): copia o banco, cifra, recupera em um banco descartável para provar que abre e
 # guarda em um bucket privado, fora do GitHub. Como ligar e recuperar: docs/BACKUP.md
 on:
-  schedule:
-    - cron: "17 6 * * *" # 3h17 em Brasília
   workflow_dispatch:
 
 permissions:
