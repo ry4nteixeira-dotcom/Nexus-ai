@@ -22,19 +22,19 @@ export function useParallax(root: RefObject<HTMLElement | null>) {
         const scale = wide ? 1 : 0.45;
 
         gsap.to("[data-hero-copy]", {
-          y: 190 * scale,
+          y: 110 * scale,
           opacity: 0,
           ease: "none",
-          scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "+=480", scrub: true },
+          scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "+=560", scrub: 0.8 },
         });
         gsap.fromTo(
           "[data-hero-window]",
-          { rotateX: wide ? 24 : 10, scale: 0.94, transformOrigin: "50% 0%" },
+          { rotateX: wide ? 14 : 7, scale: 0.96, transformOrigin: "50% 0%" },
           {
             rotateX: 0,
             scale: 1,
             ease: "none",
-            scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "+=460", scrub: 0.4 },
+            scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "+=560", scrub: 1 },
           },
         );
 
@@ -45,32 +45,32 @@ export function useParallax(root: RefObject<HTMLElement | null>) {
             opacity: 1,
             ease: "none",
             stagger: 0.4,
-            scrollTrigger: { trigger: "[data-manifesto]", start: "top 82%", end: "bottom 45%", scrub: 0.3 },
+            scrollTrigger: { trigger: "[data-manifesto]", start: "top 82%", end: "bottom 45%", scrub: 0.8 },
           },
         );
         gsap.fromTo(
           "[data-close]",
-          { yPercent: 75 },
+          { yPercent: 45 },
           {
             yPercent: 0,
             ease: "none",
-            scrollTrigger: { trigger: "[data-close]", start: "top bottom", end: "max", scrub: 0.3 },
+            scrollTrigger: { trigger: "[data-close]", start: "top bottom", end: "max", scrub: 1 },
           },
         );
 
         all("[data-drift]").forEach((el) => {
-          const by = Number(el.dataset.drift) * scale;
+          const by = Number(el.dataset.drift) * scale * 0.55;
           gsap.fromTo(
             el,
-            { y: by * 1.25 },
+            { y: by },
             {
-              y: by * -0.4,
+              y: by * -0.5,
               ease: "none",
               scrollTrigger: {
                 trigger: el.closest("[data-scene]"),
                 start: "top bottom",
                 end: "bottom top",
-                scrub: 0.5,
+                scrub: 1.2,
               },
             },
           );
@@ -82,22 +82,22 @@ export function useParallax(root: RefObject<HTMLElement | null>) {
         const sheets = all("[data-sheet]");
         const steps = all("[data-step]");
         const tl = gsap.timeline({
-          defaults: { ease: "power2.inOut", duration: 1 },
-          scrollTrigger: { trigger: "[data-journey]", start: "top top", end: "+=2600", pin: true, scrub: 0.6 },
+          defaults: { ease: "sine.inOut", duration: 1 },
+          scrollTrigger: { trigger: "[data-journey]", start: "top top", end: "+=3000", pin: true, scrub: 1.2 },
         });
         gsap.set(steps.slice(1), { opacity: 0.5 });
         gsap.set("[data-sweep]", { scaleX: 0 });
-        gsap.set("[data-reply]", { opacity: 0, y: 90, z: 260 });
+        gsap.set("[data-reply]", { opacity: 0, y: 48, z: 280 });
         gsap.set(sheets, { x: 0, y: 0, z: (i) => -i * 14, rotateY: -14, rotateX: 6 });
         const step = (i: number, at: number) => {
           tl.to(steps[i - 1], { opacity: 0.5, duration: 0.3 }, at);
           tl.to(steps[i], { opacity: 1, duration: 0.3 }, at);
         };
         tl.to(sheets, {
-          x: (i) => [0, 250, -240, 190, -210][i],
-          y: (i) => [0, -170, -120, 190, 170][i],
+          x: (i) => [0, 215, -205, 165, -180][i],
+          y: (i) => [0, -130, -90, 145, 130][i],
           z: (i) => [40, -260, -420, -180, -340][i],
-          rotateY: (i) => [-8, -30, 26, -22, 30][i],
+          rotateY: (i) => [-6, -18, 16, -14, 18][i],
         }, 0.3);
         step(1, 0.7);
         tl.to(sheets.slice(1), { opacity: 0.25, z: "-=220" }, 1.7);
@@ -112,14 +112,14 @@ export function useParallax(root: RefObject<HTMLElement | null>) {
       mm.add("(hover: hover) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         const layers = all("[data-depth]").map((el) => ({
           by: Number(el.dataset.depth),
-          x: gsap.quickTo(el, "x", { duration: 0.7, ease: "power3" }),
-          turn: gsap.quickTo(el, "rotateY", { duration: 0.9, ease: "power3" }),
+          x: gsap.quickTo(el, "x", { duration: 1.6, ease: "power2.out" }),
+          turn: gsap.quickTo(el, "rotateY", { duration: 1.8, ease: "power2.out" }),
         }));
         const move = (e: PointerEvent) => {
           const at = (e.clientX / window.innerWidth) * 2 - 1;
           layers.forEach(({ by, x, turn }) => {
-            x(at * by);
-            turn(at * by * 0.08);
+            x(at * by * 0.6);
+            turn(at * by * 0.04);
           });
         };
         window.addEventListener("pointermove", move, { passive: true });
