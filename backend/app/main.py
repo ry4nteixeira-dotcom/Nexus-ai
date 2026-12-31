@@ -1,4 +1,5 @@
 import threading
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from sqlalchemy.orm import sessionmaker
@@ -12,7 +13,26 @@ from app.core.proxy import install_origin_check, install_proxy_guard
 from app.core.ratelimit import RateLimiter
 from app.documents.dev_storage import router as dev_storage_router
 from app.documents.router import router as documents_router
+from app.processing.worker import Worker
+from app.providers.embeddings import make_embeddings
 from app.providers.storage import LocalStorage, make_storage
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    state = app.state
+    ready = state.sessions and state.storage and state.embeddings
+    if not (state.settings.run_worker and ready):
+        yield
+        return
+    stop = threading.Event()
+    worker = Worker(state.sessions, state.storage, state.embeddings)
+    thread = threading.Thread(target=worker.run, args=(state.wake, stop), daemon=True)
+    thread.start()
+    yield
+    stop.set()
+    state.wake.set()
+    thread.join(timeout=5)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -20,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     dev = settings.env == "development"
     app = FastAPI(
         title="NEXUS AI",
+        lifespan=lifespan,
         docs_url="/api/v1/docs" if dev else None,
         redoc_url=None,
         # Um redirect exporia o host do backend e sairia da origem única.
@@ -33,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.limiter = RateLimiter()
     app.state.storage = make_storage(settings)
+    app.state.embeddings = make_embeddings(settings)
     app.state.wake = threading.Event()  # acorda o worker sem consultar o banco
 
     install_error_handling(app)
