@@ -56,4 +56,25 @@ describe("ChatPage", () => {
     expect(await screen.findByRole("link", { name: "Ir para a biblioteca" })).toBeTruthy();
     expect(screen.queryByLabelText("Sua pergunta")).toBeNull();
   });
+
+  it("abre a conversa com a última pergunta à vista", async () => {
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(this.textContent ?? "");
+    };
+    const question = (id: string, content: string) => ({ id, role: "user", content, sources: [] });
+    vi.stubGlobal(
+      "fetch",
+      fakeApi({
+        "GET /api/v1/documents": documents("ready"),
+        "GET /api/v1/conversations": list,
+        "GET /api/v1/conversations/c1": () =>
+          Response.json({ id: "c1", messages: [question("1", "antiga"), question("2", "recente")] }),
+      }),
+    );
+    renderAt("/chat/c1", "/chat/:id", <ChatPage />);
+    await screen.findByRole("heading", { name: "recente" });
+    expect(scrolled).toEqual(["recente"]);
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
 });

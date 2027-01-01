@@ -49,5 +49,6 @@ describe("App", () => {
     set("Senha", "frase-longa-123");
     fireEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     expect(await screen.findByRole("heading", { name: "Olá, Marina" })).toBeTruthy();
+    expect(document.title).toBe("Início · Nexus AI");
   });
 });

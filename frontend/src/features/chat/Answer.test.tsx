@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Message } from "../../lib/api/types";
 import { Answer } from "./Answer";
@@ -60,5 +60,36 @@ describe("Answer", () => {
     expect(note.getAttribute("data-active")).toBe("true");
     fireEvent.click(within(notes()).getByRole("button", { name: "Abrir na página 4" }));
     expect(onOpen).toHaveBeenCalledWith(message.sources[0]);
+  });
+
+  it("o painel prende o foco, fecha com Esc e devolve o foco ao marcador", async () => {
+    render(<Answer message={message} onOpen={vi.fn()} />);
+    const marker = screen.getByRole("button", { name: "Fonte 1" });
+    marker.focus();
+    fireEvent.click(marker);
+    const sheet = screen.getByRole("dialog", { name: "Fonte 1" });
+    const close = within(sheet).getByRole("button", { name: "Fechar" });
+    close.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(sheet.contains(document.activeElement)).toBe(true);
+    marker.focus(); // o foco escapou
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(marker);
+  });
+
+  it("em tela larga não abre painel, porque a nota já está ao lado", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    render(<Answer message={message} onOpen={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Fonte 1" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("a recusa tem aparência própria", () => {
+    const refusal = { ...message, answerable: false, sources: [], content: "Não encontrei." };
+    render(<Answer message={refusal} onOpen={vi.fn()} />);
+    expect(screen.getByText("Sem evidência nos documentos")).toBeTruthy();
+    expect(screen.getByText("Não encontrei.")).toBeTruthy();
   });
 });

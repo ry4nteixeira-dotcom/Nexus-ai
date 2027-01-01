@@ -74,6 +74,18 @@ describe("DashboardPage", () => {
   });
 });
 
+describe("o que pede atenção", () => {
+  it("lista documento com falha e envios esgotados", async () => {
+    const full = { ...data, quota: { ...data.quota, uploads: { used: 5, limit: 5 } } };
+    vi.stubGlobal("fetch", fakeApi({ "GET /api/v1/dashboard": () => Response.json(full) }));
+    renderAt("/", "/", <DashboardPage user={user} />);
+    const attention = within(await screen.findByRole("region", { name: "Precisa de atenção" }));
+    expect(attention.getByRole("link", { name: "1 documento falhou no processamento" })).toBeTruthy();
+    expect(attention.getByText(/envios de hoje acabaram/)).toBeTruthy();
+    expect(screen.getByText("Esgotada")).toBeTruthy();
+  });
+});
+
 describe("SettingsPage", () => {
   it("na conta de demonstração o nome não pode ser alterado", () => {
     renderAt("/", "/", <SettingsPage user={{ ...user, is_demo: true }} />);
