@@ -1,6 +1,8 @@
 # NEXUS AI
 
-*Knowledge, connected.* Perguntas em português sobre os seus PDFs, com o documento, a página e o trecho de onde veio a resposta.
+*Knowledge, connected.* Faça perguntas em português sobre os seus PDFs e receba a resposta com o documento, a página e o trecho de onde ela veio.
+
+Serve para quem precisa achar uma informação em contratos, políticas, manuais ou propostas sem reler o arquivo inteiro, e conferir se a resposta está certa. Quando não há evidência nos documentos, o Nexus diz que não encontrou.
 
 Projeto de portfólio. Especificação em [`docs/`](docs/PRODUCT_REQUIREMENTS.md).
 
@@ -10,11 +12,38 @@ Projeto de portfólio. Especificação em [`docs/`](docs/PRODUCT_REQUIREMENTS.md
 
 ## O que faz
 
-- Biblioteca privada de PDFs, com armazenamento privado e links que expiram em 5 minutos.
-- Busca vetorial (pgvector) filtrada por dono dentro da própria consulta.
+**Perguntas com prova**
 - Respostas com citação **conferida pelo servidor**: se o trecho citado não existe no documento, ele é descartado.
-- Recusa quando não há evidência.
-- Cotas diárias, limite de tentativas e exclusão que apaga arquivo, vetores e trechos citados, inclusive da conta inteira.
+- Cada fonte mostra o trecho marcado e abre o PDF na página citada.
+- Recusa quando não há evidência, com a indicação do que tentar em seguida.
+- Pergunta em todos os documentos ou em um só, com conversas guardadas para reler.
+
+**Biblioteca privada**
+- Envio de PDFs com texto selecionável, até 10 MB e 200 páginas (sem OCR).
+- Armazenamento privado, com links que expiram em 5 minutos.
+- Busca vetorial (pgvector) filtrada por dono dentro da própria consulta.
+- Exclusão que apaga arquivo, vetores e trechos citados, inclusive da conta inteira.
+
+**Controle**
+- Início com o que pede atenção, conversas recentes e o uso do dia.
+- Cotas diárias e limite de tentativas.
+
+**Interface**
+- Em português, para computador e celular.
+- Animações de entrada, parallax e cenas 3D, com entradas e parallax desligados para quem usa movimento reduzido.
+
+## Tecnologias
+
+| Camada | O que usa |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, React Router |
+| Animação e 3D | GSAP, Motion, three.js |
+| Borda | Cloudflare Workers (site e proxy `/api`) |
+| API | Python 3.13, FastAPI, SQLAlchemy, Alembic |
+| Banco | PostgreSQL (Neon) com pgvector e Row-Level Security |
+| Arquivos | Armazenamento compatível com S3, privado (Backblaze B2 no site publicado; R2 também serve) |
+| IA | Workers AI (`bge-m3`) para embeddings, Gemini para a resposta |
+| Testes e CI | Vitest, Testing Library, Playwright, pytest, Ruff, GitHub Actions |
 
 ## Como funciona
 
