@@ -90,20 +90,20 @@ Metas de portfólio, **a medir**, não garantias.
 
 | Token | Cor | Uso |
 |---|---|---|
-| `navy` | `#101A33` | Sidebar |
-| `canvas` | `#F8F7F4` | Fundo |
+| `night` | `#0E1433` | Sidebar, topo no celular e a mesa de leitura (pergunta e estante) |
+| `canvas` | `#F7F7FA` | Fundo |
 | `surface` | `#FFFFFF` | Superfícies |
-| `violet` | `#5B45C9` | Ação principal (6,69:1 sobre branco) |
-| `lavender` | `#E9E5FA` | Realces e **item ativo na sidebar** (14,01:1 sobre navy) |
-| `blue` | `#4C78C8` | Somente detalhes gráficos e bordas |
-| `blue-text` | `#3A63AE` | Azul quando for texto |
-| `graphite` | `#2B2F38` | Texto (12,51:1 sobre canvas) |
+| `action` | `#463DCF` | Ação principal no claro |
+| `tint` | `#E7E5FC` | Seleção e a pergunta enviada |
+| `info` | `#145EC1` | Informação |
+| `ink` | `#121632` | Texto |
+| `lavender` | `#C9C2FF` | Ação e item ativo sobre o marinho |
+| `mark` | `#FFE45C` | Somente o trecho citado |
 
-Regras derivadas do cálculo de contraste: violeta **não** é usado como texto ou ícone sobre a sidebar (2,58:1), e `#4C78C8` não é usado em texto normal (4,35:1).
-
-- **Tipografia:** serifada editorial em títulos e sans legível no restante.
+- **Tipografia:** Plus Jakarta Sans; pesos 400, 600 e 700.
+- **Forma:** raio 8 em controles e 12 em superfícies; sombra só no que flutua.
 - **Assinatura:** fontes como **notas de margem** ao lado da resposta. Passar o cursor ou focar a citação `[1]` destaca a nota. No celular, painel inferior.
-- **Dashboard:** composição editorial assimétrica (um número principal, lista de atividade), sem quatro cards iguais.
+- **Início:** pergunta, o que pede atenção, conversas e atividade; números em uma linha, sem cards.
 - **Motion:** 150 a 250 ms, só para explicar mudança de estado.
 - **Telas:** Cadastro, Login, Dashboard, Biblioteca, Detalhe do documento, Chat, Configurações.
 

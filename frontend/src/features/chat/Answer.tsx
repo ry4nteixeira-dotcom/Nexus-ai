@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronDown, SearchX } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { useId, useState } from "react";
 import { flushSync } from "react-dom";
+import { Link } from "react-router";
 import { FileName, Lines } from "../../components/ui";
 import { plural } from "../../lib/format";
 import type { Message, Source } from "../../lib/api/types";
@@ -121,14 +122,22 @@ export function Answer({ message, onOpen, fresh }: Props) {
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-10">
       <div
-        className={`max-w-[65ch] self-start rounded-2xl rounded-tl-sm border border-line p-5 md:p-6 ${message.answerable === false ? "bg-sunken" : "bg-surface shadow-lift"} ${fresh ? "rise-fast" : ""}`}
+        className={`max-w-[65ch] self-start rounded-xl rounded-tl-sm border border-line p-5 md:p-6 ${message.answerable === false ? "bg-sunken" : "bg-surface shadow-lift"} ${fresh ? "rise-fast" : ""}`}
       >
         {message.answerable === false && (
           <SearchX size={20} aria-hidden className="mb-3 text-muted" />
         )}
-        <p className="text-base leading-7 whitespace-pre-wrap wrap-anywhere md:text-lg md:leading-8">
+        <p className="text-base leading-7 whitespace-pre-wrap wrap-anywhere">
           {text}
         </p>
+        {message.answerable === false && (
+          <p className="mt-3 text-sm text-muted">
+            Tente usar um termo que apareça no texto, ou confira se o documento certo está escolhido.{" "}
+            <Link to="/biblioteca" className="font-semibold text-accent underline underline-offset-4">
+              Ver documentos
+            </Link>
+          </p>
+        )}
       </div>
       {message.sources.length > 0 && (
         <aside aria-label="Fontes" className="mt-4 max-w-[65ch] text-sm xl:mt-0">
@@ -139,7 +148,7 @@ export function Answer({ message, onOpen, fresh }: Props) {
                 id={`${id}-${source.position}`}
                 data-active={active === source.position}
                 style={{ animationDelay: `${120 + index * 80}ms` }}
-                className={`scroll-my-6 self-start overflow-hidden rounded-2xl border border-line bg-surface shadow-lift transition-[border-color,opacity,translate] duration-200 ease-out data-[active=true]:border-accent xl:data-[active=true]:-translate-x-1.5 ${lit && active !== source.position ? "opacity-60" : ""} ${fresh ? "rise-fast" : ""}`}
+                className={`scroll-my-6 self-start overflow-hidden rounded-xl border border-line bg-surface shadow-lift transition-[border-color,opacity,translate] duration-200 ease-out data-[active=true]:border-accent xl:data-[active=true]:-translate-x-1.5 ${lit && active !== source.position ? "opacity-60" : ""} ${fresh ? "rise-fast" : ""}`}
               >
                 <Excerpt source={source} sweep={fresh ? 320 + index * 160 : undefined} onOpen={onOpen} />
               </li>
@@ -160,7 +169,7 @@ export function Answer({ message, onOpen, fresh }: Props) {
       <AnimatePresence>
         {open && (
           <SourceSheet label={`Fonte ${open.position}`} onClose={() => setSheet(null)}>
-            <div className="overflow-hidden rounded-2xl border border-line">
+            <div className="overflow-hidden rounded-xl border border-line">
               <Excerpt source={open} onOpen={onOpen} />
             </div>
           </SourceSheet>

@@ -98,7 +98,9 @@ export function mountShapes(host: HTMLElement): () => void {
         y + view.y * near * 0.2 + view.scroll * near * 1.7 - left * 1.1 + Math.sin(t * 0.32 + i * 1.7) * 0.09,
         z,
       );
-      mesh.scale.setScalar(1 - left * 0.25);
+      const narrow = camera.aspect < 1;
+      if (narrow) mesh.position.x = Math.sign(fx) * half * 0.98 - view.x * near * 0.1;
+      mesh.scale.setScalar((1 - left * 0.25) * (narrow ? 0.36 : 1));
       // balança em torno da pose escolhida em vez de girar sem parar
       mesh.rotation.x = tilt + view.scroll * 0.35 + view.y * 0.08 + Math.sin(t * 0.23 + i) * 0.05;
       mesh.rotation.y = tilt * 1.4 + view.scroll * 0.3 + view.x * 0.12 + Math.sin(t * 0.19 + i * 2) * 0.12;

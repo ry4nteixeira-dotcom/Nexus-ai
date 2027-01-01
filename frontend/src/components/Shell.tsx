@@ -27,7 +27,7 @@ function Quota() {
     <div className="rounded-xl border border-line bg-surface p-4">
       <p className="text-sm text-muted">Perguntas hoje</p>
       <p className="mt-1 text-xl font-bold tabular-nums">
-        {left} <span className="text-sm font-medium text-muted">de {limit} restantes</span>
+        {left} <span className="text-sm text-muted">de {limit} restantes</span>
       </p>
       <div aria-hidden className="mt-3 h-1.5 overflow-hidden rounded-full bg-line">
         <div
@@ -91,8 +91,8 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
                   className={({ isActive }) =>
                     `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-[color,background-color,scale] duration-150 active:scale-[0.98] ${
                       isActive
-                        ? "bg-action font-semibold text-white"
-                        : "font-medium text-muted hover:bg-surface hover:text-ink"
+                        ? "bg-action font-semibold text-action-ink"
+                        : "text-muted hover:bg-surface hover:text-ink"
                     }`
                   }
                 >
@@ -148,7 +148,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
                 end={to === "/"}
                 className={({ isActive }) =>
                   `flex h-full flex-col items-center justify-center gap-1 text-xs max-[359px]:text-[0.6875rem] transition-[color,scale] duration-150 active:scale-95 ${
-                    isActive ? "font-bold text-accent" : "font-medium text-muted"
+                    isActive ? "font-bold text-accent" : "text-muted"
                   }`
                 }
               >

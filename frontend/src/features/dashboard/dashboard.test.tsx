@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Dashboard } from "../../lib/api/types";
 import { fakeApi, renderAt } from "../../test/render";
 import { SettingsPage } from "../settings/SettingsPage";
-import { AreaChart } from "./AreaChart";
 import { DashboardPage } from "./DashboardPage";
 
 afterEach(() => {
@@ -44,32 +43,15 @@ const replies = (
   "GET /api/v1/documents": () => Response.json({ items, total: items.length }),
 });
 
-describe("AreaChart", () => {
-  it("mostra o valor do dia escolhido pelo teclado e oferece os mesmos dados em tabela", () => {
-    render();
-    const chart = screen.getByRole("img", { name: /Perguntas por dia/ });
-    fireEvent.focus(chart);
-    expect(screen.getByRole("status").textContent).toBe("31/12: 5 perguntas");
-    fireEvent.keyDown(chart, { key: "ArrowLeft" });
-    fireEvent.keyDown(chart, { key: "ArrowLeft" });
-    expect(screen.getByRole("status").textContent).toBe("29/12: 1 pergunta");
-    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(4);
-  });
-
-  function render() {
-    renderAt("/", "/", <AreaChart days={usage} />);
-  }
-});
-
 describe("DashboardPage", () => {
-  it("mostra os números reais da conta nos cartões", async () => {
+  it("mostra os números reais da conta", async () => {
     vi.stubGlobal("fetch", fakeApi(replies(data)));
     renderAt("/", "/", <DashboardPage user={user} />);
     const card = async (name: string) => within(await screen.findByRole("group", { name }));
-    expect((await card("Documentos prontos")).getByText("3")).toBeTruthy();
+    expect((await card("Documentos prontos")).getByText("3 de 4")).toBeTruthy();
     expect((await card("Páginas indexadas")).getByText("42")).toBeTruthy();
     expect((await card("Perguntas em 14 dias")).getByText("6")).toBeTruthy();
-    expect((await card("Respostas com fonte")).getByText("75%")).toBeTruthy();
+    expect((await card("Respostas com fonte")).getByText("3 de 4")).toBeTruthy();
   });
 
   it("abre com a pergunta e lista só o documento que pede atenção", async () => {
@@ -79,6 +61,27 @@ describe("DashboardPage", () => {
     const attention = within(await screen.findByRole("region", { name: "Pedem atenção" }));
     expect(attention.getByRole("link", { name: "digitalizado.pdf" })).toBeTruthy();
     expect(attention.queryByRole("link", { name: "contrato.pdf" })).toBeNull();
+  });
+
+  it("não repete conversa nem falha na atividade, e vem antes dos números", async () => {
+    const at = "2026-12-31T12:00:00Z";
+    const busy = {
+      ...data,
+      recent_conversations: [{ id: "c1", title: "Prazo do contrato", updated_at: at }],
+      recent_activity: [
+        { type: "conversation_updated" as const, label: "Prazo do contrato", target_id: "c1", at },
+        { type: "document_failed" as const, label: "digitalizado.pdf", target_id: "digitalizado", at },
+        { type: "document_ready" as const, label: "contrato.pdf", target_id: "contrato", at },
+      ],
+    };
+    vi.stubGlobal("fetch", fakeApi(replies(busy)));
+    renderAt("/", "/", <DashboardPage user={user} />);
+    const attention = await screen.findByRole("region", { name: "Pedem atenção" });
+    expect(screen.getAllByRole("link", { name: /Prazo do contrato/ })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: "digitalizado.pdf" })).toHaveLength(1);
+    const numbers = screen.getByRole("group", { name: "Documentos prontos" });
+    expect(attention.compareDocumentPosition(numbers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole("img", { name: /Perguntas por dia/ })).toBeNull();
   });
 
   it("pergunta pelo início e leva à conversa criada", async () => {
@@ -113,7 +116,7 @@ describe("DashboardPage", () => {
     expect(screen.getByRole("link", { name: "Enviar o primeiro PDF" })).toBeTruthy();
     // sem nenhuma resposta ainda, não há porcentagem a mostrar
     const card = within(screen.getByRole("group", { name: "Respostas com fonte" }));
-    expect(card.queryByText("0%")).toBeNull();
+    expect(card.queryByText("0 de 0")).toBeNull();
     expect(card.getByText("Ainda sem respostas")).toBeTruthy();
   });
 });

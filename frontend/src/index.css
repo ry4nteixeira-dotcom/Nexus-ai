@@ -1,44 +1,55 @@
 @import "tailwindcss";
 
-:root {
+/* Neutros e marinho no mesmo matiz (OKLCH 270 a 290): o violeta nunca encontra um cinza quente.
+   ".day" devolve o claro a quem fica dentro de um painel escuro, como o campo de pergunta. */
+:root,
+.day {
   color-scheme: light;
-  --canvas: #f4f4fd;
+  --canvas: #f7f7fa;
   --surface: #ffffff;
-  --sunken: #f0f0fb;
-  --ink: #15163a;
-  --muted: #595b7d;
-  --line: #e2e2f3;
-  /* contorno de campo: 3:1 sobre branco, fundo e lilás */
-  --control: #7d7fa6;
-  --action: #4b36d6;
+  --sunken: #eff0f6;
+  --ink: #121632;
+  --muted: #595d79;
+  --line: #e0e1eb;
+  /* contorno de campo: 3:1 sobre branco e sobre o fundo */
+  --control: #7b7e98;
+  --action: #463dcf;
   --action-ink: #ffffff;
-  --action-hover: #3a27b8;
-  --accent: #4b36d6;
-  --tint: #eae8ff;
-  --night: #0f1236;
+  --action-hover: #392cb2;
+  --accent: #463dcf;
+  --tint: #e7e5fc;
+}
+.day {
+  color: var(--ink);
+}
+:root {
+  --night: #0e1433;
   /* só o trecho citado usa o amarelo: é a prova, não enfeite */
   --mark: #ffe45c;
-  --mark-ink: #15163a;
+  --mark-ink: #121632;
   --ok: #0c7048;
   --ok-tint: #e0f6ec;
-  --info: #1d55c4;
-  --info-tint: #e4edff;
+  --info: #145ec1;
+  --info-tint: #e2eefe;
   --bad: #b3223a;
   --bad-tint: #ffe8ec;
   --face: "Plus Jakarta Sans Variable", system-ui, sans-serif;
-  --float: 0 2px 6px rgb(28 25 90 / 0.06), 0 24px 56px -16px rgb(28 25 90 / 0.32);
-  --lift: 0 1px 2px rgb(28 25 90 / 0.05), 0 12px 32px -16px rgb(28 25 90 / 0.18);
+  --float: 0 2px 6px rgb(14 20 51 / 0.06), 0 24px 56px -16px rgb(14 20 51 / 0.3);
+  --lift: 0 1px 2px rgb(14 20 51 / 0.05), 0 12px 32px -16px rgb(14 20 51 / 0.16);
 }
-/* painéis escuros trocam os mesmos papéis de cor */
+/* painéis escuros trocam os mesmos papéis de cor; neles a ação é lavanda */
 .night {
-  --canvas: #0f1236;
-  --surface: #1b1f4d;
-  --sunken: #1b1f4d;
+  --canvas: #0e1433;
+  --surface: #1a2146;
+  --sunken: #1a2146;
   --ink: #ffffff;
-  --muted: #b4b7de;
-  --line: #333872;
-  --accent: #b5abff;
-  --tint: #33307f;
+  --muted: #b4b8db;
+  --line: #2d3560;
+  --action: #c9c2ff;
+  --action-ink: #0e1433;
+  --action-hover: #dcd8ff;
+  --accent: #c9c2ff;
+  --tint: #2d3560;
   color: var(--ink);
 }
 @theme inline {
@@ -119,6 +130,22 @@ textarea {
 .rise-fast {
   animation: rise 280ms var(--ease-out) backwards;
 }
+/* Os blocos de uma tela chegam um depois do outro. */
+.stagger > * {
+  animation: rise 520ms var(--ease-out) backwards;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 80ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 160ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 240ms;
+}
+.stagger > :nth-child(n + 5) {
+  animation-delay: 320ms;
+}
 @keyframes rise {
   from {
     opacity: 0;
@@ -126,18 +153,6 @@ textarea {
   }
 }
 
-/* o gráfico é desenhado da esquerda para a direita, e os pontos acendem atrás da linha */
-.draw {
-  animation: draw 1100ms cubic-bezier(0.77, 0, 0.175, 1) backwards;
-}
-@keyframes draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
 .light-up {
   animation: light-up 300ms ease-out backwards;
 }
@@ -242,7 +257,7 @@ textarea {
   .mark-sweep,
   .rise,
   .rise-fast,
-  .draw,
+  .stagger > *,
   .pop,
   .reading,
   .light-up {

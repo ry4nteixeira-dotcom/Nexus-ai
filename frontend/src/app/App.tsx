@@ -46,20 +46,27 @@ function Session() {
   );
 }
 
+/**
+ * Quem nunca entrou neste navegador vê a apresentação na hora, sem esperar o servidor acordar.
+ * A sessão é conferida por trás: se existir, o marcador só estava perdido.
+ */
+function Visitor() {
+  const me = useQuery(meQuery);
+  if (me.data) return <Session />;
+  return (
+    <Suspense fallback={null}>
+      <LandingPage />
+    </Suspense>
+  );
+}
+
 export function App() {
   const { pathname } = useLocation();
   const client = useQueryClient();
   const known = Boolean(client.getQueryData(meQuery.queryKey));
   if (pathname === "/entrar") return <Door mode="login" />;
   if (pathname === "/cadastro") return <Door mode="register" />;
-  // quem nunca entrou vê a apresentação na hora, sem esperar o servidor acordar
-  if (pathname === "/" && !known && !hasAccount()) {
-    return (
-      <Suspense fallback={null}>
-        <LandingPage />
-      </Suspense>
-    );
-  }
+  if (pathname === "/" && !known && !hasAccount()) return <Visitor />;
   return (
     <BackendGate
       awake={known}

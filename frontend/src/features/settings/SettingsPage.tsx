@@ -15,7 +15,7 @@ function Section({ title, about, children }: { title: string; about: string; chi
       className="grid gap-4 border-t border-line pt-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12"
     >
       <div>
-        <h2 id={id} className="text-lg font-bold">
+        <h2 id={id} className="text-xl font-bold">
           {title}
         </h2>
         <p className="mt-1 max-w-prose text-sm text-muted">{about}</p>

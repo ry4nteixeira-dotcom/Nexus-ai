@@ -36,7 +36,7 @@ function Shapes() {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = host.current;
-    if (!element || !window.matchMedia?.("(min-width: 64rem)").matches) return;
+    if (!element || !window.matchMedia) return;
     let dispose: (() => void) | undefined;
     let gone = false;
     import("./shapes")
@@ -49,7 +49,7 @@ function Shapes() {
       dispose?.();
     };
   }, []);
-  return <div ref={host} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 hidden h-dvh lg:block" />;
+  return <div ref={host} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-dvh" />;
 }
 
 const Actions = ({ dark = false }: { dark?: boolean }) => (
@@ -107,10 +107,10 @@ export function LandingPage() {
         </div>
 
         <section data-scene aria-label="O que o Nexus promete" className="relative overflow-clip px-5 py-28 md:px-8 lg:py-56">
-          <div aria-hidden data-drift={340} className="absolute top-[16%] left-[3%] h-72 w-52 -rotate-12 rounded-xl border border-line bg-surface p-6 shadow-lift max-lg:hidden">
+          <div aria-hidden data-drift={340} className="absolute top-[16%] left-[3%] h-72 w-52 -rotate-12 rounded-xl border border-line bg-surface p-6 shadow-lift max-lg:top-[2%] max-lg:-left-6 max-lg:h-28 max-lg:w-20 max-lg:p-3">
             <Lines count={12} />
           </div>
-          <div aria-hidden data-drift={130} className="absolute right-[4%] bottom-[14%] h-56 w-40 rotate-12 rounded-xl bg-[#cfc8ff] p-5 shadow-lift [--line:#b3a8f7] max-lg:hidden">
+          <div aria-hidden data-drift={130} className="absolute right-[4%] bottom-[14%] h-56 w-40 rotate-12 rounded-xl bg-[#cfc8ff] p-5 shadow-lift [--line:#b3a8f7] max-lg:-right-6 max-lg:bottom-[2%] max-lg:h-28 max-lg:w-20 max-lg:overflow-hidden max-lg:p-3">
             <Lines count={10} />
           </div>
           <p
@@ -133,13 +133,13 @@ export function LandingPage() {
         >
           <div className="mx-auto grid h-full max-w-6xl items-center gap-12 lg:grid-cols-[24rem_minmax(0,1fr)]">
             <div className="relative z-10">
-              <h2 id="journey" className="text-3xl leading-tight font-bold tracking-tight md:text-4xl">
+              <h2 id="journey" data-reveal className="text-3xl leading-tight font-bold tracking-tight md:text-4xl">
                 Do arquivo até a prova
               </h2>
               <ol className="mt-8 space-y-6">
                 {STEPS.map(([title, text], i) => (
                   <li key={title} data-step className="flex gap-4">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-action text-sm font-bold text-white">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-action text-sm font-bold text-action-ink">
                       {i + 1}
                     </span>
                     <div>
@@ -180,10 +180,10 @@ export function LandingPage() {
               ))}
               <div
                 data-reply
-                className="absolute bottom-0 left-1/2 z-20 w-72 -translate-x-1/2 rounded-2xl rounded-tl-sm bg-action p-5 text-white shadow-2xl lg:bottom-[14%] lg:ml-24"
+                className="absolute bottom-0 left-1/2 z-20 w-72 -translate-x-1/2 rounded-2xl rounded-tl-sm bg-action p-5 text-action-ink shadow-2xl lg:bottom-[14%] lg:ml-24"
               >
                 <p className="font-semibold">Em até trinta dias após a emissão.</p>
-                <p className="mt-2 text-sm text-white/85">contrato de exemplo, página 2</p>
+                <p className="mt-2 text-sm text-action-ink/80">contrato de exemplo, página 2</p>
               </div>
             </div>
           </div>
@@ -191,6 +191,7 @@ export function LandingPage() {
 
         <section data-scene aria-labelledby="kinds" className="relative px-5 pt-24 pb-16 md:px-8 lg:pt-36 lg:pb-10">
           <h2
+            data-reveal
             id="kinds"
             className="mx-auto max-w-3xl text-center text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] md:text-6xl"
           >
@@ -200,6 +201,7 @@ export function LandingPage() {
             {KINDS.map(({ kind, ask, drift, place }) => (
               <li key={kind} data-drift={drift} className={place}>
                 <div
+                  data-reveal
                   data-depth={drift / 8}
                   className="flex min-h-64 flex-col rounded-2xl border border-line bg-surface p-5 shadow-[0_30px_60px_-30px_rgb(48_34_140/0.4)] md:min-h-80 md:p-6"
                 >
@@ -214,7 +216,7 @@ export function LandingPage() {
 
         <section data-scene aria-labelledby="control" className="bg-surface px-5 py-20 md:px-8 lg:py-32">
           <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-            <div className="relative min-w-0">
+            <div data-reveal className="relative min-w-0">
               <h2 id="control" className="text-3xl leading-tight font-bold tracking-tight md:text-5xl">
                 Nada é lido sem a sua permissão
               </h2>
@@ -254,7 +256,7 @@ export function LandingPage() {
           <div aria-hidden data-drift={320} className="absolute right-[7%] bottom-[8%] h-72 w-52 rotate-12 rounded-xl bg-action p-6 [--line:#8272f0] max-md:hidden">
             <Lines count={12} />
           </div>
-          <div className="relative mx-auto max-w-2xl">
+          <div data-reveal className="relative mx-auto max-w-2xl">
             <h2 id="start" className="text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] md:text-6xl">
               Comece com um PDF
             </h2>

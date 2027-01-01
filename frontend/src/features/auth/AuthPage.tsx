@@ -51,7 +51,7 @@ export function AuthPage({ mode, awake = true, ready }: Props) {
 
   return (
     <div className="flex min-h-dvh flex-col md:grid md:grid-cols-[1.2fr_1fr]">
-      <div className="night flex flex-col bg-[radial-gradient(80%_60%_at_75%_60%,#3a2bb0_0%,var(--canvas)_75%)] px-5 py-6 md:gap-6 md:overflow-clip md:px-14 md:py-10">
+      <header className="night flex flex-col bg-[radial-gradient(80%_60%_at_75%_60%,#3a2bb0_0%,var(--canvas)_75%)] px-5 py-6 md:gap-6 md:overflow-clip md:px-14 md:py-10">
         <div>
           <Link to="/" className="-m-1.5 inline-block p-1.5">
             <Wordmark className="text-xl" />
@@ -68,7 +68,7 @@ export function AuthPage({ mode, awake = true, ready }: Props) {
             <FlowDiagram />
           </Layer>
         </div>
-      </div>
+      </header>
       <main className="flex-1 bg-surface px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12">
         <div className="rise w-full max-w-sm">
         <form onSubmit={onSubmit} className="space-y-4">

@@ -85,7 +85,7 @@ describe("ChatPage", () => {
       return reply(input, init);
     });
     renderAt("/chat", "/chat", <ChatPage />);
-    const sheet = await screen.findByRole("button", { name: "Escolher a.pdf" });
+    const sheet = await screen.findByRole("button", { name: /^a\s*\d/ });
     fireEvent.click(sheet);
     expect(sheet.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByText("Só a.pdf")).toBeTruthy();

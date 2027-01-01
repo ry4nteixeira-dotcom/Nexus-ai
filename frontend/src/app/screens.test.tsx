@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Shell } from "../components/Shell";
-import { AreaChart } from "../features/dashboard/AreaChart";
 import { Answer } from "../features/chat/Answer";
 import { ChatPage } from "../features/chat/ChatPage";
 import { DocumentPage } from "../features/library/DocumentPage";
@@ -152,6 +151,15 @@ describe("documento", () => {
   });
 });
 
+describe("dados do documento", () => {
+  it("mostra páginas com texto e quando ficou pronto", async () => {
+    api({ "GET /api/v1/documents/d": () => Response.json(doc({ processed_at: "2026-01-02T12:00:00Z" })) });
+    page();
+    expect(await screen.findByText("2 de 3")).toBeTruthy();
+    expect(screen.getByText("Pronto desde")).toBeTruthy();
+  });
+});
+
 describe("abrir na página", () => {
   const url = () => Response.json({ url: "https://arquivos.test/x.pdf" });
 
@@ -290,23 +298,26 @@ describe("fontes da resposta", () => {
   });
 });
 
-describe("gráfico", () => {
-  it("lê cada dia pelo teclado e pelo ponteiro", () => {
-    const days = [1, 2, 3].map((n) => ({ day: `2026-01-0${n}`, questions: n, uploads: 0 }));
-    renderAt("/", "/", <AreaChart days={days} />);
-    const chart = screen.getByRole("img");
-    const read = () => screen.getByRole("status").textContent;
-    fireEvent.focus(chart);
-    expect(read()).toBe("03/01: 3 perguntas");
-    fireEvent.keyDown(chart, { key: "ArrowLeft" });
-    expect(read()).toBe("02/01: 2 perguntas");
-    fireEvent.keyDown(chart, { key: "a" });
-    fireEvent.blur(chart);
-    expect(read()).toBe("");
-    chart.getBoundingClientRect = () => ({ left: 0, width: 300 }) as DOMRect;
-    fireEvent.pointerMove(chart, { clientX: 1 });
-    fireEvent.pointerLeave(chart);
-    expect(read()).toBe("");
+describe("recusa", () => {
+  it("diz o que tentar em seguida", () => {
+    const message = {
+      id: "m", role: "assistant" as const, content: "Não encontrei evidências suficientes nos seus documentos.",
+      answerable: false, created_at: "", sources: [],
+    };
+    renderAt("/", "/", <Answer message={message} onOpen={() => {}} />);
+    expect(screen.getByText(/um termo que apareça no texto/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Ver documentos" }).getAttribute("href")).toBe("/biblioteca");
+  });
+});
+
+describe("folhas em Perguntar", () => {
+  it("avisa quando há mais documentos prontos do que folhas", async () => {
+    api({
+      "GET /api/v1/documents": documents(...["a", "b", "c", "d"].map((id) => doc({ id, filename: `${id}.pdf` }))),
+      "GET /api/v1/conversations": documents(),
+    });
+    renderAt("/chat", "/chat", <ChatPage user={user} />);
+    expect(await screen.findByText(/Mais 1 documento/)).toBeTruthy();
   });
 });
 
@@ -382,7 +393,7 @@ describe("quando o servidor falha", () => {
     expect(screen.queryByText(/é preciso ter pelo menos um documento/)).toBeNull();
     up = true;
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
-    expect(await screen.findByRole("button", { name: "Escolher contrato.pdf" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^contrato\s*\d/ })).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 

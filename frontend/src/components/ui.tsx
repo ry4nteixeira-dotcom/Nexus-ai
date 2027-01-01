@@ -2,7 +2,7 @@ import { Fragment, useEffect, useId, useRef, type ButtonHTMLAttributes, type Inp
 import { ApiError, errorText } from "../lib/api/client";
 
 const styles = {
-  primary: "bg-action text-action-ink shadow-[0_8px_20px_-10px_var(--action)] hover:bg-action-hover disabled:bg-line disabled:text-muted disabled:shadow-none",
+  primary: "bg-action text-action-ink hover:bg-action-hover disabled:bg-line disabled:text-muted",
   quiet: "border border-line bg-surface hover:border-accent disabled:opacity-45",
   destroy: "bg-bad text-white hover:bg-bad/90",
   danger: "border border-line bg-surface text-bad hover:border-bad disabled:opacity-45",
@@ -26,7 +26,7 @@ export function Field({
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className="block text-sm">
         {label}
       </label>
       <input
@@ -46,7 +46,7 @@ export function Field({
 
 export function Alert({ children }: { children: ReactNode }) {
   return children ? (
-    <p role="alert" className="rounded-lg bg-bad-tint px-4 py-3 text-sm font-medium text-bad">
+    <p role="alert" className="rounded-lg bg-bad-tint px-4 py-3 text-sm text-bad">
       {children}
     </p>
   ) : null;
@@ -57,7 +57,7 @@ export function Problem({ error, onRetry, busy }: { error: unknown; onRetry: () 
   const final = error instanceof ApiError && error.status === 404;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-bad-tint p-4 text-left">
-      <p role="alert" className="min-w-0 flex-1 basis-56 text-sm font-medium text-bad">
+      <p role="alert" className="min-w-0 flex-1 basis-56 text-sm text-bad">
         {errorText(error)}
       </p>
       {!final && (
@@ -101,10 +101,10 @@ export function ConfirmButton({
         aria-describedby={`${id}-about`}
         // o fundo escurecido também faz parte do dialog: tocar nele fecha
         onClick={(event) => event.target === box.current && close()}
-        className="ask m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface text-left text-ink shadow-float"
+        className="ask m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-surface text-left text-ink shadow-float"
       >
         <div className="p-6">
-          <h2 id={id} className="text-lg font-bold wrap-anywhere">
+          <h2 id={id} className="text-xl font-bold wrap-anywhere">
             {title}
           </h2>
           <p id={`${id}-about`} className="mt-2 text-sm text-muted">
@@ -140,7 +140,7 @@ export const Lines = ({ widths }: { widths: string[] }) => (
 );
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-2xl leading-tight font-bold tracking-tight md:text-3xl">{children}</h1>;
+  return <h1 className="text-xl leading-tight font-bold tracking-tight md:text-3xl">{children}</h1>;
 }
 
 /** Cartão com título. */
@@ -157,7 +157,7 @@ export function Panel({
   return (
     <section
       aria-labelledby={title ? id : undefined}
-      className={`min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-lift md:p-6 ${className}`}
+      className={`min-w-0 rounded-xl border border-line bg-surface p-5 md:p-6 ${className}`}
     >
       {title && (
         <h2 id={id} className="mb-4 font-bold">
@@ -208,7 +208,7 @@ export function Disclosure({
         onClick={(event) => {
           if (box.current && (event.target as Element).closest("a")) box.current.open = false;
         }}
-        className={`pop absolute z-20 w-80 max-w-[calc(100vw-3rem)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-2 shadow-float ${panelClass}`}
+        className={`pop absolute z-20 w-80 max-w-[calc(100vw-3rem)] overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-2 shadow-float ${panelClass}`}
       >
         {children}
       </div>
@@ -233,7 +233,7 @@ export const Loading = ({ children }: { children?: ReactNode }) => (
 );
 
 /** Uma folha com uma linha marcada: o produto em um desenho. */
-export function Wordmark({ className = "text-lg" }: { className?: string }) {
+export function Wordmark({ className = "text-xl" }: { className?: string }) {
   return (
     <p className={`flex items-center gap-2.5 font-bold tracking-tight whitespace-nowrap ${className}`}>
       <svg viewBox="0 0 32 32" aria-hidden className="size-[1.7em] shrink-0">
