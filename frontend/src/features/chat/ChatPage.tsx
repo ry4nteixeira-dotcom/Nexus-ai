@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageSquarePlus, SendHorizontal, Trash2 } from "lucide-react";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Alert, Button, buttonClass, Loading, PageTitle } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
@@ -13,6 +13,7 @@ import type {
   User,
 } from "../../lib/api/types";
 import { openDocument } from "../../lib/openSource";
+import { useMedia } from "../../lib/useMedia";
 import { isPending } from "../library/status";
 import { Answer } from "./Answer";
 
@@ -99,10 +100,42 @@ export function ChatPage({ user }: { user?: User }) {
 
   const messages = id ? (conversation.data?.messages ?? []) : [];
 
+  // a conversa abre, e avança, com a última pergunta à vista
+  const asked = messages.findLast((m) => m.role === "user")?.id;
+  const latest = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    latest.current?.scrollIntoView?.({ block: "start" });
+  }, [asked]);
+
+  const wide = useMedia("(min-width: 80rem)");
+  const past = conversations.data?.items ?? [];
+  const history = (
+    <ul className="space-y-1">
+      {past.map((c) => (
+        <li key={c.id}>
+          <Link
+            to={`/chat/${c.id}`}
+            aria-current={c.id === id ? "page" : undefined}
+            className="flex min-h-11 items-center rounded-sm px-2 wrap-anywhere hover:bg-sunken aria-[current=page]:bg-active aria-[current=page]:font-semibold"
+          >
+            {c.title}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <div>
+    <div className={wide && past.length ? "grid grid-cols-[15rem_minmax(0,1fr)] gap-8" : ""}>
+      {wide && past.length > 0 && (
+        <aside className="sticky top-8 max-h-[calc(100dvh-4rem)] self-start overflow-auto text-sm">
+          <h2 className="mb-2 px-2 font-semibold">Conversas anteriores</h2>
+          {history}
+        </aside>
+      )}
+      <div className="min-w-0">
       {user?.is_demo && (
-        <p className="mb-4 bg-sunken px-4 py-3 text-sm">
+        <p className="mb-4 rounded-sm bg-sunken px-4 py-3 text-sm">
           Conta compartilhada: outras pessoas veem as conversas feitas aqui.
         </p>
       )}
@@ -125,22 +158,12 @@ export function ChatPage({ user }: { user?: User }) {
         </div>
       </div>
 
-      {(conversations.data?.items.length ?? 0) > 0 && (
+      {!wide && past.length > 0 && (
         <details className="mt-4 text-sm">
-          <summary className="min-h-9 cursor-pointer text-accent">Conversas anteriores</summary>
-          <ul className="mt-2 space-y-1">
-            {conversations.data!.items.map((c) => (
-              <li key={c.id}>
-                <Link
-                  to={`/chat/${c.id}`}
-                  aria-current={c.id === id ? "page" : undefined}
-                  className="inline-block min-h-9 py-1 underline-offset-4 hover:underline aria-[current=page]:font-semibold"
-                >
-                  {c.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <summary className="flex min-h-11 cursor-pointer items-center text-link">
+            Conversas anteriores
+          </summary>
+          {history}
         </details>
       )}
 
@@ -149,7 +172,11 @@ export function ChatPage({ user }: { user?: User }) {
         <Alert>{conversation.error && errorText(conversation.error)}</Alert>
         {messages.map((m) =>
           m.role === "user" ? (
-            <h2 key={m.id} className="w-fit max-w-[85%] text-2xl font-semibold tracking-tight wrap-anywhere">
+            <h2
+              key={m.id}
+              ref={m.id === asked ? latest : undefined}
+              className="w-fit max-w-[85%] scroll-mt-4 text-2xl font-semibold tracking-tight wrap-anywhere"
+            >
               {m.content}
             </h2>
           ) : (
@@ -181,7 +208,10 @@ export function ChatPage({ user }: { user?: User }) {
       ) : (
         <form
           onSubmit={submit}
-          className="mt-8 space-y-3 rounded-xl bg-sunken p-4"
+          // numa conversa, o campo fica à mão; no celular, acima da barra inferior
+          className={`mt-8 rounded-md border border-line bg-surface ${
+            id ? "sticky bottom-[4.5rem] space-y-1 p-2 shadow-lg md:bottom-4 md:space-y-2 md:p-3" : "space-y-3 p-4"
+          }`}
         >
           {!id && (
             <ul aria-label="Sugestões" className="flex flex-wrap gap-2">
@@ -190,7 +220,7 @@ export function ChatPage({ user }: { user?: User }) {
                   <button
                     type="button"
                     onClick={() => setDraft(text)}
-                    className="min-h-9 border border-line px-3 text-sm transition-[border-color] hover:border-ink rounded-sm"
+                    className="min-h-11 cursor-pointer rounded-sm border border-field px-3 text-sm transition-[border-color] hover:border-ink"
                   >
                     {text}
                   </button>
@@ -199,12 +229,12 @@ export function ChatPage({ user }: { user?: User }) {
             </ul>
           )}
           <details className="text-sm">
-            <summary className="min-h-9 cursor-pointer">
+            <summary className="flex min-h-11 cursor-pointer items-center">
               {chosen.length
                 ? `Perguntando em ${chosen.length} de ${ready.length} documentos`
                 : "Perguntando em todos os documentos"}
             </summary>
-            <fieldset className="mt-2 space-y-1">
+            <fieldset className="mt-2 max-h-40 space-y-1 overflow-auto">
               <legend className="sr-only">Limitar a estes documentos</legend>
               {ready.map((d) => (
                 <label key={d.id} className="flex min-h-9 items-center gap-2 wrap-anywhere">
@@ -226,25 +256,32 @@ export function ChatPage({ user }: { user?: User }) {
           <label htmlFor="question" className="sr-only">
             Sua pergunta
           </label>
-          <textarea
-            id="question"
-            rows={3}
-            maxLength={1000}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={onKey}
-            placeholder="Ex.: Qual é o prazo de pagamento?"
-            className="w-full resize-y border border-line bg-canvas p-3 rounded-sm"
-          />
-          <Alert>{send.error && errorText(send.error)}</Alert>
-          <div className="flex flex-wrap items-center gap-4">
-            <Button type="submit" disabled={send.isPending || !draft.trim()}>
-              <SendHorizontal size={16} aria-hidden /> Perguntar
-            </Button>
-            <p className="text-sm text-muted">Confira sempre a página citada.</p>
+          {/* numa conversa o campo é compacto, para não cobrir a resposta */}
+          <div className={id ? "flex items-end gap-2" : "space-y-3"}>
+            <textarea
+              id="question"
+              rows={id ? 1 : 3}
+              maxLength={1000}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={onKey}
+              placeholder="Ex.: Qual é o prazo de pagamento?"
+              className={`min-h-11 w-full min-w-0 rounded-sm border border-field bg-surface ${
+                id ? "resize-none p-2.5 field-sizing-content max-h-32" : "resize-y p-3"
+              }`}
+            />
+            <div className="flex flex-wrap items-center gap-4">
+              <Button type="submit" disabled={send.isPending || !draft.trim()}>
+                <SendHorizontal size={16} aria-hidden /> <span className={id ? "max-sm:sr-only" : ""}>Perguntar</span>
+              </Button>
+              {!id && <p className="text-sm text-muted">Confira sempre a página citada.</p>}
+            </div>
           </div>
+          <Alert>{send.error && errorText(send.error)}</Alert>
+          {id && <p className="text-xs text-muted max-md:hidden">Confira sempre a página citada.</p>}
         </form>
       )}
+      </div>
     </div>
   );
 }

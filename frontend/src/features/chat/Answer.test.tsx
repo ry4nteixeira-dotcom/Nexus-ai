@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Message } from "../../lib/api/types";
 import { Answer } from "./Answer";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const message: Message = {
   id: "m1",
@@ -63,6 +66,7 @@ describe("Answer", () => {
   });
 
   it("o painel prende o foco, fecha com Esc e devolve o foco ao marcador", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false })); // tela estreita
     render(<Answer message={message} onOpen={vi.fn()} />);
     const marker = screen.getByRole("button", { name: "Fonte 1" });
     marker.focus();
@@ -83,7 +87,6 @@ describe("Answer", () => {
     render(<Answer message={message} onOpen={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Fonte 1" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    vi.unstubAllGlobals();
   });
 
   it("a recusa tem aparência própria", () => {

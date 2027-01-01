@@ -2,17 +2,22 @@
 
 :root {
   color-scheme: light;
-  --canvas: #ffffff;
+  --canvas: #f8f7f4;
   --surface: #ffffff;
-  --sunken: #f2f3f1;
-  --ink: #151716;
-  --muted: #575d59;
-  --line: #d9dcd8;
-  --action: #151716;
+  --sunken: #f0eee9;
+  --ink: #2b2f38;
+  --muted: #5c616d;
+  --line: #e1ded8;
+  --field: #838896; /* borda de campo: 3:1 ou mais sobre o fundo e o branco */
+  --action: #5b45c9;
   --action-ink: #ffffff;
-  --action-hover: #33383a;
-  --accent: #17614a;
-  --mark: #ffe45c;
+  --action-hover: #4a36ad;
+  --active: #e9e5fa;
+  --link: #3a63ae;
+  --side: #101a33;
+  --side-ink: #ffffff;
+  --side-muted: #b9c0d4;
+  --mark: #ffe45c; /* só em citações */
   --mark-ink: #151716;
   --ok: #1d6b43;
   --info: #2456a6;
@@ -26,10 +31,15 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-field: var(--field);
   --color-action: var(--action);
   --color-action-ink: var(--action-ink);
   --color-action-hover: var(--action-hover);
-  --color-accent: var(--accent);
+  --color-active: var(--active);
+  --color-link: var(--link);
+  --color-side: var(--side);
+  --color-side-ink: var(--side-ink);
+  --color-side-muted: var(--side-muted);
   --color-mark: var(--mark);
   --color-mark-ink: var(--mark-ink);
   --color-ok: var(--ok);
@@ -37,6 +47,23 @@
   --color-bad: var(--bad);
   --font-sans: var(--face);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* a escala: 13, 15, 18, 24 e 32 px */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
 }
 
 body {
@@ -46,8 +73,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
-  background: var(--mark);
-  color: var(--mark-ink);
+  background: var(--active);
+  color: var(--ink);
 }
 h1,
 h2 {
@@ -58,12 +85,17 @@ p {
 }
 input,
 textarea {
-  caret-color: var(--accent);
-  accent-color: var(--accent);
+  caret-color: var(--action);
+  accent-color: var(--action);
 }
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
+}
+
+/* na barra marinho o contorno precisa ser claro */
+.on-side :focus-visible {
+  outline-color: var(--side-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -72,7 +72,7 @@ export function AreaChart({ days }: Props) {
                 y={y(d.questions)}
                 width={slot * 0.64}
                 height={y(0) - y(d.questions)}
-                fill={i === active ? "var(--accent)" : "var(--ink)"}
+                fill={i === active ? "var(--ink)" : "var(--action)"}
               />
             ))}
           </svg>

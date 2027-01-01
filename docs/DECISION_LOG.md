@@ -58,6 +58,7 @@ Surgiram ao detalhar a especificação. **Revise-os.**
 | D-33 | Limite de 20 logins por IP, além de 5 por IP e e-mail | Impede testar muitos e-mails | A revisar |
 | D-34 | Novo visual a partir de referência enviada: barra lateral escura, cartões tingidos, gráfico e anéis, só com dados reais. A serifada fica para marca, respostas e trechos. Substitui D-26 e a paleta anterior | Pedido do autor | Aceito |
 | D-35 | Cena 3D (Three.js, sem React Three Fiber) só na tela de entrada em telas largas, carregada à parte (~133 KB comprimidos) | Identidade de portfólio sem pesar no celular nem nas telas de trabalho | A revisar |
+| D-36 | Identidade Hybrid Premium (sidebar marinho, fundo off-white, violeta na ação), Schibsted Grotesk sem serifada, marca-texto amarelo só em citações; substitui a versão A | Aparência de produto para empresa sem perder a assinatura da citação | Aprovada |
 
 ## 5. Questões pendentes
 

@@ -2,12 +2,12 @@ import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactN
 
 const styles = {
   primary: "bg-action text-action-ink hover:bg-action-hover",
-  quiet: "border border-line hover:border-ink",
-  danger: "border border-line text-bad hover:border-bad",
+  quiet: "border border-field bg-surface hover:border-ink",
+  danger: "border border-field bg-surface text-bad hover:border-bad",
 };
 
 export const buttonClass = (variant: keyof typeof styles = "primary") =>
-  `inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-45 disabled:active:scale-100 rounded-sm ${styles[variant]}`;
+  `inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold cursor-pointer disabled:cursor-default transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-45 disabled:active:scale-100 rounded-sm ${styles[variant]}`;
 export function Button({
   variant = "primary",
   className = "",
@@ -30,7 +30,7 @@ export function Field({
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className={`mt-1.5 min-h-11 w-full border border-line bg-surface px-3 transition-[border-color] hover:border-muted read-only:bg-sunken read-only:text-muted rounded-sm`}
+        className={`mt-1.5 min-h-11 w-full border border-field bg-surface px-3 transition-[border-color] hover:border-ink read-only:bg-sunken read-only:text-muted rounded-sm`}
         {...props}
       />
       {hint && (
@@ -51,10 +51,10 @@ export function Alert({ children }: { children: ReactNode }) {
 }
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-3xl leading-tight font-semibold tracking-tight md:text-5xl">{children}</h1>;
+  return <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{children}</h1>;
 }
 
-/** Seção com título. Na versão A é separada por um fio; na B é um bloco de fundo. */
+/** Seção com título sobre superfície branca. */
 export function Panel({
   title,
   className = "",
@@ -68,7 +68,7 @@ export function Panel({
   return (
     <section
       aria-labelledby={title ? id : undefined}
-      className={`min-w-0 border-t border-ink pt-4 ${className}`}
+      className={`min-w-0 rounded-md border border-line bg-surface p-4 md:p-6 ${className}`}
     >
       {title && (
         <h2 id={id} className="mb-4 font-semibold">
@@ -86,11 +86,10 @@ export const Loading = () => (
   </p>
 );
 
-/** O nome com o trecho marcado: a marca é o próprio gesto de conferir a fonte. */
-export function Wordmark({ className = "text-xl" }: { className?: string }) {
+export function Wordmark({ className = "text-xl", tone = "text-action" }) {
   return (
     <p className={`font-semibold tracking-tight whitespace-nowrap ${className}`}>
-      Nexus <span className="bg-mark px-1 text-mark-ink">AI</span>
+      Nexus <span className={tone}>AI</span>
     </p>
   );
 }

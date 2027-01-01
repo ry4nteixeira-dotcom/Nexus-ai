@@ -101,9 +101,10 @@ Metas de portfólio, **a medir**, não garantias.
 
 Regras derivadas do cálculo de contraste: violeta **não** é usado como texto ou ícone sobre a sidebar (2,58:1), e `#4C78C8` não é usado em texto normal (4,35:1).
 
-- **Tipografia:** serifada editorial em títulos e sans legível no restante.
-- **Assinatura:** fontes como **notas de margem** ao lado da resposta. Passar o cursor ou focar a citação `[1]` destaca a nota. No celular, painel inferior.
-- **Dashboard:** composição editorial assimétrica (um número principal, lista de atividade), sem quatro cards iguais.
+- **Tipografia:** Schibsted Grotesk em 13, 15, 18, 24 e 32 px.
+- **Assinatura:** fontes como **notas de margem** ao lado da resposta. Passar o cursor ou focar a citação `[1]` destaca a nota. Abaixo de 1024 px, painel inferior. O **marca-texto amarelo aparece só em citações**.
+- **Navegação:** coluna de 240 px a partir de 1024, de ícones entre 768 e 1023, barra inferior abaixo de 768.
+- **Dashboard:** ação principal, o que pede atenção, faixa de números, atividade e cota, gráfico e situação.
 - **Motion:** 150 a 250 ms, só para explicar mudança de estado.
 - **Telas:** Cadastro, Login, Dashboard, Biblioteca, Detalhe do documento, Chat, Configurações.
 

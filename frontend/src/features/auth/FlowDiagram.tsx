@@ -30,15 +30,15 @@ export function FlowDiagram() {
               width={WIDTH - 2}
               height="40"
               rx="4"
-              fill={focal ? "var(--mark)" : "none"}
-              stroke={focal ? "var(--mark)" : "var(--line)"}
+              fill={focal ? "var(--action)" : "none"}
+              stroke={focal ? "var(--action)" : "var(--field)"}
             />
             <text
               x={x + WIDTH / 2}
               y="29"
               textAnchor="middle"
               fontSize="14"
-              fill={focal ? "var(--mark-ink)" : "var(--ink)"}
+              fill={focal ? "var(--action-ink)" : "var(--ink)"}
             >
               {step}
             </text>

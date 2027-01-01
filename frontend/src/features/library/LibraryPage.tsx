@@ -11,7 +11,7 @@ import {
   PRIVACY_NOTICE,
 } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
-import type { Document, Page, User } from "../../lib/api/types";
+import type { Dashboard, Document, Page, User } from "../../lib/api/types";
 import { formatDate, formatSize, plural } from "../../lib/format";
 import { failureText, isPending, STATUS } from "./status";
 import { fileProblem } from "./upload";
@@ -41,6 +41,14 @@ export function LibraryPage({ user }: { user: User }) {
     refetchInterval: (q) => (q.state.data?.items.some(isPending) ? 3000 : false),
   });
 
+  // se a consulta falhar, o envio continua liberado: quem decide é o servidor
+  const quota = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api<Dashboard>("/dashboard"),
+    enabled: !user.is_demo,
+  }).data?.quota.uploads;
+  const spent = quota !== undefined && quota.used >= quota.limit;
+
   const upload = useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
@@ -48,10 +56,11 @@ export function LibraryPage({ user }: { user: User }) {
       return api<Document>("/documents", { method: "POST", form });
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ["documents"] }),
+    onSettled: () => client.invalidateQueries({ queryKey: ["dashboard"] }),
   });
 
   function send(file: File | undefined) {
-    if (!file || upload.isPending) return;
+    if (!file || upload.isPending || spent) return;
     const found = fileProblem(file);
     setProblem(found ?? "");
     upload.reset();
@@ -86,17 +95,23 @@ export function LibraryPage({ user }: { user: User }) {
           onDragLeave={() => setOver(false)}
           onDrop={drop}
           data-over={over}
-          className="flex flex-wrap items-center gap-x-6 gap-y-3 border border-dashed border-muted p-5 transition-[background-color,border-color] data-[over=true]:border-ink data-[over=true]:bg-sunken rounded-sm"
+          className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-md border border-dashed border-field bg-surface p-6 transition-[background-color,border-color] data-[over=true]:border-action data-[over=true]:bg-active"
         >
-          <p className="flex-1 basis-60 font-semibold">Arraste um PDF até aqui ou escolha um arquivo</p>
-          <label className={`${buttonClass()} cursor-pointer focus-within:outline-2`}>
+          <p className="flex-1 basis-60 font-semibold">
+            {spent
+              ? `Você usou os ${quota.limit} envios de hoje. Reinicia às 00h UTC.`
+              : "Arraste um PDF até aqui ou escolha um arquivo"}
+          </p>
+          <label
+            className={`${buttonClass()} cursor-pointer focus-within:outline-2 has-disabled:cursor-default has-disabled:opacity-45`}
+          >
             <FileUp size={18} aria-hidden />
             {upload.isPending ? "Enviando…" : "Enviar PDF"}
             <input
               type="file"
               accept="application/pdf,.pdf"
               className="sr-only"
-              disabled={upload.isPending}
+              disabled={upload.isPending || spent}
               onChange={(e) => {
                 send(e.target.files?.[0]);
                 e.target.value = "";
@@ -117,7 +132,7 @@ export function LibraryPage({ user }: { user: User }) {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="mt-1.5 min-h-11 w-full border border-line bg-canvas px-3 font-normal rounded-sm"
+            className="mt-1.5 min-h-11 w-full rounded-sm border border-field bg-surface px-3 font-normal"
           />
         </label>
 

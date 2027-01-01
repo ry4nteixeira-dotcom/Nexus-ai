@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { Alert, Button, Loading, PageTitle, Panel } from "../../components/ui";
+import { Alert, Button, Loading, PageTitle } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { DocumentDetail, User } from "../../lib/api/types";
 import { formatDate, formatSize, plural } from "../../lib/format";
@@ -38,10 +38,10 @@ export function DocumentPage({ user }: { user: User }) {
 
   return (
     <div className="max-w-3xl space-y-4">
-      <Link to="/biblioteca" className="text-sm text-accent underline underline-offset-4">
+      <Link to="/biblioteca" className="inline-flex min-h-11 items-center text-sm text-link underline underline-offset-4">
         Voltar à biblioteca
       </Link>
-      <Panel>
+      <div className="rounded-md border border-line bg-surface p-4 md:p-6">
       <div className="wrap-anywhere">
         <PageTitle>{d.filename}</PageTitle>
       </div>
@@ -89,7 +89,7 @@ export function DocumentPage({ user }: { user: User }) {
           </Button>
         )}
       </div>
-      </Panel>
+      </div>
       <div>
         <Alert>
           {openError ||
