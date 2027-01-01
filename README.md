@@ -1,6 +1,6 @@
 # NEXUS AI
  
-Faça perguntas em sobre os seus PDFs e documentos e receba a resposta com o documento, a página e o trecho de onde ela veio.
+Faça perguntas de dúvidas sobre os seus PDFs e documentos e receba a resposta com o documento, a página e o trecho de onde ela veio.
 
 Serve para quem precisa achar uma informação em contratos, políticas, manuais ou propostas sem reler o arquivo inteiro, e conferir se a resposta está certa. Quando não há evidência nos documentos, o Nexus diz que não encontrou.
 
