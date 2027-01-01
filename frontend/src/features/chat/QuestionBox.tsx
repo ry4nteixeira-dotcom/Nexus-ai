@@ -36,7 +36,7 @@ export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
       <Alert>{error && errorText(error)}</Alert>
       <form
         onSubmit={submit}
-        className="rounded-xl border border-control bg-surface p-2 shadow-lift transition-[border-color,box-shadow] duration-200 has-[textarea:focus-visible]:border-accent has-[textarea:focus-visible]:shadow-float has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-accent/20"
+        className="day rounded-xl border border-control bg-surface p-2 shadow-lift transition-[border-color,box-shadow] duration-200 has-[textarea:focus-visible]:border-accent has-[textarea:focus-visible]:shadow-float has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-accent/20"
       >
         <label htmlFor="question" className="sr-only">
           Sua pergunta
@@ -108,9 +108,13 @@ export function QuestionBox({ ask, suggest = false, centered = false }: Props) {
         </div>
       </form>
       {suggest && (
-        <ul aria-label="Sugestões" className={`flex flex-wrap gap-2 ${centered ? "justify-center" : ""}`}>
+        <ul
+          aria-label="Sugestões"
+          // no celular, uma fileira que desliza: três botões empilhados empurravam o resto da tela
+          className={`flex gap-2 max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-1 max-md:[scrollbar-width:none] md:flex-wrap ${centered ? "md:justify-center" : ""}`}
+        >
           {SUGGESTIONS.map((text) => (
-            <li key={text}>
+            <li key={text} className="shrink-0">
               <button
                 type="button"
                 onClick={() => {

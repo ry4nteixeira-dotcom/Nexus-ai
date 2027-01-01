@@ -90,13 +90,14 @@ Metas de portfólio, **a medir**, não garantias.
 
 | Token | Cor | Uso |
 |---|---|---|
-| `night` | `#0F1236` | Sidebar e painéis escuros |
-| `canvas` | `#F8F7F4` | Fundo |
+| `night` | `#0E1433` | Sidebar, topo no celular e a mesa de leitura (pergunta e estante) |
+| `canvas` | `#F7F7FA` | Fundo |
 | `surface` | `#FFFFFF` | Superfícies |
-| `action` | `#4B36D6` | Ação principal e item ativo |
-| `tint` | `#E9E5FA` | Seleção e a pergunta enviada |
-| `info` | `#3A63AE` | Informação |
-| `ink` | `#15163A` | Texto |
+| `action` | `#463DCF` | Ação principal no claro |
+| `tint` | `#E7E5FC` | Seleção e a pergunta enviada |
+| `info` | `#145EC1` | Informação |
+| `ink` | `#121632` | Texto |
+| `lavender` | `#C9C2FF` | Ação e item ativo sobre o marinho |
 | `mark` | `#FFE45C` | Somente o trecho citado |
 
 - **Tipografia:** Plus Jakarta Sans; pesos 400, 600 e 700.

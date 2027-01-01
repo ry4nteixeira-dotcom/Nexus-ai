@@ -42,7 +42,7 @@ export function Demo() {
               type="button"
               aria-pressed={i === index}
               onClick={() => setIndex(i)}
-              className="min-h-11 rounded-xl px-3 py-2 text-left text-sm font-medium text-muted transition-colors duration-150 hover:bg-surface hover:text-ink aria-pressed:bg-action aria-pressed:text-white"
+              className="min-h-11 rounded-xl px-3 py-2 text-left text-sm font-medium text-muted transition-colors duration-150 hover:bg-surface hover:text-ink aria-pressed:bg-action aria-pressed:text-action-ink"
             >
               {q.ask}
             </button>

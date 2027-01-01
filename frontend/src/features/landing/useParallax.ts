@@ -19,7 +19,7 @@ export function useParallax(root: RefObject<HTMLElement | null>) {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const wide = window.innerWidth >= 1024;
-        const scale = wide ? 1 : 0.45;
+        const scale = wide ? 1 : 0.9;
 
         gsap.to("[data-hero-copy]", {
           y: 110 * scale,
@@ -74,6 +74,45 @@ export function useParallax(root: RefObject<HTMLElement | null>) {
               },
             },
           );
+        });
+      });
+
+      // entradas: o topo chega em sequência; o resto, quando alcança a tela, uma vez só
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from("[data-hero-copy] > *", { opacity: 0, y: 36, duration: 0.8, ease: "power3.out", stagger: 0.12 });
+        gsap.from("[data-hero-window]", { opacity: 0, y: 70, duration: 1, delay: 0.35, ease: "power3.out" });
+        all("[data-reveal]").forEach((el) => {
+          gsap.from(el, {
+            opacity: 0,
+            y: 48,
+            scale: 0.96,
+            duration: 0.8,
+            ease: "power3.out",
+            clearProps: "opacity",
+            scrollTrigger: { trigger: el, start: "top 88%", once: true },
+          });
+        });
+      });
+
+      // sem a cena presa (telas menores), os passos entram um a um e a marca varre com a rolagem
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        all("[data-step]").forEach((el) => {
+          gsap.from(el, {
+            opacity: 0,
+            x: -32,
+            duration: 0.6,
+            ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 88%", once: true },
+          });
+        });
+        const scrub = { trigger: "[data-sheet]", start: "top 75%", end: "center 45%", scrub: 0.8 };
+        gsap.fromTo("[data-sweep]", { scaleX: 0 }, { scaleX: 1, stagger: 0.25, ease: "none", scrollTrigger: scrub });
+        gsap.from("[data-reply]", {
+          opacity: 0,
+          y: 60,
+          duration: 0.7,
+          ease: "power3.out",
+          scrollTrigger: { trigger: "[data-reply]", start: "top 90%", once: true },
         });
       });
 

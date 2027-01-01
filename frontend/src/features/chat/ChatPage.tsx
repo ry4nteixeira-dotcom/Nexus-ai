@@ -175,10 +175,13 @@ export function ChatPage({ user }: { user?: User }) {
           <div className="mx-auto mt-auto w-full max-w-2xl text-center">
             <PageTitle>O que você quer conferir?</PageTitle>
             <p className="mx-auto mt-2 max-w-md text-muted">
-              A resposta vem com o trecho e a página de onde saiu.
-              {(documents.isLoading || ready.length > 1) && " Toque em uma folha para perguntar só a ela."}
+              {/* no celular só cabe o que ensina a usar as folhas */}
+              <span className={documents.isLoading || ready.length > 1 ? "max-md:hidden" : ""}>
+                A resposta vem com o trecho e a página de onde saiu.{" "}
+              </span>
+              {(documents.isLoading || ready.length > 1) && "Toque em uma folha para perguntar só a ela."}
               {ready.length > SHOWN &&
-                ` Mais ${plural(ready.length - SHOWN, "documento", "documentos")} em “Todos os documentos”.`}
+                ` Mais ${plural(ready.length - SHOWN, "documento", "documentos")} no menu.`}
             </p>
             {documents.isLoading && <div className="h-38 md:h-42" />}
             {ready.length > 0 && (

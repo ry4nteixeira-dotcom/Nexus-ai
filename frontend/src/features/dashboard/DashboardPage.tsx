@@ -171,7 +171,7 @@ export function DashboardPage({ user }: { user: User }) {
         ) : (
           <Loading>
             <Block className="mt-2 h-4 w-64 max-w-full" />
-            <Block className="mt-6 h-32 md:h-28" />
+            <div className="mt-6 h-64 rounded-xl bg-night md:h-72" />
             <Block className="mt-8 h-24" />
           </Loading>
         )}
@@ -195,8 +195,9 @@ export function DashboardPage({ user }: { user: User }) {
   const { questions, uploads } = data.quota;
 
   return (
-    <div className="space-y-8">
-      <div>
+    <div className="stagger space-y-8">
+      {/* a mesa de leitura: no celular continua a barra do topo, sem emenda */}
+      <div className="night overflow-clip bg-canvas px-4 pt-4 pb-6 max-md:-mx-4 max-md:-mt-6 max-md:rounded-b-xl md:rounded-xl md:p-8">
         <Greeting>
           <PageTitle>Olá, {user.name}</PageTitle>
           <p className="mt-1 text-muted">
@@ -207,9 +208,11 @@ export function DashboardPage({ user }: { user: User }) {
         </Greeting>
         {documents.ready > 0 && (
           <div className="relative mt-6">
-            <h2 className="mb-3 text-xl font-bold">O que você quer conferir hoje?</h2>
+            <h2 className="mb-3 font-bold">O que você quer conferir hoje?</h2>
             {ask.send.isPending ? (
-              <Waiting question={ask.send.variables} />
+              <div className="day">
+                <Waiting question={ask.send.variables} />
+              </div>
             ) : (
               <QuestionBox ask={ask} suggest />
             )}

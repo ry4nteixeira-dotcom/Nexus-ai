@@ -38,6 +38,7 @@ export function LibraryPage({ user }: { user: User }) {
   const [over, setOver] = useState(false);
   const navigate = useNavigate();
   const reduced = useReducedMotion();
+  const [wide] = useState(() => window.matchMedia?.("(min-width: 48rem)").matches ?? false);
   // a linha e a folha da estante acendem juntas
   const [focus, setFocus] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -146,18 +147,19 @@ export function LibraryPage({ user }: { user: User }) {
         className={
           empty
             ? ""
-            : "relative overflow-hidden rounded-xl bg-sunken md:grid md:h-64 md:grid-cols-[19rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
+            : "night relative overflow-hidden rounded-xl bg-canvas md:grid md:h-64 md:grid-cols-[19rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
         }
       >
-        <div className={empty ? "" : "flex flex-col items-start p-5 max-md:pb-0 md:p-7"}>
+        <div className={empty ? "" : "flex flex-col items-start p-5 md:p-7"}>
           <PageTitle>Biblioteca</PageTitle>
           <p className="mt-1 text-muted">
             {over ? "Solte o PDF para enviar." : "Seus PDFs são privados. Só a sua conta consegue abri-los."}
           </p>
           {canSend && !empty && <div className="mt-4 md:mt-auto">{picker}</div>}
         </div>
-        {!empty && (
-          <div className="relative h-44 md:h-full">
+        {/* no celular a estante empurrava a lista, e a lista já faz tudo */}
+        {!empty && wide && (
+          <div className="relative md:h-full">
             <Shelf
               documents={items.slice(0, ON_SHELF)}
               focus={focus}
@@ -237,7 +239,7 @@ export function LibraryPage({ user }: { user: User }) {
             <p className="text-muted">Nenhum documento com esse nome.</p>
           )}
           {items.length > 0 && (
-            <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+            <ul className="stagger divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
               {items.map((d, index) => (
                 <motion.li
                   key={d.id}

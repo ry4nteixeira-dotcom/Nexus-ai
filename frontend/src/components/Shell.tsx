@@ -91,7 +91,7 @@ export function Shell({ user, children }: { user: User; children: ReactNode }) {
                   className={({ isActive }) =>
                     `flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-[color,background-color,scale] duration-150 active:scale-[0.98] ${
                       isActive
-                        ? "bg-action font-semibold text-white"
+                        ? "bg-action font-semibold text-action-ink"
                         : "text-muted hover:bg-surface hover:text-ink"
                     }`
                   }

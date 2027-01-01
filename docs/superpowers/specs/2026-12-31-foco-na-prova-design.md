@@ -21,3 +21,8 @@ para ela aparecer, e o Início mostra primeiro o que a pessoa pode fazer.
 
 ## Fora
 Backend, banco, autenticação, isolamento, estante 3D e animações da apresentação. Sem multiempresa.
+
+## Segunda passada: mesa de leitura e celular
+- Neutros frios no matiz do marinho; o bege sai. Cores calculadas em OKLCH.
+- O marinho marca onde se trabalha: a pergunta no Início e a estante na Biblioteca. Nele a ação é lavanda.
+- Celular: sem estante 3D, sugestões em uma fileira, subtítulo curto em Perguntar, folhas mais largas.

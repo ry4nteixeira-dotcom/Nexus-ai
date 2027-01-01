@@ -393,7 +393,7 @@ describe("quando o servidor falha", () => {
     expect(screen.queryByText(/é preciso ter pelo menos um documento/)).toBeNull();
     up = true;
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
-    expect(await screen.findByRole("button", { name: /^contrato\.pdf/ })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^contrato\s*\d/ })).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 

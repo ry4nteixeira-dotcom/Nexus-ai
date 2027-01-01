@@ -62,10 +62,11 @@ export function DocumentFan({ documents, chosen, onChange }: Props) {
                   animationDelay: `${80 + index * 60}ms`,
                 } as CSSProperties
               }
-              className="sheet rise relative -mx-3 h-40 w-28 shrink-0 rounded-xl border border-line bg-surface p-3 text-left shadow-float aria-pressed:border-accent md:-mx-1.5 md:h-44 md:w-36 md:p-4"
+              className="sheet rise relative -mx-3 h-40 w-32 shrink-0 rounded-xl border border-line bg-surface p-3 text-left shadow-float aria-pressed:border-accent md:-mx-1.5 md:h-44 md:w-36 md:p-4"
             >
-              <span className="line-clamp-2 text-xs leading-snug font-semibold wrap-anywhere">
-                <FileName>{d.filename}</FileName>
+              <span className="line-clamp-3 text-xs leading-snug font-semibold wrap-anywhere">
+                {/* toda folha é um PDF: sem a extensão, o nome não quebra no meio dela */}
+                <FileName>{d.filename.replace(/\.pdf$/i, "")}</FileName>
               </span>
               <span className="mt-1 mb-3 block text-xs text-muted">
                 {plural(d.page_count, "página", "páginas")}

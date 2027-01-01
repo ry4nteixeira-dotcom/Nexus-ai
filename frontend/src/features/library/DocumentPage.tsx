@@ -138,7 +138,7 @@ export function DocumentPage({ user }: { user: User }) {
           (retry.error && errorText(retry.error)) ||
           (remove.error && errorText(remove.error))}
       </Alert>
-      <dl className="mt-6! divide-y divide-line border-y border-line">
+      <dl className="stagger mt-6! divide-y divide-line border-y border-line">
         {facts.map(([name, value]) => (
           <div key={name} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
             <dt className="text-muted">{name}</dt>
