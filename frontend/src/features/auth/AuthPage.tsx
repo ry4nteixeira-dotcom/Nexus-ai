@@ -5,6 +5,7 @@ import { Alert, Button, Field, PRIVACY_NOTICE, Wordmark } from "../../components
 import { Layer, usePointer } from "./parallax";
 import { FlowDiagram } from "./FlowDiagram";
 import { SceneSlot } from "./SceneSlot";
+import { useTitle } from "../../lib/useTitle";
 import { api, errorText } from "../../lib/api/client";
 import type { User } from "../../lib/api/types";
 
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function AuthPage({ mode, awake = true, ready }: Props) {
+  useTitle(mode === "register" ? "Criar conta" : "Entrar");
   const client = useQueryClient();
   const pointer = usePointer();
   const [form, setForm] = useState({ name: "", email: "", password: "" });

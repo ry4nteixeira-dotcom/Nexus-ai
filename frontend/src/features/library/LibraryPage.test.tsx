@@ -67,3 +67,19 @@ it("permitir na sessão vale para os próximos envios, só dessa conta", async (
   await screen.findByText("Ler este PDF?");
   expect(posts).toHaveBeenCalledTimes(2);
 });
+
+it("com os envios do dia esgotados, explica e não deixa enviar", async () => {
+  vi.stubGlobal(
+    "fetch",
+    fakeApi({
+      "GET /api/v1/documents": () => json({ items: [], total: 0 }),
+      "GET /api/v1/dashboard": () => json({ quota: { uploads: { used: 5, limit: 5 } } }),
+    }),
+  );
+  const pick = open("u4");
+  await screen.findByText(/Você usou os 5 envios de hoje. Renova às/);
+  expect((screen.getByRole("button", { name: "Enviar PDF" }) as HTMLButtonElement).disabled).toBe(true);
+  // soltar o arquivo na página também não passa
+  pick("a.pdf");
+  expect(screen.queryByText("Ler este PDF?")).toBeNull();
+});

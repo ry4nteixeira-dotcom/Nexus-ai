@@ -15,8 +15,8 @@ import {
   PRIVACY_NOTICE,
 } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
-import type { Document, Page, User } from "../../lib/api/types";
-import { formatSize, formatWhen, plural } from "../../lib/format";
+import type { Dashboard, Document, Page, User } from "../../lib/api/types";
+import { formatSize, formatWhen, plural, quotaReset } from "../../lib/format";
 import { Shelf } from "./Shelf";
 import { failureText, isPending } from "./status";
 import { StatusBadge } from "./StatusBadge";
@@ -61,6 +61,14 @@ export function LibraryPage({ user }: { user: User }) {
     refetchInterval: (q) => (q.state.data?.items.some(isPending) ? 3000 : false),
   });
 
+  // se a consulta falhar, o envio continua liberado: quem decide é o servidor
+  const quota = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api<Dashboard>("/dashboard"),
+    enabled: !user.is_demo,
+  }).data?.quota.uploads;
+  const spent = quota !== undefined && quota.used >= quota.limit;
+
   const upload = useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
@@ -68,10 +76,11 @@ export function LibraryPage({ user }: { user: User }) {
       return api<Document>("/documents", { method: "POST", form });
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ["documents"] }),
+    onSettled: () => client.invalidateQueries({ queryKey: ["dashboard"] }),
   });
 
   function send(file: File | undefined) {
-    if (!file || upload.isPending) return;
+    if (!file || upload.isPending || spent) return;
     const found = fileProblem(file);
     setProblem(found ?? "");
     upload.reset();
@@ -103,7 +112,7 @@ export function LibraryPage({ user }: { user: User }) {
   const canSend = !user.is_demo;
 
   const picker = (
-    <Button className="shrink-0" disabled={upload.isPending} onClick={() => file.current?.click()}>
+    <Button className="shrink-0" disabled={upload.isPending || spent} onClick={() => file.current?.click()}>
       <FileUp size={18} aria-hidden />
       {upload.isPending ? "Enviando…" : "Enviar PDF"}
     </Button>
@@ -174,6 +183,11 @@ export function LibraryPage({ user }: { user: User }) {
       {!canSend && (
         <p className="rounded-xl bg-tint px-4 py-3">
           Conta de demonstração: os documentos já estão carregados e são somente leitura.
+        </p>
+      )}
+      {spent && canSend && (
+        <p role="status" className="rounded-xl bg-tint px-4 py-3">
+          Você usou os {quota.limit} envios de hoje. Renova às {quotaReset()}.
         </p>
       )}
       <Alert>{problem || (upload.error && errorText(upload.error))}</Alert>

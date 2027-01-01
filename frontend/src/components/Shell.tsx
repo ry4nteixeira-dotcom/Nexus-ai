@@ -5,6 +5,7 @@ import { NavLink, useLocation, useNavigationType } from "react-router";
 import { api } from "../lib/api/client";
 import type { Dashboard, User } from "../lib/api/types";
 import { forgetAccount } from "../lib/known";
+import { useTitle } from "../lib/useTitle";
 import { Wordmark } from "./ui";
 
 const LINKS = [
@@ -41,7 +42,13 @@ function Quota() {
 
 export function Shell({ user, children }: { user: User; children: ReactNode }) {
   const client = useQueryClient();
-  const section = useLocation().pathname.split("/")[1];
+  const { pathname } = useLocation();
+  const section = pathname.split("/")[1];
+  useTitle(
+    pathname.startsWith("/biblioteca/")
+      ? "Documento"
+      : (LINKS.find((l) => l.to === `/${section}`)?.label ?? "Início"),
+  );
   // seção nova começa do topo; ao voltar, o navegador recupera onde a pessoa estava
   const back = useNavigationType() === "POP";
   const shown = useRef(section);
