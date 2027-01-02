@@ -1,0 +1,168 @@
+/* As cenas da apresentação. O estado sem movimento é o padrão: tudo no lugar e legível.
+   Quem aceita movimento ganha a cena presa, que a rolagem conduz (useParallax). */
+
+/* sublinhado à mão, que se desenha */
+.squiggle {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 420ms var(--ease-out);
+}
+:focus-visible > .squiggle {
+  clip-path: inset(0);
+}
+@media (hover: hover) and (pointer: fine) {
+  :hover > .squiggle {
+    clip-path: inset(0);
+  }
+}
+
+/* arco de cartazes que passa por trás da pergunta */
+.arc {
+  --far: 1700px;
+  position: absolute;
+}
+.arc > * {
+  position: absolute;
+  width: 11rem;
+  height: 14rem;
+  margin-left: -5.5rem;
+  transform-origin: 50% calc(var(--far) * -1);
+  rotate: calc((5.5 - var(--i)) * 7.2deg);
+}
+/* carrossel: doze cartazes na mesma roda, cada um uma vaga à frente do outro. Quem sai pela
+   esquerda volta pela direita fora da tela, então a volta não tem emenda */
+@keyframes arc-go {
+  from {
+    rotate: -43.2deg;
+  }
+  to {
+    rotate: 43.2deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arc > * {
+    animation: arc-go 72s linear infinite;
+    animation-delay: calc((var(--i) - 11.5) * 6s);
+  }
+  .arc[data-paused] > * {
+    animation-play-state: paused;
+  }
+}
+@media (min-width: 1536px) {
+  .arc {
+    --far: 2400px;
+  }
+  .arc > * {
+    width: 14rem;
+    height: 18rem;
+    margin-left: -7rem;
+  }
+}
+@media (max-width: 1023px) {
+  .arc {
+    --far: 900px;
+  }
+  .arc > * {
+    width: 7rem;
+    height: 9rem;
+    margin-left: -3.5rem;
+  }
+}
+
+/* título que surge letra a letra: o mesmo espaçamento antes, durante e depois */
+.letters {
+  font-kerning: none;
+  text-rendering: optimizeSpeed;
+  text-wrap: wrap;
+}
+
+/* régua de páginas: dez riscos entre um número e outro */
+.ruler::before {
+  content: "";
+  position: absolute;
+  inset: 1.5rem auto 1.5rem 0;
+  width: 0.5rem;
+  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.55) 0 1px, transparent 1px calc(100% / 55));
+}
+
+/* prisma */
+.prism {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.prism > li {
+  aspect-ratio: 3 / 4;
+  border-radius: 1.25rem;
+}
+@media (min-width: 768px) {
+  .prism {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* cartazes que vêm do fundo */
+.flight {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.flight > li {
+  aspect-ratio: 3 / 4;
+  border-radius: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .flight {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-turn {
+    height: 320svh;
+  }
+  .scene-flight {
+    height: 520svh;
+  }
+  .scene-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+  .prism-stage {
+    --w: min(17rem, 47vw);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--w);
+    margin: calc(var(--w) * -0.667) 0 0 calc(var(--w) * -0.5);
+    perspective: 1500px;
+  }
+  .prism {
+    display: block;
+    width: var(--w);
+    height: calc(var(--w) * 1.333);
+    transform-style: preserve-3d;
+  }
+  .prism > li {
+    position: absolute;
+    inset: 0;
+    border-radius: 0.5rem;
+    backface-visibility: hidden;
+    transform: rotateY(calc(var(--i) * 90deg)) translateZ(calc(var(--w) / 2));
+  }
+  .flight {
+    position: absolute;
+    inset: 0;
+    display: block;
+    perspective: 1000px;
+  }
+  .flight > li {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(20rem, 66vw);
+    margin: calc(min(20rem, 66vw) * -0.667) 0 0 calc(min(20rem, 66vw) * -0.5);
+  }
+}

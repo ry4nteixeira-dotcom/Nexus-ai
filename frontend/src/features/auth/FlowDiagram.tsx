@@ -29,7 +29,7 @@ export function FlowDiagram() {
               y="4"
               width={WIDTH - 2}
               height="40"
-              rx="4"
+              rx="20"
               fill={focal ? "var(--mark)" : "none"}
               stroke={focal ? "var(--mark)" : "var(--line)"}
             />

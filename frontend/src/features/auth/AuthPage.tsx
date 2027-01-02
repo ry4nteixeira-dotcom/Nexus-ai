@@ -52,15 +52,15 @@ export function AuthPage({ mode, awake = true, ready }: Props) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col md:grid md:grid-cols-[1.2fr_1fr]">
-      <header className="night flex flex-col bg-[radial-gradient(80%_60%_at_75%_60%,#3a2bb0_0%,var(--canvas)_75%)] px-5 py-6 md:gap-6 md:overflow-clip md:px-14 md:py-10">
+    <div className="flex min-h-dvh flex-col p-3 md:grid md:grid-cols-[1.2fr_1fr] md:p-4">
+      <header className="cobalt flex flex-col rounded-2xl bg-canvas px-5 pt-5 pb-8 md:gap-6 md:overflow-clip md:rounded-3xl md:px-12 md:py-10">
         <div>
           <Link to="/" className="-m-1.5 inline-block p-1.5">
             <Wordmark className="text-xl" />
           </Link>
           <Layer pointer={pointer} depth={-18}>
-            <p className="rise mt-6 max-w-xl text-3xl leading-tight font-extrabold tracking-[-0.03em] text-balance md:mt-10 md:text-5xl">
-              Pergunte aos seus documentos e confira a página.
+            <p className="rise display mt-8 max-w-xl text-[2.6rem] text-balance md:mt-10 md:text-6xl">
+              Pergunte aos seus documentos e confira a página
             </p>
           </Layer>
         </div>
@@ -71,10 +71,10 @@ export function AuthPage({ mode, awake = true, ready }: Props) {
           </Layer>
         </div>
       </header>
-      <main className="flex-1 bg-surface px-5 py-8 md:flex md:flex-col md:items-center md:justify-center md:px-12">
+      <main className="flex-1 px-3 py-10 md:flex md:flex-col md:items-center md:justify-center md:px-12">
         <div className="rise w-full max-w-sm">
         <form onSubmit={onSubmit} className="space-y-4">
-          <h1 className="text-3xl font-bold tracking-tight">{register ? "Criar conta" : "Entrar"}</h1>
+          <h1 className="display mb-7 text-5xl">{register ? "Criar conta" : "Entrar"}</h1>
           {register && (
             <Field
               label="Nome"
@@ -105,7 +105,7 @@ export function AuthPage({ mode, awake = true, ready }: Props) {
             onChange={set("password")}
           />
           <Alert>{submit.error && errorText(submit.error)}</Alert>
-          <Button type="submit" className="w-full" disabled={submit.isPending}>
+          <Button type="submit" className="min-h-12! w-full" disabled={submit.isPending}>
             {waking ? "Conectando ao servidor…" : register ? "Criar conta" : "Entrar"}
           </Button>
           <p role="status" className="text-sm text-muted empty:hidden">

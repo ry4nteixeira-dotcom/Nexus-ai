@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-/** A pergunta, do lado de quem perguntou. */
+/** A pergunta abre a resposta como um título abre uma página. */
 export const bubble =
-  "ml-auto w-fit max-w-[46ch] rounded-xl rounded-br-sm bg-tint px-5 py-3 text-xl leading-snug font-semibold text-ink wrap-anywhere";
+  "display max-w-[24ch] text-3xl text-balance text-ink wrap-anywhere md:text-[2.6rem]";
 
 /** A pergunta enviada e, no lugar da resposta, uma folha sendo lida. */
 export function Waiting({ question }: { question: string | undefined }) {
@@ -14,7 +14,7 @@ export function Waiting({ question }: { question: string | undefined }) {
   return (
     <div role="status">
       <p className={`rise-fast ${bubble}`}>{question}</p>
-      <div className="rise-fast mt-5 max-w-[65ch] rounded-xl rounded-tl-sm border border-line bg-surface p-5 [animation-delay:90ms] md:p-6">
+      <div className="rise-fast mt-6 max-w-[65ch] card rounded-2xl p-6 [animation-delay:90ms] md:p-7">
         <p className="text-sm text-muted">
           {long ? "Ainda procurando nos seus documentos…" : "Procurando nos seus documentos…"}
         </p>

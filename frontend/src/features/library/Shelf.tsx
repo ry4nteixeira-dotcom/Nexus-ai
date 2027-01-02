@@ -44,5 +44,5 @@ export function Shelf(props: Props) {
     };
   }, []);
 
-  return <div ref={host} aria-hidden className="absolute inset-0 touch-pan-y select-none mask-[linear-gradient(transparent,black_2rem)]" />;
+  return <div ref={host} aria-hidden className="absolute inset-0 touch-pan-y select-none" />;
 }

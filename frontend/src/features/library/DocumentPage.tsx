@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ChevronLeft } from "lucide-react";
+import { Cover } from "../../components/Poster";
 import { Alert, Block, Button, buttonClass, ConfirmButton, FileName, Loading, PageTitle, Problem } from "../../components/ui";
 import { api, errorText } from "../../lib/api/client";
 import type { Document, DocumentDetail, Page, User } from "../../lib/api/types";
@@ -79,8 +80,13 @@ export function DocumentPage({ user }: { user: User }) {
   ];
 
   return (
-    <div className="max-w-3xl space-y-2">
+    <div>
       {back}
+      <div className="mt-4 grid gap-8 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-12 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-16">
+      <div className="max-md:w-36 md:pt-3">
+        <Cover document={d} className="rise aspect-3/4 -rotate-3 rounded-2xl shadow-float" />
+      </div>
+      <div className="min-w-0 space-y-2">
       <div className="wrap-anywhere">
         <PageTitle>
           <FileName>{d.filename}</FileName>
@@ -138,14 +144,16 @@ export function DocumentPage({ user }: { user: User }) {
           (retry.error && errorText(retry.error)) ||
           (remove.error && errorText(remove.error))}
       </Alert>
-      <dl className="stagger mt-6! divide-y divide-line border-y border-line">
+      <dl className="stagger card mt-8! divide-y divide-line rounded-2xl px-5 md:px-6">
         {facts.map(([name, value]) => (
-          <div key={name} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-3">
+          <div key={name} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-4">
             <dt className="text-muted">{name}</dt>
             <dd className="font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
+      </div>
+      </div>
     </div>
   );
 }

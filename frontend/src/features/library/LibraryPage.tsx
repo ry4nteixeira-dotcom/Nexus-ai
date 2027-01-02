@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileText, FileUp, Search } from "lucide-react";
+import { FileUp, Search } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -17,6 +17,7 @@ import {
 import { api, errorText } from "../../lib/api/client";
 import type { Dashboard, Document, Page, User } from "../../lib/api/types";
 import { formatSize, formatWhen, plural, quotaReset } from "../../lib/format";
+import { Cover } from "../../components/Poster";
 import { Shelf } from "./Shelf";
 import { failureText, isPending } from "./status";
 import { StatusBadge } from "./StatusBadge";
@@ -137,7 +138,7 @@ export function LibraryPage({ user }: { user: User }) {
   return (
     <div
       {...dropZone}
-      className={`min-h-[60dvh] space-y-6 rounded-xl outline-offset-8 ${over ? "outline-2 outline-accent outline-dashed" : ""}`}
+      className={`min-h-[60dvh] space-y-6 rounded-2xl outline-offset-8 ${over ? "outline-2 outline-accent outline-dashed" : ""}`}
     >
       {/* um campo só, sempre montado: trocar de lugar durante a escolha perderia o arquivo */}
       {canSend && (
@@ -156,15 +157,15 @@ export function LibraryPage({ user }: { user: User }) {
         className={
           empty
             ? ""
-            : "night relative overflow-hidden rounded-xl bg-canvas md:grid md:h-64 md:grid-cols-[19rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
+            : "relative md:grid md:h-80 md:grid-cols-[18rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
         }
       >
-        <div className={empty ? "" : "flex flex-col items-start p-5 md:p-7"}>
+        <div className={empty ? "" : "flex flex-col items-start md:pb-6"}>
           <PageTitle>Biblioteca</PageTitle>
-          <p className="mt-1 text-muted">
+          <p className="mt-3 text-muted">
             {over ? "Solte o PDF para enviar." : "Seus PDFs são privados. Só a sua conta consegue abri-los."}
           </p>
-          {canSend && !empty && <div className="mt-4 md:mt-auto">{picker}</div>}
+          {canSend && !empty && <div className="mt-5 md:mt-7">{picker}</div>}
         </div>
         {/* no celular a estante empurrava a lista, e a lista já faz tudo */}
         {!empty && wide && (
@@ -205,7 +206,7 @@ export function LibraryPage({ user }: { user: User }) {
             // depois de permitido o envio já começou: não há o que desfazer aqui
             reversible={asked.decision === "deny"}
             width={400}
-            folderColor="#8b7bff"
+            folderColor="#5f74ff"
             surfaceColor="var(--surface)"
             color="var(--ink)"
           />
@@ -213,8 +214,8 @@ export function LibraryPage({ user }: { user: User }) {
       )}
 
       {empty ? (
-        <div className="flex flex-col items-start gap-4 rounded-xl border-2 border-dashed border-accent/35 bg-surface p-6 md:p-12">
-          <p className="text-xl font-semibold tracking-tight">Sua biblioteca está vazia</p>
+        <div className="flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed border-accent/35 bg-surface p-7 md:p-14">
+          <p className="display text-3xl md:text-4xl">Sua biblioteca está vazia</p>
           {canSend && (
             <>
               <p>Arraste um PDF até aqui ou escolha um arquivo para começar.</p>
@@ -226,23 +227,23 @@ export function LibraryPage({ user }: { user: User }) {
       ) : (
         <>
           <div className="relative max-w-md">
-            <Search size={16} aria-hidden className="absolute top-3.5 left-3 text-muted" />
+            <Search size={16} aria-hidden className="absolute top-4 left-4.5 text-muted" />
             <input
               type="search"
               aria-label="Procurar um documento"
               placeholder="Procurar um documento"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-control bg-surface pr-3 pl-9 placeholder:text-muted"
+              className="min-h-12 w-full rounded-full border border-control bg-surface pr-4 pl-11 transition-[border-color,box-shadow] duration-150 outline-none! placeholder:text-muted hover:border-ink focus:border-accent focus:ring-3 focus:ring-accent/20"
             />
           </div>
 
           {list.isLoading && (
             <Loading>
-              <div className="divide-y divide-line rounded-xl border border-line bg-surface">
+              <div className="card divide-y divide-line rounded-2xl">
                 {["w-1/2", "w-2/5", "w-3/5", "w-1/3"].map((width) => (
-                  <div key={width} className="flex h-29 items-center gap-3 px-5 md:h-18">
-                    <Block className="size-10 shrink-0 rounded-xl" />
+                  <div key={width} className="flex h-29 items-center gap-4 px-5 md:h-24">
+                    <Block className="h-16 w-12 shrink-0" />
                     <Block className={`h-4 ${width}`} />
                   </div>
                 ))}
@@ -253,7 +254,7 @@ export function LibraryPage({ user }: { user: User }) {
             <p className="text-muted">Nenhum documento com esse nome.</p>
           )}
           {items.length > 0 && (
-            <ul className="stagger divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+            <ul className="stagger card divide-y divide-line overflow-hidden rounded-2xl">
               {items.map((d, index) => (
                 <motion.li
                   key={d.id}
@@ -266,35 +267,34 @@ export function LibraryPage({ user }: { user: User }) {
                   onPointerLeave={(e) => e.pointerType === "mouse" && setFocus(null)}
                   onFocus={() => setFocus(d.id)}
                   onBlur={() => setFocus(null)}
-                  className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 px-5 py-4 bg-surface transition-colors duration-150 data-[lit=true]:bg-sunken has-[a:active]:bg-tint/60 md:grid-cols-[minmax(0,1fr)_12rem_11rem_7rem]"
+                  className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 px-5 py-4 bg-surface transition-colors duration-150 data-[lit=true]:bg-sunken has-[a:active]:bg-tint/60 xl:grid-cols-[minmax(0,1fr)_12rem_11rem_7rem]"
                 >
-                  <div className="max-md:col-span-2">
+                  <div className="max-xl:col-span-2">
                     <Link
                       to={`/biblioteca/${d.id}`}
                       // a linha inteira abre o documento
-                      className="flex items-center gap-3 font-semibold wrap-anywhere -outline-offset-2 after:absolute after:inset-0"
+                      className={`flex gap-4 font-semibold wrap-anywhere -outline-offset-2 after:absolute after:inset-0 ${d.status === "failed" ? "items-start" : "items-start xl:items-center"}`}
                     >
-                      <span
-                        aria-hidden
-                        className="grid size-10 shrink-0 place-items-center rounded-xl bg-tint text-accent transition-[rotate,scale] duration-200 ease-out group-data-[lit=true]:-rotate-6 group-data-[lit=true]:scale-110 motion-reduce:rotate-0! motion-reduce:scale-100!"
-                      >
-                        <FileText size={18} />
-                      </span>
+                      <Cover
+                        document={d}
+                        mini
+                        className={`h-16 w-12 shrink-0 rounded-md shadow-lift transition-[rotate,scale] duration-200 ease-out group-data-[lit=true]:-rotate-6 group-data-[lit=true]:scale-110 motion-reduce:rotate-0! motion-reduce:scale-100! ${d.status === "failed" ? "-mb-10" : "max-xl:-mb-10"}`}
+                      />
                       <span title={d.filename} className="line-clamp-3">
                         <FileName>{d.filename}</FileName>
                       </span>
                     </Link>
                     {d.status === "failed" && (
-                      <p className="mt-1 pl-13 text-sm text-bad">{failureText(d)}</p>
+                      <p className="mt-1 pl-16 text-sm text-bad">{failureText(d)}</p>
                     )}
                   </div>
-                  <p className="text-sm text-muted max-md:col-start-1 max-md:pl-13">
+                  <p className="text-sm text-muted max-xl:col-start-1 max-xl:pl-16">
                     {plural(d.page_count, "página", "páginas")}, {formatSize(d.size_bytes)}
                   </p>
-                  <p className="text-sm text-muted first-letter:uppercase max-md:col-start-1 max-md:pl-13">
+                  <p className="text-sm text-muted first-letter:uppercase max-xl:col-start-1 max-xl:pl-16">
                     {formatWhen(d.created_at)}
                   </p>
-                  <span className="max-md:col-start-2 max-md:row-span-2 max-md:row-start-2 md:text-right">
+                  <span className="max-xl:col-start-2 max-xl:row-span-2 max-xl:row-start-2 xl:text-right">
                     <StatusBadge status={d.status} />
                   </span>
                 </motion.li>

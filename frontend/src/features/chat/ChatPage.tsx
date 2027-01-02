@@ -22,7 +22,7 @@ function ConversationList({ items, current }: { items: Conversation[]; current?:
   }
   return [...groups].map(([when, group]) => (
     <section key={when} aria-label={when} className="not-first:mt-5">
-      <h2 className="px-3 pb-1 text-xs text-muted">{when}</h2>
+      <h2 className="px-4 pb-1 text-xs text-muted">{when}</h2>
       <ul className="space-y-0.5">
         {group.map((c) => (
           <li key={c.id}>
@@ -30,7 +30,7 @@ function ConversationList({ items, current }: { items: Conversation[]; current?:
               to={`/chat/${c.id}`}
               aria-current={c.id === current ? "page" : undefined}
               title={c.title}
-              className="flex min-h-11 items-center rounded-xl px-3 text-sm text-muted transition-colors duration-150 hover:bg-tint/50 hover:text-ink aria-[current=page]:bg-tint aria-[current=page]:font-semibold aria-[current=page]:text-ink lg:min-h-10"
+              className="flex min-h-11 items-center rounded-full px-4 text-sm text-muted transition-colors duration-150 hover:bg-tint/50 hover:text-ink aria-[current=page]:bg-tint aria-[current=page]:font-semibold aria-[current=page]:text-ink lg:min-h-10"
             >
               <span className="truncate">{c.title}</span>
             </Link>
@@ -174,7 +174,7 @@ export function ChatPage({ user }: { user?: User }) {
         {!talking && (
           <div className="mx-auto mt-auto w-full max-w-2xl text-center">
             <PageTitle>O que você quer conferir?</PageTitle>
-            <p className="mx-auto mt-2 max-w-md text-muted">
+            <p className="mx-auto mt-3 max-w-md text-muted">
               {/* no celular só cabe o que ensina a usar as folhas */}
               <span className={documents.isLoading || ready.length > 1 ? "max-md:hidden" : ""}>
                 A resposta vem com o trecho e a página de onde saiu.{" "}
@@ -193,8 +193,8 @@ export function ChatPage({ user }: { user?: User }) {
           {conversation.isLoading && (
             <Loading>
               <div className="xl:pr-82">
-                <Block className="ml-auto h-12 w-3/5 rounded-xl" />
-                <div className="mt-5 max-w-[65ch] space-y-4 rounded-xl border border-line bg-surface p-6">
+                <Block className="h-12 w-3/5" />
+                <div className="mt-5 max-w-[65ch] card space-y-4 rounded-2xl p-7">
                   <Block className="h-4" />
                   <Block className="h-4 w-11/12" />
                   <Block className="h-4 w-3/5" />
@@ -216,7 +216,7 @@ export function ChatPage({ user }: { user?: User }) {
               <div
                 key={m.id}
                 ref={index === lastQuestion && !pending ? latest : undefined}
-                className="mb-5 scroll-mt-20 not-first:mt-12 lg:scroll-mt-10 xl:pr-82"
+                className="mb-6 scroll-mt-20 not-first:mt-16 lg:scroll-mt-10 xl:pr-82"
               >
                 <h2 className={bubble}>{m.content}</h2>
               </div>
@@ -230,7 +230,7 @@ export function ChatPage({ user }: { user?: User }) {
             ),
           )}
           {pending && (
-            <div ref={latest} className="scroll-mt-20 pb-8 not-first:mt-12 lg:scroll-mt-10 xl:pr-82">
+            <div ref={latest} className="scroll-mt-20 pb-8 not-first:mt-16 lg:scroll-mt-10 xl:pr-82">
               <Waiting question={send.variables} />
             </div>
           )}
@@ -256,7 +256,7 @@ export function ChatPage({ user }: { user?: User }) {
             transition={{ type: "spring", bounce: 0, duration: 0.45 }}
             className={
               talking
-                ? "sticky bottom-16 z-10 -mx-4 mt-auto bg-canvas px-4 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-linear-to-t before:from-canvas before:to-transparent md:-mx-2 md:px-2 lg:bottom-0 xl:mr-80 xl:pb-4"
+                ? "sticky bottom-[5.25rem] z-10 -mx-4 mt-auto bg-canvas px-4 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-linear-to-t before:from-canvas before:to-transparent md:-mx-2 md:px-2 lg:bottom-0 xl:mr-80 xl:pb-4"
                 : // no celular ocupa a mesma largura que no pé da tela: desliza só para baixo
                   "relative z-10 -mx-4 mb-auto px-4 md:mx-auto md:w-full md:max-w-2xl md:px-0"
             }
@@ -268,7 +268,7 @@ export function ChatPage({ user }: { user?: User }) {
               <p>Confira sempre a página citada.</p>
               {id && !user?.is_demo && (
                 <ConfirmButton
-                  className="border-transparent! bg-transparent! px-2! text-muted! hover:text-bad!"
+                  className="bg-transparent! shadow-none! px-2! text-muted! hover:text-bad!"
                   aria-label="Excluir conversa"
                   disabled={remove.isPending}
                   title="Excluir esta conversa?"

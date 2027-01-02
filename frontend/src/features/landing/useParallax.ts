@@ -1,13 +1,53 @@
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import type { RefObject } from "react";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
+
+/** Parte do caminho (0 a 1) em que ele passa mais perto de um ponto do desenho. */
+function nearest(path: SVGPathElement, x: number, y: number) {
+  const total = path.getTotalLength();
+  let best = 0;
+  let gap = Infinity;
+  for (let i = 0; i <= 400; i++) {
+    const p = path.getPointAtLength((i / 400) * total);
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < gap) [gap, best] = [d, i / 400];
+  }
+  return best;
+}
+
+/**
+ * Quanto do caminho desenhar para a ponta ficar na altura lida (0 a 1, de cima a baixo).
+ * Nas voltas o caminho sobe; a média das alturas vizinhas espalha esse trecho, sem saltos.
+ */
+function pathByHeight(path: SVGPathElement) {
+  const N = 240;
+  const total = path.getTotalLength();
+  const height = path.ownerSVGElement!.viewBox.baseVal.height;
+  const first: number[] = [];
+  for (let i = 0, at = 0; i <= N; i++) {
+    while (at < 1 && path.getPointAtLength(at * total).y < (i / N) * height) at += 1 / 1200;
+    first.push(Math.min(at, 1));
+  }
+  const span = 20;
+  const smooth = first.map((_, i) => {
+    const reach = Math.min(span, i, N - i);
+    const near = first.slice(i - reach, i + reach + 1);
+    return near.reduce((sum, v) => sum + v, 0) / near.length;
+  });
+  return (y: number) => {
+    const at = gsap.utils.clamp(0, N, y * N);
+    const low = Math.floor(at);
+    return gsap.utils.interpolate(smooth[low], smooth[Math.min(low + 1, N)], at - low);
+  };
+}
 
 /**
  * data-drift="px": distância extra percorrida enquanto a seção atravessa a tela.
- * data-depth="px": deslocamento com o mouse.
+ * As cenas presas usam "position: sticky" (landing.css): a rolagem nativa conduz a linha do tempo.
  * Sem movimento (reduzido ou sem suporte), a página fica no estado final, legível.
  */
 export function useParallax(root: RefObject<HTMLElement | null>) {
@@ -19,150 +59,145 @@ export function useParallax(root: RefObject<HTMLElement | null>) {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const wide = window.innerWidth >= 1024;
-        const scale = wide ? 1 : 0.9;
-
-        gsap.to("[data-hero-copy]", {
-          y: 110 * scale,
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "+=560", scrub: 0.8 },
+        const scrub = (trigger: string, more = {}) => ({
+          trigger,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+          ...more,
         });
-        gsap.fromTo(
-          "[data-hero-window]",
-          { rotateX: wide ? 14 : 7, scale: 0.96, transformOrigin: "50% 0%" },
-          {
-            rotateX: 0,
-            scale: 1,
-            ease: "none",
-            scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "+=560", scrub: 1 },
-          },
+
+        // abertura: o arco gira até o lugar, o título sobe; depois a rolagem segue girando o arco
+        gsap.from("[data-hero-copy] > *", { opacity: 0, y: 44, duration: 0.9, ease: "power3.out" });
+        gsap.from("[data-hero-foot] > *", { opacity: 0, y: 28, duration: 0.8, delay: 0.25, stagger: 0.1, ease: "power3.out" });
+        gsap.from("[data-arc] > *", { opacity: 0, duration: 0.6, stagger: 0.05, ease: "none" });
+        // o centro da roda é o mesmo do desenho (landing.css)
+        const far = getComputedStyle(all("[data-arc]")[0]).getPropertyValue("--far").trim();
+        gsap
+          .timeline({ scrollTrigger: scrub("[data-hero]", { end: "bottom top", scrub: 1 }) })
+          .fromTo("[data-arc]", { rotation: 0 }, { rotation: 8, ease: "none", transformOrigin: `0px -${far}` });
+        gsap.from("[data-arc]", { x: wide ? 420 : 200, duration: 1.5, ease: "power3.out" });
+
+        // prisma: um quarto de volta por face, com o letreiro passando por trás
+        const turn = gsap.timeline({ scrollTrigger: scrub("[data-turn]") });
+        turn.fromTo("[data-prism]", { rotationY: 42 }, { rotationY: -312, ease: "none", duration: 1 }, 0);
+        turn.fromTo(
+          "[data-marquee]",
+          { x: () => window.innerWidth * 0.35 },
+          { x: () => -(all("[data-marquee]")[0].offsetWidth - window.innerWidth * 0.8), ease: "none", duration: 1 },
+          0,
         );
 
-        gsap.fromTo(
-          all("[data-word]"),
-          { opacity: 0.55 },
-          {
-            opacity: 1,
+        // do claro ao escuro: faixas fecham de baixo para cima, como linhas de texto riscadas
+        const dusk = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: "[data-flight]", start: "top bottom", end: "top 25%", scrub: 0.5 },
+        });
+        dusk.from("[data-strip]", { scaleX: 0, duration: 0.5, stagger: { each: 0.07, from: "end" } }, 0);
+        all("[data-dash]").forEach((dash, i) => {
+          const ends = [-dash.offsetWidth * 1.1, window.innerWidth * 1.1];
+          dusk.fromTo(dash, { x: ends[i % 2] }, { x: ends[1 - (i % 2)], duration: 0.9 }, 0.1);
+        });
+
+        // mergulho: os cartazes vêm do fundo e passam pela câmera; por último chega a página com a prova
+        const cards = all("[data-fly]");
+        const at = wide
+          ? [[-400, -30], [420, -70], [-380, 80], [400, 50]]
+          : [[-90, -110], [95, -40], [-90, 80], [90, 110]];
+        const fly = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: scrub("[data-flight]", { scrub: 1 }) });
+        gsap.set(cards, { x: (i) => at[i][0], y: (i) => at[i][1], z: -1700, opacity: 0, rotationY: (i) => (i % 2 ? -14 : 14) });
+        gsap.set("[data-proof]", { opacity: 0, scale: 0.4 });
+        gsap.set("[data-sweep]", { scaleX: 0 });
+        gsap.set("[data-reply]", { opacity: 0, y: 40 });
+        fly.to("[data-flight-title]", { scale: 0.72, opacity: 0, duration: 0.8 }, 0.3);
+        cards.forEach((card, i) => {
+          const from = 0.95 + i * 0.8;
+          fly.to(card, { z: 740, rotationY: 0, duration: 2.6 }, from);
+          fly.to(card, { opacity: 1, duration: 0.5 }, from);
+          fly.to(card, { opacity: 0, duration: 0.22 }, from + 2.38);
+        });
+        fly.to("[data-proof]", { opacity: 1, duration: 0.5 }, 5.3);
+        fly.to("[data-proof]", { scale: wide ? 1.15 : 1, duration: 1.3, ease: "power2.out" }, 5.3);
+        fly.to("[data-sweep]", { scaleX: 1, duration: 0.35, stagger: 0.3 }, 6.5);
+        fly.to("[data-reply]", { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 7.4);
+        // a régua folheia e para, amarela, na página que responde
+        const number = all("[data-page-number]")[0];
+        const page = { at: 1 };
+        fly.to("[data-page]", { y: () => all("[data-ruler]")[0].offsetHeight, duration: 5 }, 0.95);
+        fly.to(page, { at: 12, duration: 5, onUpdate: () => void (number.textContent = `${Math.round(page.at)}`) }, 0.95);
+        fly.to("[data-page]", { backgroundColor: "#ffe45c", duration: 0.25 }, 5.95);
+        fly.fromTo("[data-depths]", { yPercent: 12 }, { yPercent: -38, duration: 8.1 }, 0);
+        fly.to({}, { duration: 0.8 });
+
+        // a ponta do caminho acompanha a leitura: desce com a rolagem, para com ela e volta com ela
+        const journey = all("[data-journey]")[0];
+        const path = gsap.utils.toArray<SVGPathElement>("[data-track]", root.current).find((p) => p.getBoundingClientRect().width);
+        if (path) {
+          const reach = pathByHeight(path);
+          const nodes = all("[data-node]");
+          const passed = nodes.map((node) => {
+            const box = path.ownerSVGElement!.getBoundingClientRect();
+            const dot = node.getBoundingClientRect();
+            const scale = path.ownerSVGElement!.viewBox.baseVal.height / box.height;
+            return nearest(path, (dot.left + dot.width / 2 - box.left) * scale, (dot.top + dot.height / 2 - box.top) * scale);
+          });
+          const tip = { y: 0 };
+          const draw = () => {
+            const done = reach(tip.y);
+            path.style.strokeDashoffset = `${1 - done}`;
+            nodes.forEach((node, i) => node.toggleAttribute("data-ahead", done < passed[i]));
+          };
+          draw();
+          gsap.to(tip, {
+            y: 1,
             ease: "none",
-            stagger: 0.4,
-            scrollTrigger: { trigger: "[data-manifesto]", start: "top 82%", end: "bottom 45%", scrub: 0.8 },
-          },
-        );
+            onUpdate: draw,
+            scrollTrigger: { trigger: journey, start: "top 62%", end: "bottom 50%", scrub: 0.25 },
+          });
+        }
+
         gsap.fromTo(
           "[data-close]",
-          { yPercent: 45 },
-          {
-            yPercent: 0,
-            ease: "none",
-            scrollTrigger: { trigger: "[data-close]", start: "top bottom", end: "max", scrub: 1 },
-          },
+          { yPercent: 40 },
+          { yPercent: 0, ease: "none", scrollTrigger: { trigger: "[data-close]", start: "top bottom", end: "max", scrub: 1 } },
         );
-
         all("[data-drift]").forEach((el) => {
-          const by = Number(el.dataset.drift) * scale * 0.55;
+          const by = Number(el.dataset.drift) * 0.55;
           gsap.fromTo(
             el,
             { y: by },
             {
               y: by * -0.5,
               ease: "none",
-              scrollTrigger: {
-                trigger: el.closest("[data-scene]"),
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1.2,
-              },
+              scrollTrigger: { trigger: el.closest("[data-scene]"), start: "top bottom", end: "bottom top", scrub: 1.2 },
             },
           );
         });
-      });
-
-      // entradas: o topo chega em sequência; o resto, quando alcança a tela, uma vez só
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-hero-copy] > *", { opacity: 0, y: 36, duration: 0.8, ease: "power3.out", stagger: 0.12 });
-        gsap.from("[data-hero-window]", { opacity: 0, y: 70, duration: 1, delay: 0.35, ease: "power3.out" });
+        // o convite final surge letra a letra, fora de ordem; no fim volta a ser texto comum
+        all("[data-letters]").forEach((el) => {
+          const split = SplitText.create(el, { type: "words,chars", aria: "auto" });
+          gsap.from(split.chars, {
+            opacity: 0,
+            yPercent: 18,
+            color: "#2338e6",
+            duration: 0.35,
+            ease: "power2.out",
+            stagger: { amount: 0.7, from: "random" },
+            onComplete: () => split.revert(),
+            scrollTrigger: { trigger: el, start: "top 82%", once: true },
+          });
+        });
         all("[data-reveal]").forEach((el) => {
           gsap.from(el, {
             opacity: 0,
-            y: 48,
-            scale: 0.96,
+            y: 40,
             duration: 0.8,
             ease: "power3.out",
-            clearProps: "opacity",
+            clearProps: "opacity,transform",
             scrollTrigger: { trigger: el, start: "top 88%", once: true },
           });
         });
-      });
-
-      // sem a cena presa (telas menores), os passos entram um a um e a marca varre com a rolagem
-      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
-        all("[data-step]").forEach((el) => {
-          gsap.from(el, {
-            opacity: 0,
-            x: -32,
-            duration: 0.6,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 88%", once: true },
-          });
-        });
-        const scrub = { trigger: "[data-sheet]", start: "top 75%", end: "center 45%", scrub: 0.8 };
-        gsap.fromTo("[data-sweep]", { scaleX: 0 }, { scaleX: 1, stagger: 0.25, ease: "none", scrollTrigger: scrub });
-        gsap.from("[data-reply]", {
-          opacity: 0,
-          y: 60,
-          duration: 0.7,
-          ease: "power3.out",
-          scrollTrigger: { trigger: "[data-reply]", start: "top 90%", once: true },
-        });
-      });
-
-      // a página se abre em profundidade enquanto a seção fica presa
-      mm.add("(min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)", () => {
-        const sheets = all("[data-sheet]");
-        const steps = all("[data-step]");
-        const tl = gsap.timeline({
-          defaults: { ease: "sine.inOut", duration: 1 },
-          scrollTrigger: { trigger: "[data-journey]", start: "top top", end: "+=3000", pin: true, scrub: 1.2 },
-        });
-        gsap.set(steps.slice(1), { opacity: 0.75 });
-        gsap.set("[data-sweep]", { scaleX: 0 });
-        gsap.set("[data-reply]", { opacity: 0, y: 48, z: 280 });
-        gsap.set(sheets, { x: 0, y: 0, z: (i) => -i * 14, rotateY: -14, rotateX: 6 });
-        const step = (i: number, at: number) => {
-          tl.to(steps[i - 1], { opacity: 0.75, duration: 0.3 }, at);
-          tl.to(steps[i], { opacity: 1, duration: 0.3 }, at);
-        };
-        tl.to(sheets, {
-          x: (i) => [0, 215, -205, 165, -180][i],
-          y: (i) => [0, -130, -90, 145, 130][i],
-          z: (i) => [40, -260, -420, -180, -340][i],
-          rotateY: (i) => [-6, -18, 16, -14, 18][i],
-        }, 0.3);
-        step(1, 0.7);
-        tl.to(sheets.slice(1), { opacity: 0.25, z: "-=220" }, 1.7);
-        tl.to(sheets[0], { z: 190, rotateY: 0, rotateX: 0 }, 1.7);
-        step(2, 1.9);
-        tl.to("[data-sweep]", { scaleX: 1, stagger: 0.25, duration: 0.5, ease: "none" }, 2.6);
-        step(3, 3.1);
-        tl.to("[data-reply]", { opacity: 1, y: 0, z: 300, duration: 0.8 }, 3.2);
-        tl.to({}, { duration: 0.6 });
-      });
-
-      mm.add("(hover: hover) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-        const layers = all("[data-depth]").map((el) => ({
-          by: Number(el.dataset.depth),
-          x: gsap.quickTo(el, "x", { duration: 1.6, ease: "power2.out" }),
-          turn: gsap.quickTo(el, "rotateY", { duration: 1.8, ease: "power2.out" }),
-        }));
-        const move = (e: PointerEvent) => {
-          const at = (e.clientX / window.innerWidth) * 2 - 1;
-          layers.forEach(({ by, x, turn }) => {
-            x(at * by * 0.6);
-            turn(at * by * 0.04);
-          });
-        };
-        window.addEventListener("pointermove", move, { passive: true });
-        return () => window.removeEventListener("pointermove", move);
       });
 
       // a fonte muda a altura do texto e, com ela, onde cada cena começa

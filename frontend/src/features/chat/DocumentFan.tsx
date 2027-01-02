@@ -1,9 +1,11 @@
 import { Check } from "lucide-react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import type { CSSProperties, PointerEvent } from "react";
-import { FileName, Lines } from "../../components/ui";
+import { Poster } from "../../components/Poster";
+import { FileName } from "../../components/ui";
 import type { Document } from "../../lib/api/types";
 import { plural } from "../../lib/format";
+import { coverOf, coverTitle } from "../library/cover";
 
 export const SHOWN = 3;
 const calm = { stiffness: 120, damping: 22 };
@@ -38,7 +40,7 @@ export function DocumentFan({ documents, chosen, onChange }: Props) {
         x.set(0);
         y.set(0);
       }}
-      className="h-38 perspective-[900px] md:h-42"
+      className="-mx-4 h-38 overflow-x-clip perspective-[900px] md:h-42"
     >
       <motion.div
         style={{ rotateX, rotateY }}
@@ -62,16 +64,17 @@ export function DocumentFan({ documents, chosen, onChange }: Props) {
                   animationDelay: `${80 + index * 60}ms`,
                 } as CSSProperties
               }
-              className="sheet rise relative -mx-3 h-40 w-32 shrink-0 rounded-xl border border-line bg-surface p-3 text-left shadow-float aria-pressed:border-accent md:-mx-1.5 md:h-44 md:w-36 md:p-4"
+              className="sheet rise relative -mx-3 h-40 w-32 shrink-0 rounded-xl text-left shadow-float aria-pressed:ring-3 aria-pressed:ring-accent aria-pressed:ring-offset-3 aria-pressed:ring-offset-canvas md:-mx-1.5 md:h-44 md:w-36"
             >
-              <span className="line-clamp-3 text-xs leading-snug font-semibold wrap-anywhere">
-                {/* toda folha é um PDF: sem a extensão, o nome não quebra no meio dela */}
-                <FileName>{d.filename.replace(/\.pdf$/i, "")}</FileName>
-              </span>
-              <span className="mt-1 mb-3 block text-xs text-muted">
-                {plural(d.page_count, "página", "páginas")}
-              </span>
-              <Lines widths={["100%", "84%", "94%", "60%"]} />
+              <Poster {...coverOf(d.id)} className="h-full w-full">
+                <span className="poster-title [-webkit-line-clamp:3]!">
+                  {/* toda folha é um PDF: sem a extensão, o nome não quebra no meio dela */}
+                  <FileName>{coverTitle(d)}</FileName>
+                </span>
+                <span className="mt-1 block px-[9cqw] text-xs font-semibold">
+                  {plural(d.page_count, "página", "páginas")}
+                </span>
+              </Poster>
               {on && (
                 <span
                   aria-hidden
