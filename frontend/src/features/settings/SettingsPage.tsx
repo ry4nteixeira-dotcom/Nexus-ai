@@ -12,13 +12,13 @@ function Section({ title, about, children }: { title: string; about: string; chi
   return (
     <section
       aria-labelledby={id}
-      className="grid gap-4 border-t border-line pt-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12"
+      className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12"
     >
       <div>
-        <h2 id={id} className="text-xl font-bold">
+        <h2 id={id} className="display text-2xl md:text-3xl">
           {title}
         </h2>
-        <p className="mt-1 max-w-prose text-sm text-muted">{about}</p>
+        <p className="mt-2 max-w-prose text-sm text-muted">{about}</p>
       </div>
       <Panel>{children}</Panel>
     </section>
@@ -68,7 +68,7 @@ export function SettingsPage({ user }: { user: User }) {
   };
 
   return (
-    <div className="max-w-4xl space-y-8">
+    <div className="max-w-4xl space-y-14">
       <PageTitle>Configurações</PageTitle>
 
       <Section title="Perfil" about="O nome aparece na saudação do Início e no menu.">

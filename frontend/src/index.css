@@ -1,55 +1,74 @@
 @import "tailwindcss";
 
-/* Neutros e marinho no mesmo matiz (OKLCH 270 a 290): o violeta nunca encontra um cinza quente.
+/* Cobalto, marinho e papel claro. Tudo no mesmo matiz; o amarelo é só do trecho citado.
    ".day" devolve o claro a quem fica dentro de um painel escuro, como o campo de pergunta. */
 :root,
 .day {
   color-scheme: light;
-  --canvas: #f7f7fa;
+  --canvas: #f2f4fb;
   --surface: #ffffff;
-  --sunken: #eff0f6;
-  --ink: #121632;
-  --muted: #595d79;
-  --line: #e0e1eb;
+  --sunken: #e7ebf8;
+  --ink: #0a1232;
+  --muted: #505a7d;
+  --line: #dbe1f2;
   /* contorno de campo: 3:1 sobre branco e sobre o fundo */
-  --control: #7b7e98;
-  --action: #463dcf;
+  --control: #7882a8;
+  --action: #2338e6;
   --action-ink: #ffffff;
-  --action-hover: #392cb2;
-  --accent: #463dcf;
-  --tint: #e7e5fc;
+  --action-hover: #1727bb;
+  --accent: #2338e6;
+  --tint: #dfe5ff;
 }
 .day {
   color: var(--ink);
 }
 :root {
-  --night: #0e1433;
+  --night: #0a1232;
+  --cobalt: #2338e6;
   /* só o trecho citado usa o amarelo: é a prova, não enfeite */
   --mark: #ffe45c;
-  --mark-ink: #121632;
-  --ok: #0c7048;
-  --ok-tint: #e0f6ec;
-  --info: #145ec1;
-  --info-tint: #e2eefe;
+  --mark-ink: #0a1232;
+  --ok: #0a6b45;
+  --ok-tint: #dcf5e9;
+  --info: #1c4fc4;
+  --info-tint: #dfe9ff;
   --bad: #b3223a;
-  --bad-tint: #ffe8ec;
+  --bad-tint: #ffe6ea;
   --face: "Plus Jakarta Sans Variable", system-ui, sans-serif;
-  --float: 0 2px 6px rgb(14 20 51 / 0.06), 0 24px 56px -16px rgb(14 20 51 / 0.3);
-  --lift: 0 1px 2px rgb(14 20 51 / 0.05), 0 12px 32px -16px rgb(14 20 51 / 0.16);
+  --serif: "DM Serif Display", "Iowan Old Style", Georgia, serif;
+  /* a borda das superfícies é luz: um fio de 1px quase invisível e duas sombras no matiz do papel */
+  --edge: 0 0 0 1px rgb(10 18 50 / 0.05);
+  --lift: var(--edge), 0 1px 2px rgb(10 18 50 / 0.05), 0 18px 40px -24px rgb(10 18 50 / 0.22);
+  --float: var(--edge), 0 4px 10px rgb(10 18 50 / 0.05), 0 32px 64px -20px rgb(10 18 50 / 0.34);
 }
-/* painéis escuros trocam os mesmos papéis de cor; neles a ação é lavanda */
+/* painéis escuros trocam os mesmos papéis de cor; neles a ação é clara */
 .night {
-  --canvas: #0e1433;
-  --surface: #1a2146;
-  --sunken: #1a2146;
+  --canvas: #0a1232;
+  --surface: #151e4b;
+  --sunken: #151e4b;
   --ink: #ffffff;
-  --muted: #b4b8db;
-  --line: #2d3560;
-  --action: #c9c2ff;
-  --action-ink: #0e1433;
-  --action-hover: #dcd8ff;
-  --accent: #c9c2ff;
-  --tint: #2d3560;
+  --muted: #adb7e2;
+  --line: #28326a;
+  --action: #cdd7ff;
+  --action-ink: #0a1232;
+  --action-hover: #e6ebff;
+  --accent: #cdd7ff;
+  --tint: #28326a;
+  color: var(--ink);
+}
+.cobalt {
+  --logo: #0a1232;
+  --canvas: #2338e6;
+  --surface: #1727bb;
+  --sunken: #1727bb;
+  --ink: #ffffff;
+  --muted: #dbe2ff;
+  --line: #5668f2;
+  --action: #ffffff;
+  --action-ink: #1727bb;
+  --action-hover: #dfe5ff;
+  --accent: #ffffff;
+  --tint: #1727bb;
   color: var(--ink);
 }
 @theme inline {
@@ -66,6 +85,7 @@
   --color-accent: var(--accent);
   --color-tint: var(--tint);
   --color-night: var(--night);
+  --color-cobalt: var(--cobalt);
   --color-ok-tint: var(--ok-tint);
   --color-info-tint: var(--info-tint);
   --color-bad-tint: var(--bad-tint);
@@ -77,7 +97,69 @@
   --color-info: var(--info);
   --color-bad: var(--bad);
   --font-sans: var(--face);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2.5rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* A serifa de alto contraste tem um peso só: título não leva negrito falso. */
+@utility display {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
+}
+/* Superfície que flutua no papel. Em alto contraste, a borda volta a ser uma linha. */
+@utility card {
+  background: var(--surface);
+  box-shadow: var(--lift);
+  @media (forced-colors: active) {
+    border: 1px solid;
+  }
+}
+
+@layer components {
+  /* Cartaz: as medidas são frações da própria largura, então a miniatura é igual ao grande. */
+  .poster {
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    border-radius: inherit;
+    isolation: isolate;
+  }
+  .poster::before {
+    content: attr(data-sign);
+    position: absolute;
+    z-index: -1;
+    right: -4cqw;
+    bottom: -23cqw;
+    font: 400 132cqw / 1 var(--serif);
+    color: var(--sign);
+  }
+  /* luz vinda de cima, para a cor chapada parecer impressa */
+  .poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.16), transparent 45%, rgb(6 12 60 / 0.16));
+  }
+  .poster-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    padding: 9cqw 9cqw 0;
+    font-size: 12.5cqw;
+    line-height: 1.06;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
 }
 
 body {
@@ -184,7 +266,7 @@ textarea {
     display 180ms allow-discrete;
 }
 .ask::backdrop {
-  background: rgb(15 18 54 / 0.45);
+  background: rgb(10 18 50 / 0.5);
   opacity: 0;
   transition:
     opacity 180ms ease,
@@ -203,6 +285,24 @@ textarea {
   }
   .ask[open]::backdrop {
     opacity: 0;
+  }
+}
+
+/* Roda de cartazes: cada um é girado em torno de um centro bem acima da tela e desenha um arco. */
+.wheel {
+  position: absolute;
+  --far: 1500px;
+}
+.wheel-card {
+  position: absolute;
+  translate: -50% 0;
+  transform-origin: 50% calc(var(--far) * -1);
+  animation: wheel-in 900ms var(--ease-out) backwards;
+}
+@keyframes wheel-in {
+  from {
+    opacity: 0;
+    rotate: -16deg;
   }
 }
 
@@ -257,6 +357,7 @@ textarea {
   .mark-sweep,
   .rise,
   .rise-fast,
+  .wheel-card,
   .stagger > *,
   .pop,
   .reading,

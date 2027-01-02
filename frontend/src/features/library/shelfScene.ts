@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Document } from "../../lib/api/types";
 import { spring } from "../../lib/spring";
+import { coverOf, coverTitle } from "./cover";
 import { isPending } from "./status";
 
 /**
@@ -30,30 +31,33 @@ function nameLines(ctx: CanvasRenderingContext2D, name: string, width: number) {
   return lines.length > 3 ? [...lines.slice(0, 2), `${lines[2].slice(0, -1)}…`] : lines;
 }
 
-function print({ filename, status }: Shown, anisotropy: number) {
+function print(doc: Shown, anisotropy: number) {
+  const { tone, sign } = coverOf(doc.id);
   const canvas = document.createElement("canvas");
   canvas.width = PX;
   canvas.height = (PX * H) / W;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = tone.paper;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#15163a";
-  ctx.font = `700 37px ${FACE}`;
-  const lines = nameLines(ctx, filename, PX - 72);
-  lines.forEach((line, i) => ctx.fillText(line, 36, 72 + i * 46));
-  let y = 72 + lines.length * 46;
-  ctx.fillStyle = "#dedcf5";
-  for (const width of [1, 0.9, 0.97, 0.55, 0, 1, 0.86, 0.94, 0.4]) {
-    if (y > canvas.height - 88) break;
-    ctx.beginPath();
-    ctx.roundRect(36, y, (PX - 72) * width, 10, 5);
-    if (width) ctx.fill();
-    y += 32;
-  }
-  if (status === "failed") {
+  // a mesma capa da lista: o sinal enorme, cortado pela borda, e o nome por cima
+  ctx.fillStyle = tone.sign;
+  ctx.font = `400 ${PX * 1.32}px "DM Serif Display", Georgia, serif`;
+  ctx.textAlign = "right";
+  ctx.fillText(sign, PX * 1.04, canvas.height - PX * 0.02);
+  ctx.textAlign = "left";
+  ctx.fillStyle = tone.type;
+  ctx.font = `800 46px ${FACE}`;
+  ctx.letterSpacing = "-1.4px";
+  nameLines(ctx, coverTitle(doc), PX - 68).forEach((line, i) => ctx.fillText(line, 34, 74 + i * 50));
+  if (doc.status === "failed") {
     ctx.fillStyle = "#b3223a";
-    ctx.font = `700 28px ${FACE}`;
-    ctx.fillText("Falhou", 36, canvas.height - 36);
+    ctx.beginPath();
+    ctx.roundRect(28, canvas.height - 78, 140, 50, 25);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 26px ${FACE}`;
+    ctx.letterSpacing = "0px";
+    ctx.fillText("Falhou", 54, canvas.height - 44);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -88,8 +92,8 @@ export function mountShelf(
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
-  scene.add(new THREE.HemisphereLight("#ffffff", "#cfc8ff", 2.3));
-  const sun = new THREE.DirectionalLight("#ffffff", 1.7);
+  scene.add(new THREE.HemisphereLight("#ffffff", "#c5d0ff", 1.5));
+  const sun = new THREE.DirectionalLight("#ffffff", 1.45);
   sun.position.set(-2.5, 6, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -101,9 +105,9 @@ export function mountShelf(
   const box = new RoundedBoxGeometry(W, H, DEEP, 3, 0.02);
   const front = new THREE.PlaneGeometry(W - 0.03, H - 0.03);
   const beam = new THREE.PlaneGeometry(W - 0.03, 0.34);
-  const edge = new THREE.MeshLambertMaterial({ color: "#cdc5ff" });
+  const edge = new THREE.MeshLambertMaterial({ color: "#dfe5ff" });
   const ground = new THREE.PlaneGeometry(40, 20);
-  const shade = new THREE.ShadowMaterial({ color: "#2a1f8f", opacity: 0.17 });
+  const shade = new THREE.ShadowMaterial({ color: "#0a1232", opacity: 0.17 });
   const floor = new THREE.Mesh(ground, shade);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
@@ -113,7 +117,7 @@ export function mountShelf(
     transparent: true,
     depthWrite: false,
     vertexShader: "varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
-    fragmentShader: "varying vec2 v; void main(){ float d=1.0-v.y; gl_FragColor=vec4(0.36,0.24,0.96, d*d*0.42 + step(v.y,0.05)*0.45); }",
+    fragmentShader: "varying vec2 v; void main(){ float d=1.0-v.y; gl_FragColor=vec4(1.0,1.0,1.0, d*d*0.42 + step(v.y,0.05)*0.45); }",
   });
 
   const anisotropy = renderer.capabilities.getMaxAnisotropy();

@@ -43,7 +43,7 @@ export function SourceSheet({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="absolute inset-0 bg-night/45"
+        className="absolute inset-0 bg-night/50"
       />
       <motion.div
         ref={box}
@@ -65,7 +65,7 @@ export function SourceSheet({
           // vale para onde o gesto ia, não só onde o dedo soltou
           if (offset.y + velocity.y * 0.2 > 120) onClose();
         }}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[80dvh] max-w-xl flex-col rounded-t-xl bg-surface text-sm shadow-float outline-none!"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[80dvh] max-w-xl flex-col rounded-t-3xl bg-surface text-sm shadow-float outline-none!"
       >
         <div
           aria-hidden
@@ -79,7 +79,7 @@ export function SourceSheet({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-12 w-full rounded-xl bg-sunken font-semibold transition-[scale] duration-150 active:scale-[0.98]"
+            className="min-h-12 w-full rounded-full bg-sunken font-semibold transition-[scale] duration-150 active:scale-[0.98]"
           >
             Fechar
           </button>

@@ -30,36 +30,37 @@ export function Demo() {
   const { ask, answer, cited } = QUESTIONS[index];
   return (
     <section
+      id="experimente"
       aria-label="Demonstração com um contrato de exemplo"
-      className="grid overflow-hidden rounded-3xl border border-white bg-surface text-left shadow-[0_40px_90px_-30px_rgb(48_34_140/0.45)] md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)_19rem]"
+      className="mx-auto grid max-w-6xl scroll-mt-24 gap-10 text-left lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16"
     >
-      <div className="night bg-canvas p-4 md:p-5">
-        <h2 className="text-sm font-semibold">Escolha uma pergunta</h2>
-        <div className="mt-3 flex flex-col gap-2">
+      <div className="flex min-w-0 flex-col">
+        <h2 data-reveal className="display text-4xl md:text-6xl">
+          Experimente com um contrato
+        </h2>
+        <div className="mt-8 flex flex-col gap-2">
           {QUESTIONS.map((q, i) => (
             <button
               key={q.ask}
               type="button"
               aria-pressed={i === index}
               onClick={() => setIndex(i)}
-              className="min-h-11 rounded-xl px-3 py-2 text-left text-sm font-medium text-muted transition-colors duration-150 hover:bg-surface hover:text-ink aria-pressed:bg-action aria-pressed:text-action-ink"
+              className="card min-h-14 rounded-full px-6 py-3 text-left font-semibold transition-[background-color,color,scale] duration-150 hover:bg-tint active:scale-[0.98] aria-pressed:bg-night aria-pressed:text-white"
             >
               {q.ask}
             </button>
           ))}
         </div>
-      </div>
-
-      <div className="flex min-h-56 flex-col gap-4 bg-canvas p-5 md:p-7" aria-live="polite">
-        <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-action px-4 py-2.5 font-semibold text-action-ink">
-          {ask}
-        </p>
-        <div className="w-fit max-w-[92%] rounded-2xl rounded-tl-sm border border-line bg-surface p-4 leading-relaxed shadow-lift">
-          {answer}
-          {cited !== null && (
-            <span className="ml-1 rounded-sm bg-mark px-1.5 text-xs font-bold text-mark-ink">1</span>
-          )}
-          <p className="mt-2 text-sm text-muted">
+        <div aria-live="polite" className="mt-10 lg:mt-auto lg:min-h-48 lg:pt-10">
+          <p className="display text-3xl text-balance md:text-4xl">
+            {answer}
+            {cited !== null && (
+              <span className="ml-2 inline-grid size-7 place-items-center rounded-full bg-mark align-[0.18em] font-sans text-sm font-bold tracking-normal text-mark-ink">
+                1
+              </span>
+            )}
+          </p>
+          <p className="mt-3 text-muted">
             {cited === null
               ? "Sem trecho que comprove, não há resposta inventada."
               : "Fonte: contrato de exemplo, página 2"}
@@ -67,21 +68,25 @@ export function Demo() {
         </div>
       </div>
 
-      <div className="border-line bg-surface p-5 max-lg:border-t md:max-lg:col-span-2 md:p-6 lg:border-l">
-        <p className="text-sm text-muted">contrato de exemplo, página 2</p>
-        <h3 className="mt-3 font-bold">Cláusula 4. Do pagamento</h3>
-        <div className="mt-3 space-y-3 text-sm leading-relaxed">
-          {CLAUSES.map((text, i) => (
-            <p key={text}>
-              {i === cited ? (
-                <mark key={index} className="mark mark-sweep">
-                  {text}
-                </mark>
-              ) : (
-                text
-              )}
-            </p>
-          ))}
+      <div className="cobalt relative min-w-0 overflow-clip rounded-3xl bg-canvas px-4 pt-10 md:px-12 md:pt-16">
+        {/* a folha de trás e a da frente: a página sai da mesa, cortada pela borda do painel */}
+        <div aria-hidden className="absolute inset-x-10 top-6 bottom-0 rotate-3 rounded-t-xl bg-[#c5d0ff] md:inset-x-20 md:top-10" />
+        <div className="day relative -mx-1 -mb-6 -rotate-2 rounded-t-xl bg-surface px-6 pt-8 pb-16 shadow-float md:px-10 md:pt-12 md:pb-20">
+          <p className="text-sm text-muted">contrato de exemplo, página 2</p>
+          <h3 className="display mt-5 text-2xl md:text-3xl">Cláusula 4. Do pagamento</h3>
+          <div className="mt-5 space-y-4 leading-relaxed">
+            {CLAUSES.map((text, i) => (
+              <p key={text}>
+                {i === cited ? (
+                  <mark key={index} className="mark mark-sweep">
+                    {text}
+                  </mark>
+                ) : (
+                  text
+                )}
+              </p>
+            ))}
+          </div>
         </div>
       </div>
     </section>

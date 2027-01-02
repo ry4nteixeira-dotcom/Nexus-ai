@@ -3,13 +3,13 @@ import { ApiError, errorText } from "../lib/api/client";
 
 const styles = {
   primary: "bg-action text-action-ink hover:bg-action-hover disabled:bg-line disabled:text-muted",
-  quiet: "border border-line bg-surface hover:border-accent disabled:opacity-45",
+  quiet: "bg-surface shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1.5px_var(--accent)] disabled:opacity-45",
   destroy: "bg-bad text-white hover:bg-bad/90",
-  danger: "border border-line bg-surface text-bad hover:border-bad disabled:opacity-45",
+  danger: "bg-surface text-bad shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1.5px_var(--bad)] disabled:opacity-45",
 };
 
 export const buttonClass = (variant: keyof typeof styles = "primary") =>
-  `inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:active:scale-100 rounded-lg ${styles[variant]}`;
+  `inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-[background-color,box-shadow,scale] duration-150 ease-out active:scale-[0.97] disabled:active:scale-100 ${styles[variant]}`;
 export function Button({
   variant = "primary",
   className = "",
@@ -26,13 +26,13 @@ export function Field({
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="block text-sm">
+      <label htmlFor={id} className="block text-sm font-semibold">
         {label}
       </label>
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className={`mt-1.5 min-h-11 w-full border border-control bg-surface px-3 transition-[border-color] hover:border-ink read-only:border-line read-only:bg-sunken read-only:text-muted rounded-lg`}
+        className={`mt-2 min-h-12 w-full rounded-lg border border-control bg-surface px-4 transition-[border-color,box-shadow] duration-150 outline-none! hover:border-ink focus:border-accent focus:ring-3 focus:ring-accent/20 read-only:border-transparent read-only:bg-sunken read-only:text-muted`}
         {...props}
       />
       {hint && (
@@ -56,7 +56,7 @@ export function Alert({ children }: { children: ReactNode }) {
 export function Problem({ error, onRetry, busy }: { error: unknown; onRetry: () => void; busy: boolean }) {
   const final = error instanceof ApiError && error.status === 404;
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-bad-tint p-4 text-left">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-bad-tint p-5 text-left">
       <p role="alert" className="min-w-0 flex-1 basis-56 text-sm text-bad">
         {errorText(error)}
       </p>
@@ -101,10 +101,10 @@ export function ConfirmButton({
         aria-describedby={`${id}-about`}
         // o fundo escurecido também faz parte do dialog: tocar nele fecha
         onClick={(event) => event.target === box.current && close()}
-        className="ask m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-surface text-left text-ink shadow-float"
+        className="ask m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface text-left text-ink shadow-float"
       >
-        <div className="p-6">
-          <h2 id={id} className="text-xl font-bold wrap-anywhere">
+        <div className="p-7">
+          <h2 id={id} className="display text-3xl wrap-anywhere">
             {title}
           </h2>
           <p id={`${id}-about`} className="mt-2 text-sm text-muted">
@@ -140,7 +140,7 @@ export const Lines = ({ widths }: { widths: string[] }) => (
 );
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="text-xl leading-tight font-bold tracking-tight md:text-3xl">{children}</h1>;
+  return <h1 className="display text-4xl md:text-5xl">{children}</h1>;
 }
 
 /** Cartão com título. */
@@ -157,10 +157,10 @@ export function Panel({
   return (
     <section
       aria-labelledby={title ? id : undefined}
-      className={`min-w-0 rounded-xl border border-line bg-surface p-5 md:p-6 ${className}`}
+      className={`card min-w-0 rounded-2xl p-6 md:p-8 ${className}`}
     >
       {title && (
-        <h2 id={id} className="mb-4 font-bold">
+        <h2 id={id} className="display mb-5 text-2xl">
           {title}
         </h2>
       )}
@@ -208,7 +208,7 @@ export function Disclosure({
         onClick={(event) => {
           if (box.current && (event.target as Element).closest("a")) box.current.open = false;
         }}
-        className={`pop absolute z-20 w-80 max-w-[calc(100vw-3rem)] overflow-y-auto overscroll-contain rounded-xl border border-line bg-surface p-2 shadow-float ${panelClass}`}
+        className={`pop absolute z-20 w-80 max-w-[calc(100vw-3rem)] overflow-y-auto overscroll-contain rounded-xl bg-surface p-1.5 shadow-float ${panelClass}`}
       >
         {children}
       </div>
@@ -232,15 +232,22 @@ export const Loading = ({ children }: { children?: ReactNode }) => (
   </div>
 );
 
-/** Uma folha com uma linha marcada: o produto em um desenho. */
-export function Wordmark({ className = "text-xl" }: { className?: string }) {
+/** Duas folhas em pé ligadas por uma dobra: o N do Nexus. O mesmo desenho está em public/favicon.svg. */
+export function Wordmark({ className = "text-2xl" }: { className?: string }) {
+  const fold = useId();
   return (
-    <p className={`flex items-center gap-2.5 font-bold tracking-tight whitespace-nowrap ${className}`}>
+    <p className={`display flex items-center gap-2.5 whitespace-nowrap ${className}`}>
       <svg viewBox="0 0 32 32" aria-hidden className="size-[1.7em] shrink-0">
-        <rect width="32" height="32" rx="9" fill="#5b45ec" />
-        <path d="M9 7h9l5 5v13H9z" fill="#fff" />
-        <path d="M12 14h6M12 21.5h8" stroke="#a9a1ee" strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M11.5 17.8h9" stroke="#ffd92e" strokeWidth="3" />
+        <linearGradient id={fold} x1="13.4" y1="8" x2="18.6" y2="24" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#7f92ff" />
+          <stop offset="1" stopColor="#c9d3ff" />
+        </linearGradient>
+        <rect width="32" height="32" rx="8.5" fill="var(--logo, var(--cobalt))" />
+        <path d="M13.3 7 18.7 16v9L13.3 16z" fill={`url(#${fold})`} />
+        <path
+          d="M9 7h4.4v17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM19.6 7H23a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4.4V8a1 1 0 0 1 1-1z"
+          fill="#fff"
+        />
       </svg>
       Nexus AI
     </p>

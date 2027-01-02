@@ -11,7 +11,7 @@ import { SourceSheet } from "./SourceSheet";
 type Props = { message: Message; onOpen: (source: Source) => void; fresh?: boolean };
 
 const Mark = ({ children }: { children: number }) => (
-  <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-md bg-mark px-1 text-xs font-bold text-mark-ink">
+  <span className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-mark px-1 text-xs font-bold text-mark-ink">
     {children}
   </span>
 );
@@ -47,7 +47,7 @@ function Excerpt({ source, sweep, onOpen }: { source: Source; sweep?: number } &
       <button
         type="button"
         onClick={() => onOpen(source)}
-        className="mt-3 flex min-h-11 w-full items-center justify-between gap-3 border-t border-line px-4 font-semibold text-accent transition-colors hover:bg-tint/60 active:bg-tint"
+        className="mt-3 flex min-h-11 w-full items-center justify-between gap-3 bg-sunken/70 px-4 font-semibold text-accent transition-colors hover:bg-tint active:bg-tint"
       >
         Abrir na página {source.page_number}
         <ArrowUpRight size={16} aria-hidden className="shrink-0" />
@@ -91,7 +91,7 @@ export function Answer({ message, onOpen, fresh }: Props) {
       onBlur={() => setActive(null)}
       onClick={() => show(position)}
       // a área de toque é maior do que o número desenhado
-      className="relative mr-0.5 ml-1 inline-grid h-5 min-w-5 place-items-center rounded-md bg-mark px-1 align-[0.08em] text-xs leading-none font-bold text-mark-ink transition-[scale] duration-150 after:absolute after:-inset-2.5 active:scale-90"
+      className="relative mr-0.5 ml-1 inline-grid h-5 min-w-5 place-items-center rounded-full bg-mark px-1 align-[0.08em] text-xs leading-none font-bold text-mark-ink transition-[scale] duration-150 after:absolute after:-inset-2.5 active:scale-90"
     >
       {position}
     </button>
@@ -122,12 +122,12 @@ export function Answer({ message, onOpen, fresh }: Props) {
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-10">
       <div
-        className={`max-w-[65ch] self-start rounded-xl rounded-tl-sm border border-line p-5 md:p-6 ${message.answerable === false ? "bg-sunken" : "bg-surface shadow-lift"} ${fresh ? "rise-fast" : ""}`}
+        className={`max-w-[65ch] self-start rounded-2xl p-6 md:p-7 ${message.answerable === false ? "bg-sunken" : "card"} ${fresh ? "rise-fast" : ""}`}
       >
         {message.answerable === false && (
           <SearchX size={20} aria-hidden className="mb-3 text-muted" />
         )}
-        <p className="text-base leading-7 whitespace-pre-wrap wrap-anywhere">
+        <p className="text-[1.0625rem] leading-7.5 whitespace-pre-wrap wrap-anywhere">
           {text}
         </p>
         {message.answerable === false && (
@@ -148,7 +148,7 @@ export function Answer({ message, onOpen, fresh }: Props) {
                 id={`${id}-${source.position}`}
                 data-active={active === source.position}
                 style={{ animationDelay: `${120 + index * 80}ms` }}
-                className={`scroll-my-6 self-start overflow-hidden rounded-xl border border-line bg-surface shadow-lift transition-[border-color,opacity,translate] duration-200 ease-out data-[active=true]:border-accent xl:data-[active=true]:-translate-x-1.5 ${lit && active !== source.position ? "opacity-60" : ""} ${fresh ? "rise-fast" : ""}`}
+                className={`scroll-my-6 self-start card overflow-hidden rounded-xl transition-[box-shadow,opacity,translate] duration-200 ease-out data-[active=true]:shadow-[0_0_0_2px_var(--accent),0_18px_40px_-24px_rgb(10_18_50/0.3)] xl:data-[active=true]:-translate-x-1.5 ${lit && active !== source.position ? "opacity-60" : ""} ${fresh ? "rise-fast" : ""}`}
               >
                 <Excerpt source={source} sweep={fresh ? 320 + index * 160 : undefined} onOpen={onOpen} />
               </li>
@@ -158,7 +158,7 @@ export function Answer({ message, onOpen, fresh }: Props) {
             <button
               type="button"
               onClick={() => setAll(true)}
-              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl font-semibold text-accent transition-[background-color,scale] duration-150 hover:bg-tint active:scale-[0.98]"
+              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full font-semibold text-accent transition-[background-color,scale] duration-150 hover:bg-tint active:scale-[0.98]"
             >
               Ver mais {plural(hidden, "fonte", "fontes")}
               <ChevronDown size={16} aria-hidden />

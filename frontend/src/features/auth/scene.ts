@@ -35,10 +35,10 @@ function pageTexture(anisotropy: number) {
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = "#fdfdfb";
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#1b1d1c";
+  ctx.fillStyle = "#0a1232";
   ctx.font = FONT;
   LINES.forEach((line, i) => ctx.fillText(line, 72, TOP + i * LEADING));
-  ctx.fillStyle = "#6a6f6b";
+  ctx.fillStyle = "#505a7d";
   ctx.font = '22px "Plus Jakarta Sans Variable", system-ui, sans-serif';
   ctx.fillText("contrato de exemplo", 72, 70);
   ctx.fillText("página 2", W - 170, H - 56);
@@ -56,13 +56,13 @@ function answerTexture(anisotropy: number) {
   canvas.width = 640;
   canvas.height = 256;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#5b45ec";
+  ctx.fillStyle = "#2338e6";
   ctx.fillRect(0, 0, 640, 256);
   ctx.fillStyle = "#ffffff";
   ctx.font = '700 44px "Plus Jakarta Sans Variable", system-ui, sans-serif';
   ctx.fillText("Em até trinta dias", 48, 90);
   ctx.fillText("após a emissão.", 48, 144);
-  ctx.fillStyle = "#dcd6ff";
+  ctx.fillStyle = "#dbe2ff";
   ctx.font = '28px "Plus Jakarta Sans Variable", system-ui, sans-serif';
   ctx.fillText("contrato de exemplo, página 2", 48, 206);
   const texture = new THREE.CanvasTexture(canvas);
@@ -120,7 +120,7 @@ const fragmentShader = /* glsl */ `
     }
     float line = exp(-pow((vUv.y - scan) / 0.012, 2.0));
     float trail = step(scan, vUv.y) * exp(-(vUv.y - scan) / 0.09);
-    color = mix(color, vec3(0.42, 0.32, 1.0), light * (line * 0.55 + trail * 0.2));
+    color = mix(color, vec3(0.14, 0.22, 0.9), light * (line * 0.55 + trail * 0.2));
     color *= 1.0 - clamp(vSlope, -0.12, 0.5) * 0.5;
     float d = edge(radius);
     float soft = fwidth(d);
@@ -203,7 +203,7 @@ export function mountScene(host: HTMLElement): () => void {
     return { mesh, uniforms };
   };
 
-  const behind = ["#6a58e0", "#9385f5", "#c9c2ff"].map((tint, i) => sheet(4, 5, i, null, tint)).reverse();
+  const behind = ["#4c5fc9", "#8699f5", "#c5d0ff"].map((tint, i) => sheet(4, 5, i, null, tint)).reverse();
   const page = sheet(4, 5, 3, texture);
   const answer = sheet(2.9, 1.16, 4, reply);
   page.uniforms.rows.value = CITED.map((line, i) => {
