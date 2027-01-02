@@ -255,7 +255,7 @@ export function LandingPage() {
             <p
               aria-hidden
               data-marquee
-              className="display absolute top-1/2 left-0 -translate-y-1/2 text-[24vw] leading-none whitespace-nowrap select-none motion-reduce:hidden lg:text-[13vw]"
+              className="marquee display absolute left-0 text-[min(24vw,15svh)] leading-none whitespace-nowrap select-none motion-reduce:hidden lg:text-[min(13vw,15svh)]"
             >
               toda resposta tem uma página • toda resposta tem uma página
             </p>
