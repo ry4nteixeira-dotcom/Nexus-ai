@@ -1,5 +1,7 @@
 # NEXUS AI
- 
+
+[![Abertura do Nexus AI: "Pergunte aos seus PDFs. Confira na página", com uma interrogação em 3D e cartazes de documentos](docs/images/apresentacao.webp)](https://nexus-ai.ry4nteixeira.workers.dev)
+
 Faça perguntas de dúvidas sobre os seus PDFs e documentos e receba a resposta com o documento, a página e o trecho de onde ela veio.
 
 Serve para quem precisa achar uma informação em contratos, políticas, manuais ou propostas sem reler o arquivo inteiro, e conferir se a resposta está certa. Quando não há evidência nos documentos, o Nexus diz que não encontrou.
@@ -9,6 +11,25 @@ Projeto de portfólio. Especificação em [`docs/`](docs/PRODUCT_REQUIREMENTS.md
 **No ar:** https://nexus-ai.ry4nteixeira.workers.dev (servidor gratuito: a primeira abertura pode levar cerca de 1 minuto). Use só documentos fictícios.
 
 **Testado no site publicado em 31/12/2026,** à mão, com os PDFs de [`eval/pdfs/`](eval/pdfs): criar conta, enviar PDF, receber resposta com fonte e página, recusa de pergunta fora dos documentos e exclusão do arquivo. A qualidade das respostas foi medida com os modelos reais ([resultado](#medir-a-qualidade)).
+
+## Telas
+
+**Resposta com a prova ao lado:** o trecho citado aparece marcado, com o botão que abre o PDF na página.
+
+![Conversa no Nexus com a resposta à esquerda e, à direita, o trecho do contrato marcado em amarelo e o botão "Abrir na página 5"](docs/images/resposta.webp)
+
+**Biblioteca:** cada PDF ganha uma capa própria, e o que não pôde ser lido diz o motivo.
+
+![Biblioteca do Nexus com uma estante de capas em 3D e a lista de documentos com a situação de cada um](docs/images/biblioteca.webp)
+
+**No celular:**
+
+<p>
+  <img src="docs/images/celular-apresentacao.webp" width="270" alt="Abertura do Nexus no celular">
+  <img src="docs/images/celular-resposta.webp" width="270" alt="Resposta com o trecho citado no celular">
+</p>
+
+Telas com documentos fictícios. As respostas trazem "Modo de teste" porque foram feitas com os [provedores de teste](#rodar-localmente), sem a IA real.
 
 ## O que faz
 
@@ -30,7 +51,10 @@ Projeto de portfólio. Especificação em [`docs/`](docs/PRODUCT_REQUIREMENTS.md
 
 **Interface**
 - Em português, para computador e celular.
-- Animações de entrada, parallax e cenas 3D, com entradas e parallax desligados para quem usa movimento reduzido.
+- Azul cobalto e marinho, títulos serifados e sombras suaves. Nos documentos e nas respostas, o amarelo marca só a citação: o trecho e o número da fonte.
+- Capa gerada para cada PDF a partir do identificador, sem ler o conteúdo.
+- Apresentação com interrogação em 3D que segue o cursor, carrossel de cartazes com botão de pausa e uma trilha que avança e volta com a rolagem.
+- Com movimento reduzido, as animações ficam paradas e o conteúdo aparece completo.
 
 ## Tecnologias
 
