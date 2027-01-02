@@ -100,6 +100,11 @@
   }
 }
 
+/* letreiro acima do prisma: a metade da altura dele (já com a perspectiva) mais uma folga */
+.marquee {
+  bottom: calc(50% + min(17rem, 47vw) * 0.78);
+}
+
 /* cartazes que vêm do fundo */
 .flight {
   display: grid;
